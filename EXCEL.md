@@ -399,7 +399,6 @@ Every Excel comparison in the series, course by course. Each notebook introduces
 | Find the rows with no match with Power Query's Merge Queries, Left Anti | `LEFT JOIN ... WHERE ... IS NULL` and `indicator=True` | 3 | Week 3, Day 2 |
 | Find each month's last market date with `=MAXIFS($A$2:$A$2941,$A$2:$A$2941,"<="&EOMONTH(D2,0))`, then its yield with `XLOOKUP` | `ROW_NUMBER() OVER (PARTITION BY ... ORDER BY date DESC)` | 3 | Week 3, Day 2 |
 | Fill `=(B3-B2)*100` down | `LAG()` | 3 | Week 3, Day 2 |
-| Maximise a log-likelihood with Solver, scale columns with `AVERAGE` and `STDEV.P`, and score a row with `SUMPRODUCT` and `EXP` | Fit one Keras neuron and show that it is a logistic regression, with the same odds ratios | 6 | Week 1, Day 2 |
 | Build a hidden layer from `SUMPRODUCT`, `MAX`, and `TANH`, and count a network's weights with `=19*32+32+32*1+1` | Add hidden layers, reproduce a network's output in numpy, and count its parameters | 6 | Week 1, Day 3 |
 | Count steps per epoch with `ROUNDUP`, and find the best epoch on a pasted loss column with `MATCH(MIN(...))` | Read loss curves, change the batch size, and stop early on rows carved from the training rows | 6 | Week 1, Day 4 |
 | Count a confusion matrix with `COUNTIFS` on a flag column, and read a bootstrap interval with `PERCENTILE.INC` | Put a network beside logistic regression and LightGBM, with thresholds from out-of-fold outputs and paired intervals | 6 | Week 1, Day 5 |
