@@ -54,6 +54,8 @@ body { width: 1280px; }
 .panel p { font: 400 17.5px/25px var(--sans); }
 .panel p + p { margin-top: 6px; }
 .panel p.small { font-size: 12.5px; line-height: 18px; color: var(--slate); }
+.panel.dense p, .panel.dense li { font-size: 15.5px; line-height: 21px; }
+.panel.dense p + p { margin-top: 4px; }
 .panel b { font-weight: 600; }
 .panel code, table.grid code, .takeaway code { font: 500 .92em var(--mono); }
 .panel.plain { padding: 22px 24px; display: flex; justify-content: center; }
