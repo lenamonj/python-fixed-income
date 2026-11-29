@@ -1,6 +1,6 @@
 {
  "path": "/v1/chat/completions",
- "recorded": "2026-10-11",
+ "recorded": "2026-11-29",
  "request": {
   "messages": [
    {
@@ -8,7 +8,7 @@
     "role": "system"
    },
    {
-    "content": "the position DV01 in dollars and the DTS of the synthetic holdings file as of 2026-09-30 from portfolio_totals, the position DV01 in dollars and the DTS contribution of each sector from sector_totals, and whether the synthetic desk memo's position DV01 equals the tool's, by read_memo",
+    "content": "the position DV01 in dollars and the DTS of the synthetic holdings file as of 2026-09-30 from portfolio_totals, the position DV01 in dollars and the DTS contribution of each sector from sector_totals, and whether the synthetic desk memo's position DV01 equals the tool's, by read_memo.",
     "role": "user"
    },
    {
@@ -20,15 +20,15 @@
        "arguments": "{}",
        "name": "portfolio_totals"
       },
-      "id": "call_jytvj70VKxNldwPMyl23ZFlf",
+      "id": "call_GSuZh6pSFgP5Yfnokf8Ljbcx",
       "type": "function"
      }
     ]
    },
    {
-    "content": "{\"as_of\": \"2026-09-30\", \"bonds\": 200, \"dts_years_bp\": 1064.114013, \"duration_years\": 6.254777, \"market_value_usd\": 490819215.0, \"oas_bp\": 180.460952, \"par_held_usd\": 489000000.0, \"position_dv01_usd\": 306996.493904, \"spread_duration_years\": 6.254777, \"tool_call_id\": \"call_jytvj70VKxNldwPMyl23ZFlf\", \"yield_pct\": 6.021601}",
+    "content": "{\"as_of\": \"2026-09-30\", \"bonds\": 200, \"dts_years_bp\": 1064.114013, \"duration_years\": 6.254777, \"market_value_usd\": 490819215.0, \"oas_bp\": 180.460952, \"par_held_usd\": 489000000.0, \"position_dv01_usd\": 306996.493904, \"spread_duration_years\": 6.254777, \"tool_call_id\": \"call_GSuZh6pSFgP5Yfnokf8Ljbcx\", \"yield_pct\": 6.021601}",
     "role": "tool",
-    "tool_call_id": "call_jytvj70VKxNldwPMyl23ZFlf"
+    "tool_call_id": "call_GSuZh6pSFgP5Yfnokf8Ljbcx"
    },
    {
     "content": null,
@@ -39,15 +39,15 @@
        "arguments": "{\"measure\":\"position_dv01_usd\"}",
        "name": "sector_totals"
       },
-      "id": "call_0fJUEF9wl9DBstq3Cifatejt",
+      "id": "call_EvyDP8csl73kqBNrpwg5Q9xp",
       "type": "function"
      }
     ]
    },
    {
-    "content": "{\"as_of\": \"2026-09-30\", \"measure\": \"position_dv01_usd\", \"rows\": [{\"position_dv01_usd\": 42434.459291, \"sector\": \"Financials\"}, {\"position_dv01_usd\": 39970.345165, \"sector\": \"Transportation\"}, {\"position_dv01_usd\": 39489.681427, \"sector\": \"Consumer\"}, {\"position_dv01_usd\": 37739.561437, \"sector\": \"Materials\"}, {\"position_dv01_usd\": 35177.991856, \"sector\": \"Industrials\"}, {\"position_dv01_usd\": 34384.475641, \"sector\": \"Telecom\"}, {\"position_dv01_usd\": 23542.603308, \"sector\": \"Energy\"}, {\"position_dv01_usd\": 19942.433139, \"sector\": \"Health Care\"}, {\"position_dv01_usd\": 17742.366415, \"sector\": \"Utilities\"}, {\"position_dv01_usd\": 16572.576225, \"sector\": \"Technology\"}], \"tool_call_id\": \"call_0fJUEF9wl9DBstq3Cifatejt\", \"totals\": {\"Consumer\": 39489.681427, \"Energy\": 23542.603308, \"Financials\": 42434.459291, \"Health Care\": 19942.433139, \"Industrials\": 35177.991856, \"Materials\": 37739.561437, \"Technology\": 16572.576225, \"Telecom\": 34384.475641, \"Transportation\": 39970.345165, \"Utilities\": 17742.366415}}",
+    "content": "{\"as_of\": \"2026-09-30\", \"measure\": \"position_dv01_usd\", \"rows\": [{\"position_dv01_usd\": 42434.459291, \"sector\": \"Financials\"}, {\"position_dv01_usd\": 39970.345165, \"sector\": \"Transportation\"}, {\"position_dv01_usd\": 39489.681427, \"sector\": \"Consumer\"}, {\"position_dv01_usd\": 37739.561437, \"sector\": \"Materials\"}, {\"position_dv01_usd\": 35177.991856, \"sector\": \"Industrials\"}, {\"position_dv01_usd\": 34384.475641, \"sector\": \"Telecom\"}, {\"position_dv01_usd\": 23542.603308, \"sector\": \"Energy\"}, {\"position_dv01_usd\": 19942.433139, \"sector\": \"Health Care\"}, {\"position_dv01_usd\": 17742.366415, \"sector\": \"Utilities\"}, {\"position_dv01_usd\": 16572.576225, \"sector\": \"Technology\"}], \"tool_call_id\": \"call_EvyDP8csl73kqBNrpwg5Q9xp\", \"totals\": {\"Consumer\": 39489.681427, \"Energy\": 23542.603308, \"Financials\": 42434.459291, \"Health Care\": 19942.433139, \"Industrials\": 35177.991856, \"Materials\": 37739.561437, \"Technology\": 16572.576225, \"Telecom\": 34384.475641, \"Transportation\": 39970.345165, \"Utilities\": 17742.366415}}",
     "role": "tool",
-    "tool_call_id": "call_0fJUEF9wl9DBstq3Cifatejt"
+    "tool_call_id": "call_EvyDP8csl73kqBNrpwg5Q9xp"
    },
    {
     "content": null,
@@ -58,15 +58,15 @@
        "arguments": "{\"measure\":\"dts_contribution\"}",
        "name": "sector_totals"
       },
-      "id": "call_1kF5Jwqj5xuZZi7l47B1Ct50",
+      "id": "call_ySzvLI3CMMhhgqgfgyBrNPDp",
       "type": "function"
      }
     ]
    },
    {
-    "content": "{\"as_of\": \"2026-09-30\", \"measure\": \"dts_contribution\", \"rows\": [{\"dts_contribution\": 167.765215, \"sector\": \"Industrials\"}, {\"dts_contribution\": 161.040027, \"sector\": \"Consumer\"}, {\"dts_contribution\": 139.861474, \"sector\": \"Financials\"}, {\"dts_contribution\": 126.173479, \"sector\": \"Materials\"}, {\"dts_contribution\": 124.05472, \"sector\": \"Telecom\"}, {\"dts_contribution\": 90.932744, \"sector\": \"Transportation\"}, {\"dts_contribution\": 81.104019, \"sector\": \"Energy\"}, {\"dts_contribution\": 68.941793, \"sector\": \"Utilities\"}, {\"dts_contribution\": 53.722565, \"sector\": \"Technology\"}, {\"dts_contribution\": 50.517977, \"sector\": \"Health Care\"}], \"tool_call_id\": \"call_1kF5Jwqj5xuZZi7l47B1Ct50\", \"totals\": {\"Consumer\": 161.040027, \"Energy\": 81.104019, \"Financials\": 139.861474, \"Health Care\": 50.517977, \"Industrials\": 167.765215, \"Materials\": 126.173479, \"Technology\": 53.722565, \"Telecom\": 124.05472, \"Transportation\": 90.932744, \"Utilities\": 68.941793}}",
+    "content": "{\"as_of\": \"2026-09-30\", \"measure\": \"dts_contribution\", \"rows\": [{\"dts_contribution\": 167.765215, \"sector\": \"Industrials\"}, {\"dts_contribution\": 161.040027, \"sector\": \"Consumer\"}, {\"dts_contribution\": 139.861474, \"sector\": \"Financials\"}, {\"dts_contribution\": 126.173479, \"sector\": \"Materials\"}, {\"dts_contribution\": 124.05472, \"sector\": \"Telecom\"}, {\"dts_contribution\": 90.932744, \"sector\": \"Transportation\"}, {\"dts_contribution\": 81.104019, \"sector\": \"Energy\"}, {\"dts_contribution\": 68.941793, \"sector\": \"Utilities\"}, {\"dts_contribution\": 53.722565, \"sector\": \"Technology\"}, {\"dts_contribution\": 50.517977, \"sector\": \"Health Care\"}], \"tool_call_id\": \"call_ySzvLI3CMMhhgqgfgyBrNPDp\", \"totals\": {\"Consumer\": 161.040027, \"Energy\": 81.104019, \"Financials\": 139.861474, \"Health Care\": 50.517977, \"Industrials\": 167.765215, \"Materials\": 126.173479, \"Technology\": 53.722565, \"Telecom\": 124.05472, \"Transportation\": 90.932744, \"Utilities\": 68.941793}}",
     "role": "tool",
-    "tool_call_id": "call_1kF5Jwqj5xuZZi7l47B1Ct50"
+    "tool_call_id": "call_ySzvLI3CMMhhgqgfgyBrNPDp"
    }
   ],
   "model": "gpt-4.1-mini",
@@ -231,19 +231,19 @@
         "arguments": "{}",
         "name": "read_memo"
        },
-       "id": "call_7UO7Xxjkw9x5g1cVHru7HHi2",
+       "id": "call_pfVYRVxZMmSRCGh0k0Mn36pn",
        "type": "function"
       }
      ]
     }
    }
   ],
-  "created": 1791766927,
-  "id": "chatcmpl-EXyiVXgOwVpBbPyAe4B1S0ARcWp3w",
+  "created": 1795938643,
+  "id": "chatcmpl-EpTyFFz885Fj3SG1llYVwedTRtf8W",
   "model": "gpt-4.1-mini-2025-04-14",
   "object": "chat.completion",
   "service_tier": "default",
-  "system_fingerprint": "fp_8be246ba69",
+  "system_fingerprint": "fp_de04c5282c",
   "usage": {
    "completion_tokens": 11,
    "completion_tokens_details": {
@@ -252,12 +252,12 @@
     "reasoning_tokens": 0,
     "rejected_prediction_tokens": 0
    },
-   "prompt_tokens": 1840,
+   "prompt_tokens": 1838,
    "prompt_tokens_details": {
     "audio_tokens": 0,
     "cached_tokens": 1280
    },
-   "total_tokens": 1851
+   "total_tokens": 1849
   }
  }
 }

@@ -1,6 +1,6 @@
 {
  "path": "/v1/chat/completions",
- "recorded": "2026-10-11",
+ "recorded": "2026-11-29",
  "request": {
   "messages": [
    {
@@ -8,8 +8,27 @@
     "role": "system"
    },
    {
-    "content": "the 2 Yr and the 10 Yr Treasury par yield changes in bp between the two statements, from 2026-07-29 to 2026-09-16, and since the last statement, from 2026-09-16 to 2026-10-02, by curve_change_bp",
+    "content": "the counts of sentences of the FOMC post-meeting statement of 2026-09-16 that are not in the statement of 2026-07-29, and of 2026-07-29 not in 2026-09-16, by statement_changes; then the 2 Yr and the 10 Yr Treasury par yield changes in bp between the two statements, from 2026-07-29 to 2026-09-16, and since the last statement, from 2026-09-16 to 2026-10-02, by curve_change_bp: four requests of curve_change_bp in all.",
     "role": "user"
+   },
+   {
+    "content": null,
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "function": {
+       "arguments": "{\"first\":\"2026-07-29\",\"second\":\"2026-09-16\"}",
+       "name": "statement_changes"
+      },
+      "id": "call_8NXI8bBN83Js03OpNBYjSFTH",
+      "type": "function"
+     }
+    ]
+   },
+   {
+    "content": "{\"first\": \"2026-07-29\", \"first_only_count\": 7, \"second\": \"2026-09-16\", \"second_only_count\": 6, \"sentences_first\": [\"The Federal Open Market Committee approved the following statement for release by a 9 - 3 vote: The Committee decided to maintain the target range for the federal funds rate at 3-1/2 to 3-3/4 percent, in support of the Federal Reserve's dual mandate.\", \"Economic activity is expanding at a solid pace despite elevated uncertainty that owes, in part, to the conflict in the Middle East.\", \"Productivity growth and capital investment are strong.\", \"Inflation remains elevated relative to the Committee's 2 percent goal, in part reflecting supply shocks that have driven price increases in certain sectors, including energy.\", \"Voting against the monetary policy action were Beth M.\", \"Hammack, Neel Kashkari, and Lorie K.\", \"Logan, who preferred to raise the target range for the federal funds rate by 1/4 percentage point at this meeting.\"], \"sentences_second\": [\"The Federal Open Market Committee approved the following statement for release by a 12 - 0 vote: The Committee decided to raise the target range for the federal funds rate by 1/4 percentage point to 3-3/4 to 4 percent, in support of the Federal Reserve's dual mandate.\", \"Economic activity is expanding at a solid pace.\", \"While uncertainty remains elevated owing, in part, to geopolitical developments, domestic spending has been resilient.\", \"Productivity growth is strong, and capital investment is robust.\", \"Inflation remains elevated.\", \"Today's policy action will support a timelier return to the Committee's 2 percent goal.\"], \"source\": \"Source: FOMC post-meeting statement of 2026-07-29, Board of Governors of the Federal Reserve System, https://www.federalreserve.gov/newsevents/pressreleases/monetary20260729a.htm\\nSource: FOMC post-meeting statement of 2026-09-16, Board of Governors of the Federal Reserve System, https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm\", \"tool_call_id\": \"call_8NXI8bBN83Js03OpNBYjSFTH\"}",
+    "role": "tool",
+    "tool_call_id": "call_8NXI8bBN83Js03OpNBYjSFTH"
    },
    {
     "content": null,
@@ -20,15 +39,34 @@
        "arguments": "{\"tenor\":\"2 Yr\",\"start\":\"2026-07-29\",\"end\":\"2026-09-16\"}",
        "name": "curve_change_bp"
       },
-      "id": "call_pgI40G2xBgcnU3FI3tTG0bfy",
+      "id": "call_2VEHwzfCM3OqVwHQ47r8tAWy",
       "type": "function"
      }
     ]
    },
    {
-    "content": "{\"change_bp\": 52.0, \"end\": \"2026-09-16\", \"end_yield_pct\": 4.74, \"start\": \"2026-07-29\", \"start_yield_pct\": 4.22, \"tenor\": \"2 Yr\", \"tool_call_id\": \"call_pgI40G2xBgcnU3FI3tTG0bfy\"}",
+    "content": "{\"change_bp\": 52.0, \"end\": \"2026-09-16\", \"end_yield_pct\": 4.74, \"start\": \"2026-07-29\", \"start_yield_pct\": 4.22, \"tenor\": \"2 Yr\", \"tool_call_id\": \"call_2VEHwzfCM3OqVwHQ47r8tAWy\"}",
     "role": "tool",
-    "tool_call_id": "call_pgI40G2xBgcnU3FI3tTG0bfy"
+    "tool_call_id": "call_2VEHwzfCM3OqVwHQ47r8tAWy"
+   },
+   {
+    "content": null,
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "function": {
+       "arguments": "{\"tenor\":\"10 Yr\",\"start\":\"2026-07-29\",\"end\":\"2026-09-16\"}",
+       "name": "curve_change_bp"
+      },
+      "id": "call_K6IhYKuT3mOQDoHMDgE59ZM3",
+      "type": "function"
+     }
+    ]
+   },
+   {
+    "content": "{\"change_bp\": 34.0, \"end\": \"2026-09-16\", \"end_yield_pct\": 5.01, \"start\": \"2026-07-29\", \"start_yield_pct\": 4.67, \"tenor\": \"10 Yr\", \"tool_call_id\": \"call_K6IhYKuT3mOQDoHMDgE59ZM3\"}",
+    "role": "tool",
+    "tool_call_id": "call_K6IhYKuT3mOQDoHMDgE59ZM3"
    }
   ],
   "model": "gpt-4.1-mini",
@@ -218,22 +256,22 @@
      "tool_calls": [
       {
        "function": {
-        "arguments": "{\"tenor\":\"10 Yr\",\"start\":\"2026-07-29\",\"end\":\"2026-09-16\"}",
+        "arguments": "{\"tenor\":\"2 Yr\",\"start\":\"2026-09-16\",\"end\":\"2026-10-02\"}",
         "name": "curve_change_bp"
        },
-       "id": "call_WNtumrsWaQuqHZMgKR8U5gcp",
+       "id": "call_corrN1uBsw1eK1PdEgOmQEmf",
        "type": "function"
       }
      ]
     }
    }
   ],
-  "created": 1791766912,
-  "id": "chatcmpl-EXyiGTouGRQU2uIIbdeBeTYGFDex2",
+  "created": 1795938619,
+  "id": "chatcmpl-EpTxr9SLF4CD5Am6SAdDBpWSFVDAw",
   "model": "gpt-4.1-mini-2025-04-14",
   "object": "chat.completion",
   "service_tier": "default",
-  "system_fingerprint": "fp_8be246ba69",
+  "system_fingerprint": "fp_de04c5282c",
   "usage": {
    "completion_tokens": 36,
    "completion_tokens_details": {
@@ -242,12 +280,12 @@
     "reasoning_tokens": 0,
     "rejected_prediction_tokens": 0
    },
-   "prompt_tokens": 1037,
+   "prompt_tokens": 1769,
    "prompt_tokens_details": {
     "audio_tokens": 0,
-    "cached_tokens": 0
+    "cached_tokens": 1536
    },
-   "total_tokens": 1073
+   "total_tokens": 1805
   }
  }
 }
