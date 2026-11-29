@@ -131,7 +131,7 @@ Every run is shown, not only printed: bars of the tokens, requests, and dollars 
 
 | Day | Notebook | You learn | Status |
 |:---:|:---|:---|:---:|
-| 1 | [An Orchestrator and Specialists](week3/day1/11_an_orchestrator_and_specialists.ipynb) | Four specialists (macro, credit analyst, risk, PM) with their own tools only, handoffs against agents as tools, every request read back to the agent that sent it, parallel tool requests once, and what the split costs, beside requests and tokens by agent with `SUMIF` | Ready |
+| 1 | [An Orchestrator and Specialists](week3/day1/11_an_orchestrator_and_specialists.ipynb) | Split the desk's agent into four specialists on allow-lists, join them by a handoff and as tools of an orchestrator, log which agent sent each request, and hold every answer against keys written first | Ready |
 | 2 | [Memory and State](week3/day2/12_memory_and_state.ipynb) | The framework's session, a desk memory in SQLite that keeps each value with its date and source, a stale number refused, and why memory enters every later request, beside a lookup by key and date with `XLOOKUP` | Ready |
 | 3 | [Evals](week3/day3/13_evals.ipynb) | Answer keys decided before any request, a grader in code, twenty questions run and read failure by failure, cost and requests as eval columns, and a grader fixed and tested, beside the scorecard by `COUNTIFS` and `AVERAGEIFS` | Ready |
 | 4 | [Guardrails and Cost Control](week3/day4/14_guardrails_and_cost_control.ipynb) | An input guardrail that refuses a request for a view before any request is sent, an output guardrail, a planted instruction read and not followed, and a budget that stops a run, beside the budget check by `IF` and `SUM` and the cost by formula | Ready |

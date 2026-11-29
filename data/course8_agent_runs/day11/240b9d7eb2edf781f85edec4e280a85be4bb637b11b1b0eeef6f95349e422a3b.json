@@ -1,6 +1,6 @@
 {
  "path": "/v1/chat/completions",
- "recorded": "2026-10-11",
+ "recorded": "2026-11-28",
  "request": {
   "messages": [
    {
@@ -45,28 +45,9 @@
     ]
    },
    {
-    "content": "{\"figures\": [{\"name\": \"Consolidated Fixed Charge Coverage Ratio\", \"tool_call_id\": \"call_OAXImf1RMc29OpnYaKW82tVp\", \"unit\": \"to_1\", \"value\": 2.0}], \"quote\": \"The Company shall not, and shall not permit any Restricted Subsidiary to, Incur any Indebtedness; provided, however, that the Company or any Guarantor may Incur Indebtedness if the Company's Consolidated Fixed Charge Coverage Ratio would have been at least 2.0 to 1.0, after giving effect to:\", \"section\": \"4.12\", \"sources\": [\"4.12\"], \"text\": \"The Consolidated Fixed Charge Coverage Ratio stated in the indebtedness covenant of the boyd_2021 indenture is \\\"at least 2.0 to 1.0.\\\" The exact words from Section 4.12 Limitation on Indebtedness are: \\\"The Company shall not, and shall not permit any Restricted Subsidiary to, Incur any Indebtedness; provided, however, that the Company or any Guarantor may Incur Indebtedness if the Company's Consolidated Fixed Charge Coverage Ratio would have been at least 2.0 to 1.0, after giving effect to:\\\"\"}",
+    "content": "{\"figures\": [{\"name\": \"Consolidated Fixed Charge Coverage Ratio minimum\", \"tool_call_id\": \"call_rn0uI9WhpeVDbZjeoFxgDLoB\", \"unit\": \"per_100\", \"value\": 2.0}], \"quote\": \"Section 4.12. Limitation on Indebtedness.\\n(a) The Company shall not, and shall not permit any Restricted Subsidiary to, Incur any Indebtedness; provided, however, that the Company or any Guarantor may Incur Indebtedness if the Company's Consolidated Fixed Charge Coverage Ratio would have been at least 2.0 to 1.0, after giving effect to:\\n(i) the Incurrence of such Indebtedness as if such Indebtedness was Incurred at the beginning of the Reference Period and (if applicable) the application of the net proceeds thereof to repay or defease other Indebtedness as if the application of such proceeds occurred on the first day of the Reference Period;\\n(ii) the Incurrence and retirement (including any Indebtedness that has been defeased) of any other Indebtedness since the first day of the Reference Period and prior to the date on which such calculation is to be made (the \\\"Calculation Date\\\") as if such Indebtedness was Incurred, repaid, repurchased, redeemed, defea\", \"section\": \"4.12\", \"sources\": [\"Section 4.12\"], \"text\": \"The Consolidated Fixed Charge Coverage Ratio is stated in Section 4.12 Limitation on Indebtedness of the boyd_2021 indenture. The exact words are: \\\"The Company shall not, and shall not permit any Restricted Subsidiary to, Incur any Indebtedness; provided, however, that the Company or any Guarantor may Incur Indebtedness if the Company's Consolidated Fixed Charge Coverage Ratio would have been at least 2.0 to 1.0, after giving effect to: (i) the Incurrence of such Indebtedness as if such Indebtedness was Incurred at the beginning of the Reference Period and (if applicable) the application of the net proceeds thereof to repay or defease other Indebtedness as if the application of such proceeds occurred on the first day of the Reference Period; (ii) the Incurrence and retirement (including any Indebtedness that has been defeased) of any other Indebtedness since the first day of the Reference Period and prior to the date on which such calculation is to be made (the \\\"Calculation Date\\\") as if such Indebtedness was Incurred, repaid, repurchased, redeemed, defea\\\".\"}",
     "role": "tool",
     "tool_call_id": "call_rOJNc939EsssgU5cIDOCKiWz"
-   },
-   {
-    "content": null,
-    "role": "assistant",
-    "tool_calls": [
-     {
-      "function": {
-       "arguments": "{\"input\":\"What is the total position DV01 in dollars and the DTS of the synthetic holdings file as of 2026-09-30?\"}",
-       "name": "risk"
-      },
-      "id": "call_DMUgAR0bblOrpbAGNB2vCMUi",
-      "type": "function"
-     }
-    ]
-   },
-   {
-    "content": "{\"figures\": [{\"name\": \"Total position DV01\", \"tool_call_id\": \"call_8wXJp9OKf3xEq9LUKEmGIlpj\", \"unit\": \"usd\", \"value\": 306996.493904}, {\"name\": \"DTS (Duration Times Spread)\", \"tool_call_id\": \"call_8wXJp9OKf3xEq9LUKEmGIlpj\", \"unit\": \"years_bp\", \"value\": 1064.114013}], \"sources\": [\"2026-09-30\"], \"text\": \"As of 2026-09-30, the total position DV01 of the synthetic holdings file is 306,996.49 dollars, and the DTS (Duration Times Spread) is 1064.11 years times basis points.\"}",
-    "role": "tool",
-    "tool_call_id": "call_DMUgAR0bblOrpbAGNB2vCMUi"
    }
   ],
   "model": "gpt-4.1-mini",
@@ -175,36 +156,36 @@
      "tool_calls": [
       {
        "function": {
-        "arguments": "{}",
-        "name": "transfer_to_pm"
+        "arguments": "{\"input\":\"What is the total position DV01 in dollars and the DTS of the synthetic holdings file as of 2026-09-30?\"}",
+        "name": "risk"
        },
-       "id": "call_SNCeNnbiAXcbx4hcrIlJyYdh",
+       "id": "call_48YhzwVeioYNqB6qFRa1QHuv",
        "type": "function"
       }
      ]
     }
    }
   ],
-  "created": 1791757085,
-  "id": "chatcmpl-EXw9lcjDYsIBcpYDphtl4VfKYnte5",
+  "created": 1795921668,
+  "id": "chatcmpl-EpPYSYN3rafpnnlYMbUEtHN2fMdVI",
   "model": "gpt-4.1-mini-2025-04-14",
   "object": "chat.completion",
   "service_tier": "default",
-  "system_fingerprint": "fp_75022ca69a",
+  "system_fingerprint": "fp_f8d7b07459",
   "usage": {
-   "completion_tokens": 11,
+   "completion_tokens": 40,
    "completion_tokens_details": {
     "accepted_prediction_tokens": 0,
     "audio_tokens": 0,
     "reasoning_tokens": 0,
     "rejected_prediction_tokens": 0
    },
-   "prompt_tokens": 1328,
+   "prompt_tokens": 1407,
    "prompt_tokens_details": {
     "audio_tokens": 0,
-    "cached_tokens": 1024
+    "cached_tokens": 0
    },
-   "total_tokens": 1339
+   "total_tokens": 1447
   }
  }
 }

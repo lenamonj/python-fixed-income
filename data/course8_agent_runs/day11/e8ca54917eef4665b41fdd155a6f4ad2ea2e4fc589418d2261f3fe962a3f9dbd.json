@@ -1,6 +1,6 @@
 {
  "path": "/v1/chat/completions",
- "recorded": "2026-10-11",
+ "recorded": "2026-11-28",
  "request": {
   "messages": [
    {
@@ -10,44 +10,6 @@
    {
     "content": "As of 2026-09-30, what is the total position DV01 in dollars of the synthetic holdings file? And what was the 10 Yr Treasury par yield on 2026-10-02 in the curve file?",
     "role": "user"
-   },
-   {
-    "content": null,
-    "role": "assistant",
-    "tool_calls": [
-     {
-      "function": {
-       "arguments": "{\"measure\":\"position_dv01_usd\"}",
-       "name": "sector_totals"
-      },
-      "id": "call_oWoyYEvi1ox28cQLwoGtLk82",
-      "type": "function"
-     }
-    ]
-   },
-   {
-    "content": "{\"as_of\": \"2026-09-30\", \"measure\": \"position_dv01_usd\", \"rows\": [{\"position_dv01_usd\": 42434.459291, \"sector\": \"Financials\"}, {\"position_dv01_usd\": 39970.345165, \"sector\": \"Transportation\"}, {\"position_dv01_usd\": 39489.681427, \"sector\": \"Consumer\"}, {\"position_dv01_usd\": 37739.561437, \"sector\": \"Materials\"}, {\"position_dv01_usd\": 35177.991856, \"sector\": \"Industrials\"}, {\"position_dv01_usd\": 34384.475641, \"sector\": \"Telecom\"}, {\"position_dv01_usd\": 23542.603308, \"sector\": \"Energy\"}, {\"position_dv01_usd\": 19942.433139, \"sector\": \"Health Care\"}, {\"position_dv01_usd\": 17742.366415, \"sector\": \"Utilities\"}, {\"position_dv01_usd\": 16572.576225, \"sector\": \"Technology\"}], \"tool_call_id\": \"call_oWoyYEvi1ox28cQLwoGtLk82\", \"totals\": {\"Consumer\": 39489.681427, \"Energy\": 23542.603308, \"Financials\": 42434.459291, \"Health Care\": 19942.433139, \"Industrials\": 35177.991856, \"Materials\": 37739.561437, \"Technology\": 16572.576225, \"Telecom\": 34384.475641, \"Transportation\": 39970.345165, \"Utilities\": 17742.366415}}",
-    "role": "tool",
-    "tool_call_id": "call_oWoyYEvi1ox28cQLwoGtLk82"
-   },
-   {
-    "content": null,
-    "role": "assistant",
-    "tool_calls": [
-     {
-      "function": {
-       "arguments": "{\"tenor\":\"10 Yr\",\"as_of\":\"2026-10-02\"}",
-       "name": "treasury_yield"
-      },
-      "id": "call_aonajjU363HzcwCUdvGzUPIa",
-      "type": "function"
-     }
-    ]
-   },
-   {
-    "content": "{\"as_of\": \"2026-10-02\", \"tenor\": \"10 Yr\", \"tool_call_id\": \"call_aonajjU363HzcwCUdvGzUPIa\", \"yield_pct\": 5.28}",
-    "role": "tool",
-    "tool_call_id": "call_aonajjU363HzcwCUdvGzUPIa"
    }
   ],
   "model": "gpt-4.1-mini",
@@ -233,29 +195,6 @@
    },
    {
     "function": {
-     "description": "The covenant sections of Article 4 of one indenture, each with the covenant kind Course 7's covenant tool\ngives it, and the indenture's source line.",
-     "name": "covenant_sections",
-     "parameters": {
-      "additionalProperties": false,
-      "properties": {
-       "indenture": {
-        "description": "the indenture's name: boyd_2021.",
-        "title": "Indenture",
-        "type": "string"
-       }
-      },
-      "required": [
-       "indenture"
-      ],
-      "title": "covenant_sections_args",
-      "type": "object"
-     },
-     "strict": true
-    },
-    "type": "function"
-   },
-   {
-    "function": {
      "description": "The section numbers and titles of one indenture, in the order of its body.",
      "name": "list_sections",
      "parameters": {
@@ -263,14 +202,12 @@
       "properties": {
        "indenture": {
         "description": "the indenture's name: boyd_2021, levi_2006, or lamar_2007.",
-        "title": "Indenture",
         "type": "string"
        }
       },
       "required": [
        "indenture"
       ],
-      "title": "list_sections_args",
       "type": "object"
      },
      "strict": true
@@ -286,17 +223,14 @@
       "properties": {
        "indenture": {
         "description": "the indenture's name: boyd_2021, levi_2006, or lamar_2007.",
-        "title": "Indenture",
         "type": "string"
        },
        "max_chars": {
         "description": "the most characters of the section to return, at least 100, for example 6000.",
-        "title": "Max Chars",
         "type": "integer"
        },
        "number": {
         "description": "the section number as text, for example 4.12.",
-        "title": "Number",
         "type": "string"
        }
       },
@@ -305,7 +239,6 @@
        "number",
        "max_chars"
       ],
-      "title": "read_section_args",
       "type": "object"
      },
      "strict": true
@@ -688,37 +621,47 @@
  "response": {
   "choices": [
    {
-    "finish_reason": "stop",
+    "finish_reason": "tool_calls",
     "index": 0,
     "logprobs": null,
     "message": {
      "annotations": [],
-     "content": "As of 2026-09-30, the total position DV01 in dollars of the synthetic holdings file is 298,998.53 (sum of all sectors' position DV01). The 10 Yr Treasury par yield on 2026-10-02 in the curve file is 5.28%.",
+     "content": null,
      "refusal": null,
-     "role": "assistant"
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "function": {
+        "arguments": "{\"measure\":\"position_dv01_usd\"}",
+        "name": "sector_totals"
+       },
+       "id": "call_QLsrgEKMJeKL08VFHyEOo8KM",
+       "type": "function"
+      }
+     ]
     }
    }
   ],
-  "created": 1791757090,
-  "id": "chatcmpl-EXw9quJ9UYtiuU7EXy2JPTqdJuWmM",
+  "created": 1795921680,
+  "id": "chatcmpl-EpPYe78kUz6pkC4jOYwCS0R5duPOq",
   "model": "gpt-4.1-mini-2025-04-14",
   "object": "chat.completion",
   "service_tier": "default",
-  "system_fingerprint": "fp_75022ca69a",
+  "system_fingerprint": "fp_f8d7b07459",
   "usage": {
-   "completion_tokens": 65,
+   "completion_tokens": 21,
    "completion_tokens_details": {
     "accepted_prediction_tokens": 0,
     "audio_tokens": 0,
     "reasoning_tokens": 0,
     "rejected_prediction_tokens": 0
    },
-   "prompt_tokens": 2882,
+   "prompt_tokens": 2292,
    "prompt_tokens_details": {
     "audio_tokens": 0,
-    "cached_tokens": 2688
+    "cached_tokens": 0
    },
-   "total_tokens": 2947
+   "total_tokens": 2313
   }
  }
 }
