@@ -145,7 +145,7 @@ Count before you write: the front, the scenario, the picture, the route, a slide
 
 From Course 4 on, a notebook has no desk lead's note and no numbered headings. It opens with `# Problem Statement` and its sections are its `#` main topics (Setting Up, Loading the Data, and so on to Insights and Conclusion).
 
-- **The slide after the front** is `deck.problem()`, in place of `deck.scenario(...)`.
+- **The slide after the front** is `deck.problem()`, in place of `deck.scenario(...)`. If the build says it is too tall with nothing of yours on it, the Business Context is long: try `deck.problem(dense=True)` (both panels in smaller type), then `deck.problem(dense=True, keep=9)` (its first nine sentences), lowering `keep` one at a time until it fits.
 - **A section's number is its place**, as text: `deck.section("6", ...)`. `deck.sections` lists them.
 - **A main topic holds several parts**, each under a `##` heading. Its slide shows the one or two that carry it: a chart the notebook draws (`deck.chart(pattern, width)`), the cell that draws or fits it, and the bold line that closes the topic, as the takeaway. Model Building is the long one, and the one to give a second slide if any topic gets one.
 - **A cell with a slider or a dropdown** cannot be shown. Show the still the next cell draws, with `deck.chart` on that cell.
