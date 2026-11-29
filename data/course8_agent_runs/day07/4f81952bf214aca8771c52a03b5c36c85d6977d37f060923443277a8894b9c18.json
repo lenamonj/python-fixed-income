@@ -1,6 +1,6 @@
 {
  "path": "/v1/chat/completions",
- "recorded": "2026-10-11",
+ "recorded": "2026-11-28",
  "request": {
   "max_tokens": 400,
   "messages": [
@@ -27,7 +27,7 @@
     ]
    },
    {
-    "content": "{\"indenture\": \"boyd_2021\", \"section\": \"1.01\", \"text\": \"Section 1.01. Definitions.\\n\\\"144A Global Note\\\" means a global note substantially in the form of Exhibit A hereto bearing a Global Note Legend and deposited with or on behalf of, and registered in the name of, the Depositary or its nominee that will be issued in a denomination equal to the outstanding principal amount of the Notes sold in reliance on Rule 144A.\\n\\\"Acquired Debt\\\" means, with respect to any specified Person, (1) Indebtedness of another Person and any of such other Person's Subsidiaries existing at the time such other Person becomes a Subsidiary of the specified Person or at the time it merges or consolidates with the specified Person or any of the specified Person's Subsidiaries or is assumed by the specified Person or any Subsidiary of the specified Person in connection with the acquisition of assets from such other Person and (2) Indebtedness secured by a Lien encumbering any asset acquired by the specified Person, in each case, to the extent that such Indebtedness is not  [cut: 107,255 characters in all]\\nSource: Boyd Gaming Corporation, indenture for the 4.750% Senior Notes due 2031, Exhibit 4.1 to the 8-K filed 2021-06-08, accession 0001193125-21-185495, Section 1.01.\", \"title\": \"Definitions\", \"tool_call_id\": \"call_dFlaUQzRWltWfRGyPy7DjI5y\"}",
+    "content": "{\"indenture\": \"boyd_2021\", \"section\": \"1.01\", \"text\": \"Section 1.01. Definitions.\\n\\\"144A Global Note\\\" means a global note substantially in the form of Exhibit A hereto bearing a Global Note Legend and deposited with or on behalf of, and registered in the name of, the Depositary or its nominee that will be issued in a denomination equal to the outstanding principal amount of the Notes sold in reliance on Rule 144A.\\n\\\"Acquired Debt\\\" means, with respect to any specified Person, (1) Indebtedness of another Person and any of such other Person's Subsidiaries existing at the time such other Person becomes a Subsidiary of the specified Person or at the time it merges or consolidates with the specified Person or any of the specified Person's Subsidiaries or is assumed by the specified Person or any Subsidiary of the specified Person in connection with the acquisition of assets from such other Person and (2) Indebtedness secured by a Lien encumbering any asset acquired by the specified Person, in each case, to the exte [cut: 107,255 characters in all]\\nSource: Boyd Gaming Corporation, indenture for the 4.750% Senior Notes due 2031, Exhibit 4.1 to the 8-K filed 2021-06-08, accession 0001193125-21-185495, Section 1.01.\", \"title\": \"Definitions\", \"tool_call_id\": \"call_dFlaUQzRWltWfRGyPy7DjI5y\"}",
     "role": "tool",
     "tool_call_id": "call_dFlaUQzRWltWfRGyPy7DjI5y"
    },
@@ -37,18 +37,56 @@
     "tool_calls": [
      {
       "function": {
-       "arguments": "{\"indenture\":\"boyd_2021\",\"number\":\"4.01\",\"max_chars\":1000}",
+       "arguments": "{\"indenture\":\"boyd_2021\",\"max_chars\":1000,\"number\":\"4.01\"}",
        "name": "read_section"
       },
-      "id": "call_x9j6pEebORiyznYTjcpduE9g",
+      "id": "call_Y3lMmF9k1wHFGnJb3pwdaxDM",
       "type": "function"
      }
     ]
    },
    {
-    "content": "{\"indenture\": \"boyd_2021\", \"section\": \"4.01\", \"text\": \"Section 4.01. Payment of Notes.\\nThe Company shall pay or cause to be paid the principal of, premium, if any, interest and Additional Interest, if any, on the Notes on the dates and in the manner provided in the Notes. Principal, premium, if any, interest and Additional Interest, if any, shall be considered paid on the date due if the Paying Agent, if other than the Company or a Subsidiary thereof, holds as of 11:00 a.m. New York Time on the due date money deposited by the Company in immediately available funds and designated for and sufficient to pay all such amounts.\\nThe Company shall pay interest on overdue principal at the rate equal to 1% per annum in excess of the then applicable interest rate on the Notes to the extent lawful; it shall pay interest on overdue installments of interest at the same rate to the extent lawful.\\nSource: Boyd Gaming Corporation, indenture for the 4.750% Senior Notes due 2031, Exhibit 4.1 to the 8-K filed 2021-06-08, accession 0001193125-21-185495, Section 4.01.\", \"title\": \"Payment of Notes\", \"tool_call_id\": \"call_x9j6pEebORiyznYTjcpduE9g\"}",
+    "content": "{\"indenture\": \"boyd_2021\", \"section\": \"4.01\", \"text\": \"Section 4.01. Payment of Notes.\\nThe Company shall pay or cause to be paid the principal of, premium, if any, interest and Additional Interest, if any, on the Notes on the dates and in the manner provided in the Notes. Principal, premium, if any, interest and Additional Interest, if any, shall be considered paid on the date due if the Paying Agent, if other than the Company or a Subsidiary thereof, holds as of 11:00 a.m. New York Time on the due date money deposited by the Company in immediately available funds and designated for and sufficient to pay all such amounts.\\nThe Company shall pay interest on overdue principal at the rate equal to 1% per annum in excess of the then applicable interest rate on the Notes to the extent lawful; it shall pay interest on overdue installments of interest at the same rate to the extent lawful.\\nSource: Boyd Gaming Corporation, indenture for the 4.750% Senior Notes due 2031, Exhibit 4.1 to the 8-K filed 2021-06-08, accession 0001193125-21-185495, Section 4.01.\", \"title\": \"Payment of Notes\", \"tool_call_id\": \"call_Y3lMmF9k1wHFGnJb3pwdaxDM\"}",
     "role": "tool",
-    "tool_call_id": "call_x9j6pEebORiyznYTjcpduE9g"
+    "tool_call_id": "call_Y3lMmF9k1wHFGnJb3pwdaxDM"
+   },
+   {
+    "content": null,
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "function": {
+       "arguments": "{\"indenture\":\"boyd_2021\",\"max_chars\":1000,\"number\":\"1.02\"}",
+       "name": "read_section"
+      },
+      "id": "call_PxIr6todoU39PWEFK6jUfFsY",
+      "type": "function"
+     }
+    ]
+   },
+   {
+    "content": "{\"indenture\": \"boyd_2021\", \"section\": \"1.02\", \"text\": \"Section 1.02. Other Definitions.\\nTerm Defined in Section\\n\\\"Affiliate Transaction\\\" 4.17\\n\\\"Authentication Order\\\" 2.01\\n\\\"Calculation Date\\\" 4.12\\n\\\"Change of Control Offer\\\" 4.10\\n\\\"Change of Control Payment\\\" 4.10\\n\\\"Change of Control Payment Date\\\" 4.10\\n\\\"Covenant Defeasance\\\" 8.03\\n\\\"Cross-Payment Default\\\" 6.01\\n\\\"DTC\\\" 2.02\\n\\\"Effective Covenants\\\" 4.20\\n\\\"Event of Default\\\" 6.01\\n\\\"Excess Proceeds\\\" 4.11\\n\\\"Funding Guarantor\\\" 10.03\\n31\\nTerm Defined in Section\\n\\\"Guarantor Obligations\\\" 10.01\\n\\\"Legal Defeasance\\\" 8.02\\n\\\"Paying Agent\\\" 2.02\\n\\\"Prepayment Offer\\\" 4.11\\n\\\"Pro Forma Basis\\\" 4.12\\n\\\"Registrar\\\" 2.02\\n\\\"Successor\\\" 5.01\\n\\\"Suspended Covenants\\\" 4.20\\nSource: Boyd Gaming Corporation, indenture for the 4.750% Senior Notes due 2031, Exhibit 4.1 to the 8-K filed 2021-06-08, accession 0001193125-21-185495, Section 1.02.\", \"title\": \"Other Definitions\", \"tool_call_id\": \"call_PxIr6todoU39PWEFK6jUfFsY\"}",
+    "role": "tool",
+    "tool_call_id": "call_PxIr6todoU39PWEFK6jUfFsY"
+   },
+   {
+    "content": null,
+    "role": "assistant",
+    "tool_calls": [
+     {
+      "function": {
+       "arguments": "{\"indenture\":\"boyd_2021\",\"max_chars\":1000,\"number\":\"2.01\"}",
+       "name": "read_section"
+      },
+      "id": "call_ArxGUjuOuSjIZPM6Cvr0QxhB",
+      "type": "function"
+     }
+    ]
+   },
+   {
+    "content": "{\"indenture\": \"boyd_2021\", \"section\": \"2.01\", \"text\": \"Section 2.01. Form; Dating; Execution and Authentication.\\n(a) General. The Notes and the Trustee's certificate of authentication shall be substantially in the form of Exhibit A hereto.\\nThe Notes may have notations, legends or endorsements required by law, stock exchange rule or usage. Each Note shall be dated the date of its authentication. The Notes shall be in minimum denominations of $2,000 and integral multiples of $1,000 in excess thereof.\\nThe terms and provisions contained in the Notes shall constitute, and are hereby expressly made, a part of this Indenture and the Company and the Trustee, by their execution and delivery of this Indenture, expressly agree to such terms and provisions and to be bound thereby. However, to the extent any provision of any Note conflicts with the express provisions of this Indenture, the provisions of this Indenture shall govern and be controlling.\\n(b) Global Notes. Each Global Note, substantially in the form of Exhibit [cut: 3,973 characters in all]\\nSource: Boyd Gaming Corporation, indenture for the 4.750% Senior Notes due 2031, Exhibit 4.1 to the 8-K filed 2021-06-08, accession 0001193125-21-185495, Section 2.01.\", \"title\": \"Form; Dating; Execution and Authentication\", \"tool_call_id\": \"call_ArxGUjuOuSjIZPM6Cvr0QxhB\"}",
+    "role": "tool",
+    "tool_call_id": "call_ArxGUjuOuSjIZPM6Cvr0QxhB"
    }
   ],
   "model": "gpt-4.1-mini",
@@ -228,22 +266,22 @@
      "tool_calls": [
       {
        "function": {
-        "arguments": "{\"indenture\":\"boyd_2021\",\"number\":\"1.02\",\"max_chars\":1000}",
+        "arguments": "{\"indenture\":\"boyd_2021\",\"max_chars\":1000,\"number\":\"10.01\"}",
         "name": "read_section"
        },
-       "id": "call_jINy3iJxARDBOVYMVPSGeK7R",
+       "id": "call_nKDTwmN8GtPaXTc3hHuUQzQv",
        "type": "function"
       }
      ]
     }
    }
   ],
-  "created": 1791749600,
-  "id": "chatcmpl-EXuD2I3HrAMoCDVpdPy3PoCbPj4Sf",
+  "created": 1795908432,
+  "id": "chatcmpl-EpM6yry4T291i3Gh4e0vVjCct8eNd",
   "model": "gpt-4.1-mini-2025-04-14",
   "object": "chat.completion",
   "service_tier": "default",
-  "system_fingerprint": "fp_75022ca69a",
+  "system_fingerprint": "fp_f8d7b07459",
   "usage": {
    "completion_tokens": 31,
    "completion_tokens_details": {
@@ -252,12 +290,12 @@
     "reasoning_tokens": 0,
     "rejected_prediction_tokens": 0
    },
-   "prompt_tokens": 1499,
+   "prompt_tokens": 2251,
    "prompt_tokens_details": {
     "audio_tokens": 0,
-    "cached_tokens": 1024
+    "cached_tokens": 1792
    },
-   "total_tokens": 1530
+   "total_tokens": 2282
   }
  }
 }
