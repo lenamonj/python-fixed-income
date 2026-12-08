@@ -5,11 +5,15 @@ Run with: python -m pytest
 - The synthetic request log (tools/make_course9_request_log.py): columns, row count, every time_utc inside the 30 days
   and sorted, request_id unique, statuses in the stated set, latencies positive, the three planted features present
   with their stated sizes, and the file rebuilt byte for byte by the tool.
+- The desk snapshot (tools/make_course9_desk_snapshot.py): its bytes by SHA-256, ASCII and LF, its keys in order,
+  37 figures in three sections, three answers, 38 file hashes, and no token pattern.
 - The masked transcripts (data/course9_transcripts/dayNN/*.txt), when any exist: ASCII, LF, the three-line header,
   no token pattern, no IPv4 address, no email but student@example.com, no unmasked *.vercel.app or *.hf.space host,
   and within the size budget. The account names are checked by the private build's transcript scan, which reads
   them on the build machine; they are never written in a committed file, this one included.
 """
+import hashlib
+import json
 import re
 import sys
 from pathlib import Path
@@ -21,6 +25,8 @@ REPO = Path(__file__).resolve().parent.parent
 DATA = REPO / "data"
 LOG = DATA / "course9_request_log.csv"
 TRANSCRIPTS = DATA / "course9_transcripts"
+SNAPSHOT = DATA / "course9_desk_snapshot.json"
+SNAPSHOT_SHA256 = "cc4dc06734ad866b1625039575071f2329acbf8e229d0269990835a154e45ca4"
 sys.path.insert(0, str(REPO / "tools"))
 import make_course9_request_log as maker  # noqa: E402
 
@@ -84,6 +90,19 @@ def test_planted_refused_share(log: pd.DataFrame) -> None:
 
 def test_request_log_rebuilt_by_the_tool() -> None:
     assert maker.log_text().encode("ascii") == LOG.read_bytes()
+
+
+def test_desk_snapshot_shape_and_bytes() -> None:
+    raw = SNAPSHOT.read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == SNAPSHOT_SHA256
+    assert raw.isascii() and b"\r" not in raw
+    snapshot = json.loads(raw)
+    assert list(snapshot) == ["commit", "folder", "recorded", "model", "as_of", "brief", "answers", "files"]
+    assert list(snapshot["brief"]) == ["macro", "documents", "portfolio"]
+    assert sum(len(section["figures"]) for section in snapshot["brief"].values()) == 37
+    assert [answer["id"] for answer in snapshot["answers"]] == ["q22", "q24", "q30"]
+    assert len(snapshot["files"]) == 38
+    assert not TOKEN.search(raw.decode("ascii"))
 
 
 def _transcripts() -> list[Path]:

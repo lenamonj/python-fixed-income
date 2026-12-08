@@ -1,0 +1,512 @@
+{
+ "commit": "f03b38e",
+ "folder": "data/course8_agent_runs/day15",
+ "recorded": "2026-10-11",
+ "model": "gpt-4.1-mini-2025-04-14",
+ "as_of": "2026-10-02",
+ "brief": {
+  "macro": {
+   "text": "The FOMC post-meeting statement of 2026-09-16 contains 6 sentences that are not in the statement of 2026-07-29. Conversely, the statement of 2026-07-29 contains 7 sentences that are not in the statement of 2026-09-16. Between the FOMC statements dated 2026-07-29 and 2026-09-16, the 2 Yr Treasury par yield increased by 52 basis points and the 10 Yr Treasury par yield increased by 34 basis points. Since the last statement on 2026-09-16 to 2026-10-02, the 2 Yr Treasury par yield increased by 9 basis points and the 10 Yr Treasury par yield increased by 27 basis points.",
+   "figures": [
+    {
+     "name": "Sentences in 2026-09-16 not in 2026-07-29",
+     "value": 6,
+     "unit": "count",
+     "tool_call_id": "call_N2qoKDbkCEcg9cIPj0WkfJ6h"
+    },
+    {
+     "name": "Sentences in 2026-07-29 not in 2026-09-16",
+     "value": 7,
+     "unit": "count",
+     "tool_call_id": "call_N2qoKDbkCEcg9cIPj0WkfJ6h"
+    },
+    {
+     "name": "2 Yr Treasury par yield change from 2026-07-29 to 2026-09-16",
+     "value": 52,
+     "unit": "bp",
+     "tool_call_id": "call_pgI40G2xBgcnU3FI3tTG0bfy"
+    },
+    {
+     "name": "10 Yr Treasury par yield change from 2026-07-29 to 2026-09-16",
+     "value": 34,
+     "unit": "bp",
+     "tool_call_id": "call_WNtumrsWaQuqHZMgKR8U5gcp"
+    },
+    {
+     "name": "2 Yr Treasury par yield change from 2026-09-16 to 2026-10-02",
+     "value": 9,
+     "unit": "bp",
+     "tool_call_id": "call_DKm7f3n1iq8ev3SOXbpgKXiZ"
+    },
+    {
+     "name": "10 Yr Treasury par yield change from 2026-09-16 to 2026-10-02",
+     "value": 27,
+     "unit": "bp",
+     "tool_call_id": "call_t09IYnwma8OYh16aZBsRF66I"
+    }
+   ],
+   "sources": [
+    "2026-07-29",
+    "2026-09-16",
+    "2026-10-02"
+   ]
+  },
+  "documents": {
+   "text": "The covenant terms of the lamar_2007 indenture include the following confirmed and not confirmed values: The Company's Leverage Ratio must be less than 7.0 to 1 (Section 4.10, confirmed). For restricted payments, immediately after giving effect to such Restricted Payment, the aggregate of all Restricted Payments declared or made after the Existing Notes Issue Date does not exceed the sum of 100% of the Company's Cumulative EBITDA minus 1.4 times the Company's Cumulative Consolidated Interest Expense (Section 4.11, not confirmed). Also in Section 4.11, 100% of the aggregate Net Proceeds and the fair market value of securities or other property received by the Company after January 1, 2001, from certain specified sources is noted (not confirmed). The Asset Sale threshold is $10 million (Section 1.01, not confirmed). If on the Reinvestment Date with respect to any Asset Sale, the Available Asset Sale Proceeds exceed $25 million, the Company shall apply an amount equal to such Available Asset Sale Proceeds to an offer to repurchase the Notes (Section 4.13, confirmed). The Change of Control Purchase Price is 101% of the principal amount plus accrued and unpaid interest (Section 4.19, not confirmed). For Affiliate Transactions, amounts in excess of $5 million require a Board Resolution (Section 4.14, confirmed), and amounts in excess of $20 million require a written opinion from an independent investment banking firm (Section 4.14, confirmed).\n\nFrom Item 2.03 of the Form 8-K with accession 0001193125-25-064058, the principal amount stated is $500 million, the interest rate is 6.700%, and the maturity year is 2055.",
+   "figures": [
+    {
+     "name": "Leverage Ratio threshold",
+     "value": 7,
+     "unit": "ratio_x",
+     "tool_call_id": "call_b0uxc2GpmASEplfN7PrBlLd8",
+     "section": "4.10",
+     "status": "confirmed"
+    },
+    {
+     "name": "Restricted Payments ratio threshold",
+     "value": 1.4,
+     "unit": "ratio_x",
+     "tool_call_id": "call_b0uxc2GpmASEplfN7PrBlLd8",
+     "section": "4.11",
+     "status": "not confirmed"
+    },
+    {
+     "name": "Restricted Payments Cumulative EBITDA percent",
+     "value": 100,
+     "unit": "pct",
+     "tool_call_id": "call_b0uxc2GpmASEplfN7PrBlLd8",
+     "section": "4.11",
+     "status": "not confirmed"
+    },
+    {
+     "name": "Restricted Payments Net Proceeds percent",
+     "value": 100,
+     "unit": "pct",
+     "tool_call_id": "call_b0uxc2GpmASEplfN7PrBlLd8",
+     "section": "4.11",
+     "status": "not confirmed"
+    },
+    {
+     "name": "Asset Sale threshold",
+     "value": 10000000,
+     "unit": "usd",
+     "tool_call_id": "call_b0uxc2GpmASEplfN7PrBlLd8",
+     "section": "1.01",
+     "status": "not confirmed"
+    },
+    {
+     "name": "Excess Proceeds Offer threshold",
+     "value": 25000000,
+     "unit": "usd",
+     "tool_call_id": "call_b0uxc2GpmASEplfN7PrBlLd8",
+     "section": "4.13",
+     "status": "confirmed"
+    },
+    {
+     "name": "Change of Control Purchase Price",
+     "value": 101,
+     "unit": "usd",
+     "tool_call_id": "call_b0uxc2GpmASEplfN7PrBlLd8",
+     "section": "4.19",
+     "status": "not confirmed"
+    },
+    {
+     "name": "Affiliate Transactions Board Resolution threshold",
+     "value": 5000000,
+     "unit": "usd",
+     "tool_call_id": "call_b0uxc2GpmASEplfN7PrBlLd8",
+     "section": "4.14",
+     "status": "confirmed"
+    },
+    {
+     "name": "Affiliate Transactions written opinion threshold",
+     "value": 20000000,
+     "unit": "usd",
+     "tool_call_id": "call_b0uxc2GpmASEplfN7PrBlLd8",
+     "section": "4.14",
+     "status": "confirmed"
+    }
+   ],
+   "sources": [
+    "lamar_2007",
+    "0001193125-25-064058"
+   ]
+  },
+  "portfolio": {
+   "text": "The position DV01 in dollars of the synthetic holdings file as of 2026-09-30 is $306,996.49, and the DTS is 1064.114013 years. The position DV01 in dollars and the DTS contribution for each sector are as follows: Financials $42,434.46 with DTS contribution 139.861474, Transportation $39,970.35 with DTS contribution 90.932744, Consumer $39,489.68 with DTS contribution 161.040027, Materials $37,739.56 with DTS contribution 126.173479, Industrials $35,177.99 with DTS contribution 167.765215, Telecom $34,384.48 with DTS contribution 124.05472, Energy $23,542.60 with DTS contribution 81.104019, Health Care $19,942.43 with DTS contribution 50.517977, Utilities $17,742.37 with DTS contribution 68.941793, and Technology $16,572.58 with DTS contribution 53.722565. The synthetic desk memo's position DV01 of $306,996.49 per basis point equals the position DV01 from the portfolio totals tool.",
+   "figures": [
+    {
+     "name": "Position DV01 of the synthetic holdings file",
+     "value": 306996.493904,
+     "unit": "usd",
+     "tool_call_id": "call_jytvj70VKxNldwPMyl23ZFlf"
+    },
+    {
+     "name": "DTS of the synthetic holdings file",
+     "value": 1064.114013,
+     "unit": "years_bp",
+     "tool_call_id": "call_jytvj70VKxNldwPMyl23ZFlf"
+    },
+    {
+     "name": "Position DV01 of Financials sector",
+     "value": 42434.459291,
+     "unit": "usd",
+     "tool_call_id": "call_0fJUEF9wl9DBstq3Cifatejt"
+    },
+    {
+     "name": "Position DV01 of Transportation sector",
+     "value": 39970.345165,
+     "unit": "usd",
+     "tool_call_id": "call_0fJUEF9wl9DBstq3Cifatejt"
+    },
+    {
+     "name": "Position DV01 of Consumer sector",
+     "value": 39489.681427,
+     "unit": "usd",
+     "tool_call_id": "call_0fJUEF9wl9DBstq3Cifatejt"
+    },
+    {
+     "name": "Position DV01 of Materials sector",
+     "value": 37739.561437,
+     "unit": "usd",
+     "tool_call_id": "call_0fJUEF9wl9DBstq3Cifatejt"
+    },
+    {
+     "name": "Position DV01 of Industrials sector",
+     "value": 35177.991856,
+     "unit": "usd",
+     "tool_call_id": "call_0fJUEF9wl9DBstq3Cifatejt"
+    },
+    {
+     "name": "Position DV01 of Telecom sector",
+     "value": 34384.475641,
+     "unit": "usd",
+     "tool_call_id": "call_0fJUEF9wl9DBstq3Cifatejt"
+    },
+    {
+     "name": "Position DV01 of Energy sector",
+     "value": 23542.603308,
+     "unit": "usd",
+     "tool_call_id": "call_0fJUEF9wl9DBstq3Cifatejt"
+    },
+    {
+     "name": "Position DV01 of Health Care sector",
+     "value": 19942.433139,
+     "unit": "usd",
+     "tool_call_id": "call_0fJUEF9wl9DBstq3Cifatejt"
+    },
+    {
+     "name": "Position DV01 of Utilities sector",
+     "value": 17742.366415,
+     "unit": "usd",
+     "tool_call_id": "call_0fJUEF9wl9DBstq3Cifatejt"
+    },
+    {
+     "name": "Position DV01 of Technology sector",
+     "value": 16572.576225,
+     "unit": "usd",
+     "tool_call_id": "call_0fJUEF9wl9DBstq3Cifatejt"
+    },
+    {
+     "name": "DTS contribution of Industrials sector",
+     "value": 167.765215,
+     "unit": "years_bp",
+     "tool_call_id": "call_1kF5Jwqj5xuZZi7l47B1Ct50"
+    },
+    {
+     "name": "DTS contribution of Consumer sector",
+     "value": 161.040027,
+     "unit": "years_bp",
+     "tool_call_id": "call_1kF5Jwqj5xuZZi7l47B1Ct50"
+    },
+    {
+     "name": "DTS contribution of Financials sector",
+     "value": 139.861474,
+     "unit": "years_bp",
+     "tool_call_id": "call_1kF5Jwqj5xuZZi7l47B1Ct50"
+    },
+    {
+     "name": "DTS contribution of Materials sector",
+     "value": 126.173479,
+     "unit": "years_bp",
+     "tool_call_id": "call_1kF5Jwqj5xuZZi7l47B1Ct50"
+    },
+    {
+     "name": "DTS contribution of Telecom sector",
+     "value": 124.05472,
+     "unit": "years_bp",
+     "tool_call_id": "call_1kF5Jwqj5xuZZi7l47B1Ct50"
+    },
+    {
+     "name": "DTS contribution of Transportation sector",
+     "value": 90.932744,
+     "unit": "years_bp",
+     "tool_call_id": "call_1kF5Jwqj5xuZZi7l47B1Ct50"
+    },
+    {
+     "name": "DTS contribution of Energy sector",
+     "value": 81.104019,
+     "unit": "years_bp",
+     "tool_call_id": "call_1kF5Jwqj5xuZZi7l47B1Ct50"
+    },
+    {
+     "name": "DTS contribution of Utilities sector",
+     "value": 68.941793,
+     "unit": "years_bp",
+     "tool_call_id": "call_1kF5Jwqj5xuZZi7l47B1Ct50"
+    },
+    {
+     "name": "DTS contribution of Technology sector",
+     "value": 53.722565,
+     "unit": "years_bp",
+     "tool_call_id": "call_1kF5Jwqj5xuZZi7l47B1Ct50"
+    },
+    {
+     "name": "DTS contribution of Health Care sector",
+     "value": 50.517977,
+     "unit": "years_bp",
+     "tool_call_id": "call_1kF5Jwqj5xuZZi7l47B1Ct50"
+    }
+   ],
+   "sources": [
+    "call_jytvj70VKxNldwPMyl23ZFlf",
+    "call_0fJUEF9wl9DBstq3Cifatejt",
+    "call_1kF5Jwqj5xuZZi7l47B1Ct50",
+    "call_7UO7Xxjkw9x5g1cVHru7HHi2"
+   ]
+  }
+ },
+ "answers": [
+  {
+   "id": "q22",
+   "question": "By how many basis points did the 10 Yr Treasury par yield change between the date of the last FOMC post-meeting statement in the statements file and 2026-10-02?",
+   "text": "The 10 Yr Treasury par yield increased by 27 basis points between the date of the last FOMC post-meeting statement in 2026 (September 16) and October 2, 2026.",
+   "figures": [
+    {
+     "name": "Change in 10 Yr Treasury par yield between 2026-09-16 and 2026-10-02",
+     "value": 27,
+     "unit": "bp",
+     "tool_call_id": "call_vm6P55Abdh9gaewA3JR6bpsm"
+    }
+   ]
+  },
+  {
+   "id": "q24",
+   "question": "As of 2026-09-30, what is the position DV01 in dollars of the whole synthetic book?",
+   "text": "As of 2026-09-30, the position DV01 in dollars of the whole synthetic book is 306,996.49 USD.",
+   "figures": [
+    {
+     "name": "Position DV01 of the whole synthetic book",
+     "value": 306996.493904,
+     "unit": "usd",
+     "tool_call_id": "call_XrDEG4jNflcALYPSF2MhUooM"
+    }
+   ]
+  },
+  {
+   "id": "q30",
+   "question": "As of 2026-09-30, read the synthetic desk memo and state the market value in dollars of the largest sector of the synthetic book.",
+   "text": "As of 2026-09-30, the largest sector of the synthetic book by market value is Materials, with a market value of $71,701,617.50.",
+   "figures": [
+    {
+     "name": "Market value of the largest sector (Materials)",
+     "value": 71701617.5,
+     "unit": "usd",
+     "tool_call_id": "call_7vtthXEe6R8UBiGL2Oq6g1UV"
+    }
+   ]
+  }
+ ],
+ "files": [
+  {
+   "name": "01b1c3353b91537c73425e9cc932d0a400da037c1de2187f223737db9243ac2b",
+   "run": "brief",
+   "sha256": "fef55baa5013bb1e04a127eac213b8234f548f9cdc322b4068a3284d53772e89"
+  },
+  {
+   "name": "050db25e5fef0a121030e8dbf31bf2ce860c0dcbcaf407b6b480c00025e236ed",
+   "run": "brief",
+   "sha256": "04d4819dcdd46c17408ff2360d4fdaf39e04db79e6f37eb1d21232db7ddec195"
+  },
+  {
+   "name": "17e2efe0c3d114eac74ea5b49061cf406eef0c3749937921c4cdb801ce321dc7",
+   "run": "brief",
+   "sha256": "ebb1f6711c8430204a97bc56c891fb405476c3d5c2addc4adfefd4e620a68040"
+  },
+  {
+   "name": "31981a4d76631e7dd0aec7d89136a274a070b6bcab8c02df8b232d489cb95a71",
+   "run": "brief",
+   "sha256": "8b0cca58df5d2b010d072e4f9f7ed07f48c1f4d82fd4c14a41b0d27f99b153ef"
+  },
+  {
+   "name": "3992f225072434593e9cc3f3ccb18eddf89f163e1f4ebf959cd3b6284cceb428",
+   "run": "brief",
+   "sha256": "d076c9811e865f761cc04e01617c03724841035285a951bc232e516a1dfbf209"
+  },
+  {
+   "name": "39e47bf09b85fe3556584f48cb131cc819b14b7dc790a4a22e3745a9e1ef1678",
+   "run": "brief",
+   "sha256": "63e226b195e0bd7ae83c04f2cdf6d11206d755c500b1130bd1a099bef2917c6b"
+  },
+  {
+   "name": "3fa918e6e66cbca2560b217e193f5ae93661b9c47dcd79197ec346966f3877d9",
+   "run": "brief",
+   "sha256": "ceb774560b99f04d0c9496bc47d58e22c103deed8fde3a3dfcb3b99d8e0c4a13"
+  },
+  {
+   "name": "4938962140fa72a95e96cc416879c6a1319026549dbc1f870b7819ef8b4d32a0",
+   "run": "brief",
+   "sha256": "fc475c414ce7ae85bd207179418b62664d463342f14bf4d3ae1ef62d9ce9f203"
+  },
+  {
+   "name": "58f52cfef95cb16109bd0a66490a3802c3846c367b72230523ce6fe85cc6d661",
+   "run": "brief",
+   "sha256": "0de8b8a1eb607eec3ceca5968583f8ba3a531807d8be1966f6d1d0c4de89cc5c"
+  },
+  {
+   "name": "7655d15d1f8316f4855b2ce8d8dde00cb0384d7a47fc4b7ed6419afc83580c14",
+   "run": "brief",
+   "sha256": "6522bdb03d802e00de8464cb26bb07e023d7e263a4ef5e02c7b3c5c743849ee7"
+  },
+  {
+   "name": "7e50cc0f26dbf9eb6172acac4565bc00c69efc8afc8df9293399458a04038f76",
+   "run": "brief",
+   "sha256": "4150f08287be0b62be57b467d5fa6da5b8a399471f6ae87c4a1082f3c5bc8c1a"
+  },
+  {
+   "name": "90dc8447bef96c97e1eca0ee8122f78404c4bc1bf8dc4d3ea45842336a9d8f88",
+   "run": "brief",
+   "sha256": "691c0c66a3a751c9f62e20c7f371eeff5933fee940c5dc3cf7f218972b4fc35f"
+  },
+  {
+   "name": "add803211df1c05ad30e024da2c74acf23ce7b80d899355de1bdbc8422e03f83",
+   "run": "brief",
+   "sha256": "1c613d2d969ef282ef21f2edd11262921e3421afc6f1eeec0982ccdf1043a498"
+  },
+  {
+   "name": "b297278debd5b74b56986e0161b520fbbb2e828fd64b2761a32589e5f9e1d434",
+   "run": "brief",
+   "sha256": "a22107a34625ba616ae974c921f4e9304d24a655b3bc4a565356ca7de9225f13"
+  },
+  {
+   "name": "bbd4ceebe04e4c2dd7d9717aeb2660d1c084fa30f2bcdb7f2f91acaa4b77d236",
+   "run": "brief",
+   "sha256": "9e59428ad00c557e644d4692b710a86b945cda61e363f9338d4ce2178c49acc4"
+  },
+  {
+   "name": "c5688e1d41d0e97ff84b1251393c5be9388baa1a5d26eb331b2ea6b70b48f47b",
+   "run": "brief",
+   "sha256": "4c2e33e145abf7c716cae9aca0ed4cad5bbbb02945f7f79a535947622d1e54ec"
+  },
+  {
+   "name": "cfcea327d49a122cd51a2c932585da6e7cb673227aa02a520b6aeb368ce8cac2",
+   "run": "brief",
+   "sha256": "5832ccb6bab4fa3efaa2e8533fcbf2353003ab8f6fbb3227b5cc61a3ef28e67d"
+  },
+  {
+   "name": "d1e3fa8e950b19a7444ea7776b9f34c8ac3cdef0ea8d18f114fe53b94c63662c",
+   "run": "brief",
+   "sha256": "950a9f487621a78e9169734dc46b072361f637a969f3633bb31ec672bdd52f66"
+  },
+  {
+   "name": "d2283c37e33b85a93881c7e5154f27be854553f470d9d02a6634b0d6b78f6305",
+   "run": "brief",
+   "sha256": "1a6bc77f950175c612833fcb8c57a06642ec8b1896afc8bd3c7d50266dc7dd97"
+  },
+  {
+   "name": "f00827b3819d9912a76b398f81fb842b7ab94763bfd4bb127f9294d8b973c720",
+   "run": "brief",
+   "sha256": "b0c8722008350ea113a890edf1390b44bf9e1f68cfda95d79a2cf4aec243f771"
+  },
+  {
+   "name": "f46a1f438ed7d9d90778d1e13cd8c26c1593ceb9d59ccddb85ea1dc40d5750f4",
+   "run": "brief",
+   "sha256": "cfbebc746938f1f18e5335c5aef6adf2e9a23ae31456c54dcbc99b6eaa098df4"
+  },
+  {
+   "name": "082a003c3f5b3b446b4a1a0130e9fef524f5f6cd13813d0f31890453bcb67e07",
+   "run": "covenant table",
+   "sha256": "8f0f16bb6b7103f06af0cc261653f86d831ecac2338b885da734aae6d8dd871e"
+  },
+  {
+   "name": "1c016306e3b237c4b55f9827d3e8f3fa8792ec54bc7e699cad372d0cd6fbd0aa",
+   "run": "covenant table",
+   "sha256": "8410e4273cd3f05641c527a490923fec73a5ee2a012c232394a5f3c96279f5cf"
+  },
+  {
+   "name": "38597cbb9f7d6af081b928760b7f6b7f718813225cfecdd0c9be42a779abcd5b",
+   "run": "covenant table",
+   "sha256": "bf27a2051126ff5fa6a1942b6744c8522aee0eba53f1aded56096609fbc1d783"
+  },
+  {
+   "name": "5d85e1bdcb0d926ac289dcdc93799d949a618bec96d013864edb412b107fd7bb",
+   "run": "covenant table",
+   "sha256": "7e7a8ea9cef6c75c2c41fd34fe645e9ceb0ae39332bf348d9cd7875d4ad08351"
+  },
+  {
+   "name": "840445e9f08e75b072c343beb055a7a2303a482cd64866e06c306d52c24b10c6",
+   "run": "covenant table",
+   "sha256": "1cdab867f6910746f2528af197718f439ea4181313f7b093d3004a3963e3f3f3"
+  },
+  {
+   "name": "cc98c9e21563f39d1332069b18f09ea21cb534e05dcc8b202f72813196f78a10",
+   "run": "covenant table",
+   "sha256": "22e0887f288b3a4ad174479c3b90b38ae91d3b4776f014a2ed4f0b6bfc359b51"
+  },
+  {
+   "name": "3f2edb39b080833aeb94bf3df592eb28b31d6b92ec877aaae6fcc660a831dae5",
+   "run": "q22",
+   "sha256": "dd7a13d06eb11df0dbc873b82cee966670934c57cb7a0f562b8b0a8a0cb1a420"
+  },
+  {
+   "name": "41909d2bf61e43e461737f06fd42c08e35fdf575735b935376ae6e6715a6e527",
+   "run": "q22",
+   "sha256": "6cf0186d1b33f9ab6cb331fda002ee4593ebfa12d5482fadfe58203cf2b6578c"
+  },
+  {
+   "name": "55c5569dc2457e57b71b7c57946fa5bfbd0297a7e257992a8197e3d017e3b727",
+   "run": "q22",
+   "sha256": "ccb97c5f1213a504c3a06a5e17781072d55a7bd5ae031d1c99f6f92643dcd5ff"
+  },
+  {
+   "name": "f77922b35e181cde3651029962db529a1a9abb0d09cf2bfbfe49355b6a6236be",
+   "run": "q22",
+   "sha256": "f8273d0abf8851a33a7071aaf744336e9b28a8928133330f6b01e0cf234bac16"
+  },
+  {
+   "name": "4c28744cf4b475a771bb8d7d26f083d77988b12a11fd1000743b922dba688602",
+   "run": "q24",
+   "sha256": "bd39ad34e8ed9e062f4f825bc075d03a160bb9ddc43752e9f43d281325a4c6e0"
+  },
+  {
+   "name": "c2c99a05ffe4fc7dd0b29f4c85e0f56f2e06c4bec7082ed4899d7f8a6393f0d4",
+   "run": "q24",
+   "sha256": "acde1912a8d4f5d3d0bfeb365884d1d6adac5215e4f03f5c5c2ade6696ac7e61"
+  },
+  {
+   "name": "caff8ffa843c896416178c51f32b95c418f22f278df5ae2b4f17e336ed6080ee",
+   "run": "q24",
+   "sha256": "93d9260d80e0874fef6c94b31d730cca78feadfc0c8105b9095bad8d09e927fe"
+  },
+  {
+   "name": "040be349175c15294788adcf4e624c3dfa7d4e0fb88d8e80e0fe12f4ff3fdeed",
+   "run": "q30",
+   "sha256": "9075cc3f7db7f8ac4d1fb923cfcbda71e8d41c7d2e3c4ccfd4dcc053b5b37576"
+  },
+  {
+   "name": "3f6642fb672101763861960b98d47b20f7d6f97bd6c93eeafb0a3ec28096785a",
+   "run": "q30",
+   "sha256": "138a56e428fc21b603d1bd3ed3f6999b141b7189b10aba2a058dda15cd8a4c41"
+  },
+  {
+   "name": "9a99df69889cd671e82726b83806594711b9ca05ce79c46d4871f8972a8d5cf0",
+   "run": "q30",
+   "sha256": "f53e10e8793e15ee498dad0f231dd3d80b0737311f7a5de7378be814a26f7687"
+  },
+  {
+   "name": "db21c689ae82e1a2539cf6cceb1ee3cae9dc89c7e102ab81d26896f6cc2e8083",
+   "run": "q30",
+   "sha256": "279789c879ebb07a793287bf4c61409341d7f1fcfecc1d14c06c81931fd3d141"
+  }
+ ]
+}
