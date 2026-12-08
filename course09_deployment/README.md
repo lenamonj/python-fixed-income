@@ -7,32 +7,49 @@
 [![Code: MIT](https://img.shields.io/badge/Code-MIT-17807F?style=for-the-badge&labelColor=0E1B2E)](../LICENSE)
 [![Content: CC BY 4.0](https://img.shields.io/badge/Content-CC_BY_4.0-17807F?style=for-the-badge&labelColor=0E1B2E)](../LICENSE-CONTENT)
 
-**[Before you start](#before-you-start)** &nbsp;·&nbsp; **[Your accounts](#your-accounts)** &nbsp;·&nbsp; **[The three weeks](#the-three-weeks)** &nbsp;·&nbsp; **[Course map](#course-map)** &nbsp;·&nbsp; **[The capstone](#the-capstone)** &nbsp;·&nbsp; **[What it uses](#what-it-uses)** &nbsp;·&nbsp; **[Course 8](../course08_agentic_ai/README.md)** &nbsp;·&nbsp; **[Series front page](../README.md)**
+**[Before you start](#before-you-start)** &nbsp;&middot;&nbsp; **[Your accounts](#your-accounts)** &nbsp;&middot;&nbsp; **[The three weeks](#the-three-weeks)** &nbsp;&middot;&nbsp; **[Course map](#course-map)** &nbsp;&middot;&nbsp; **[The capstone](#the-capstone)** &nbsp;&middot;&nbsp; **[What it uses](#what-it-uses)** &nbsp;&middot;&nbsp; **[Course 8](../course08_agentic_ai/README.md)** &nbsp;&middot;&nbsp; **[Series front page](../README.md)**
 
 ## Course 9: Deployment
 
-**Three weeks from your first remote to the Course 8 credit desk's brief at a public address, tested on a machine nobody owns, with nothing private on the way.**
+**Three weeks from a bond file on your laptop to the Course 8 desk's brief at a link a colleague can open, tested on a machine nobody owns, with no key on the server and nothing private on the way.**
 
 </div>
 
-On day one you open the accounts the course uses, give your code a remote of its own, and scan a folder before anything goes public. Three weeks later you work on branches and review every change by its diff, make GitHub run your tests on Linux on every push, list exactly what a server must install, put your own bond math behind a FastAPI service and deploy it to a public URL on Vercel, serve the Course 8 desk's brief as a snapshot with no key on the server, give it a Streamlit page and a Gradio app, host the Gradio app on a Hugging Face Space, package the service in a Docker image, log every request and read latency and errors from the log, measure how far a model's inputs have drifted from its training window, keep every secret in a platform's settings, and put a dollar figure and a free-tier line on the month. Then the desk head asks for the morning brief on a link a colleague can open.
+On day one you give the week's bond file a repository and a remote, and scan the folder for a planted key and address before anything goes public.
+Three weeks later you work on branches and review every change by its diff, have GitHub Actions test the file on two Pythons on every push, and measure what a server must install.
+You put the bond math behind a FastAPI service and test it with no network, write the folder Vercel deploys, and serve the desk's recorded brief with a rule that refuses any request for a view.
+You give the brief a Streamlit page and a Gradio page, write the four files of a Hugging Face Space, and write the Dockerfile that packages the service as one image.
+Then you log every request without its body, read a month of requests against limits written first, keep a model as a file checked against its card, measure its inputs against its training window, keep every secret on the platform, and price a live month.
+The capstone joins it all into one app for the desk head.
 
-**That is the course: your code in a public repo with tests that run on every change, and a public app that states the date of its figures, refuses a request for a view, holds no key, and costs nothing on the free tiers.**
+**That is the course: code in a public repository whose tests run on every change, and a public app that states the date of its figures, refuses a request for a view, holds no key, and costs nothing on the free tiers.**
 
-Deployment means three moves: code goes from your laptop to a shared repository, is tested on a machine nobody owns, and runs on a server strangers can reach. Every notebook runs offline. A remote is a bare repository in the work folder, a service is tested through FastAPI's test client with no port and no network, and one real server is started and stopped inside one cell. The steps that happen on GitHub, Vercel, Hugging Face, and Docker were run once on the course's own accounts and are shown as **masked transcripts**: what the platform printed, with account names, addresses, and ids replaced by `student` and `<id>`, never re-run. You run the same steps yourself, on your own free accounts, from PowerShell.
+Deployment means three moves.
+Code goes from your laptop to a shared repository, is tested on a machine nobody owns, and runs on a server strangers can reach.
+Every notebook runs offline.
+A remote is a bare repository in a temporary work folder, a service is tested through FastAPI's test client with no port and no network, and one real server is started and stopped inside one cell.
+The steps on GitHub, Vercel, Hugging Face, and Docker were run once on the course's own accounts and are shown as **recorded transcripts**: what the platform printed, with account names, addresses, and ids masked, read and never re-run.
+You run the same steps yourself, on your own free accounts, from PowerShell.
 
-Every function goes into an eighth module of your own, `deploykit.py`, which imports the `bondmath.py` you built in Course 2 and never changes it, with a test file that grows every day: 48 functions, 8 request and response models, and 63 tests by day 14. It imports nothing heavy at module level, so a deployed service installs FastAPI and nothing else; the desk's modules are imported inside the functions that replay it. The bash of the series appears here for the first time, and only inside files that run on Linux, the workflow YAML and the Dockerfile, each read line by line. You type PowerShell only.
+Each notebook is one problem worked from start to finish: a problem statement, the files, the pictures, the checks, and what they show.
+Nothing is built outside the notebook.
+Every file a platform reads, a workflow, a requirements file, an `app.py`, a Space's header, a Dockerfile, is written on the page as text, where you can read every line, and checked before it would leave.
+The few functions a day reuses from an earlier day are written again on the page.
+Bash appears for the first time in the series, and only inside files that run on Linux: the workflow's `run:` lines and the Dockerfile.
+You type PowerShell only.
 
-Four habits run through all of it.
+Five habits run through all of it.
 
 | Habit | What it means |
 |:---|:---|
-| **Nothing private goes public** | `public_scan` runs before every push: no `.env` file, no key-like string, no email but `student@example.com`, no file over the size limit. A deploy folder, a Space folder, and a Docker image each have their own check, and a secret lives in `my_bondmath\.env` or a platform's settings, read by name, never in code. |
-| **Every notebook runs offline** | No saved notebook reaches GitHub, Vercel, Hugging Face, Docker Hub, or a model. Cloud steps are masked transcripts, your own steps are PowerShell in "On your own account" cells, and a `live-deploy` cell checks your own deployment only when you give it its address. |
-| **Excel as the bridge** | Excel has no remote, no branch, no CI, no server, and no container, and each notebook says so. Where Excel has an honest counterpart it is shown with the formula beside the Python and tested in Excel first: `PRICE` and `MDURATION` against the service, `WEBSERVICE` reading the deployed DV01, `COUNTIFS`, `AVERAGEIFS`, and `PERCENTILE.INC` on a request log, `STANDARDIZE` with `STDEV.S` for drift, `SUMPRODUCT` and `IF` for a cost sheet, and a CSV that turns a CUSIP into a number. |
-| **Describe, never judge** | A service returns, refuses, and logs. Nothing deployed predicts, forecasts, recommends, or decides: the desk serves Course 8's brief as of 2026-10-02 and refuses any request for a view at the API, before anything is looked up. |
+| **Nothing private goes public** | A scan runs before every push: no `.env` file, no key-like string, no personal email. A deploy folder, a Space's folder, and a Docker build each get their own check, and a secret lives in `my_bondmath\.env` or a platform's settings, read by name, never in code. |
+| **Every notebook runs offline** | No saved notebook reaches GitHub, Vercel, Hugging Face, Docker Hub, or a model. Cloud steps are recorded transcripts, your own steps are PowerShell blocks under "On Your Own Account", and a live-deploy cell checks your own deployment only when you give it its address. |
+| **Checked against your own numbers** | A deployment is compared with the code that made it: the service's DV01 with the bond lines on your laptop, the desk's replies with the snapshot, the Space's answers with its `app.py` run here. |
+| **Predict, then run** | Four or more times a teaching notebook stops and asks you to write down a number or sketch a chart before the cell that answers it. The answer is never on the page before the question. |
+| **Describe, never judge** | A service returns, refuses, and logs. Nothing deployed predicts, forecasts, recommends, or decides: the desk serves Course 8's brief as of 2026-10-02 and refuses any request for a view before anything is looked up. |
 
-You need Course 8, or the same ground: Course 2's `bondmath` and Git habits, Course 3's `.env` and `get_secret`, and Course 8's credit desk, which replays from its saved runs with no key. Each notebook writes the reference `bondmath.py` and `marketdata.py`, from day 8 the desk's modules too, and the `deploykit.py` it starts from into its work folder, so a missing or unfinished module never stops it. This is the ninth course in [Python for Fixed Income](../README.md).
+You need Course 8, or the same ground: Course 2's bond math, Course 3's `.env` file and its rule that a key is never printed, Course 4's same-day 30 Yr task, and Course 8's credit desk and its saved runs.
+This is the ninth course in [Python for Fixed Income](../README.md).
 
 Status: <!-- count:ready -->15<!-- /count --> of <!-- count:total -->15<!-- /count --> notebooks are ready: 14 teaching notebooks and the capstone.
 
@@ -40,63 +57,55 @@ Status: <!-- count:ready -->15<!-- /count --> of <!-- count:total -->15<!-- /cou
 
 ## Before you start
 
-Setup is on the [series front page](../README.md#start-here). Course 9 runs in the same `.venv` as Courses 1 to 8.
+Setup is on the [series front page](../README.md#start-here).
+Course 9 runs in the same `.venv` as Courses 1 to 8.
 
 | Step | What to do |
 |:---|:---|
-| **Create your Hugging Face account first** | Do it today, before day 1 if you can. A free account can host a Gradio app on a ZeroGPU Space only once its email is verified and it is older than 30 days. At one notebook a day you reach day 10, the Space, about 9 days after day 1, before the account qualifies. Nothing waits on it: every notebook runs offline, and the Space step keeps until your date comes. |
-| **Install the course's packages** | With the course's `.venv` active, run the install line below. It adds seven lines to Course 8's pins (`fastapi`, `gradio`, `streamlit`, `uvicorn`, `httpx`, `pyyaml`, `joblib`; the last four were already installed through earlier courses), keeps Course 8's jinja2 (the HTML of the formatted comparison tables), and changes none of them. Pip adds 21 packages, about 255 MB once installed, most of it `pyarrow` for Streamlit and Gradio itself. |
-| **No key needed** | The course sends no request to a model. The desk replays Course 8's saved runs, and the deployed desk holds no key. Your Hugging Face write token goes in `my_bondmath\.env` as `HF_TOKEN` (day 1); the notebooks print only whether it loaded. |
-| **Keep your folder** | Your `my_bondmath` folder, in your `projects` folder beside the course repo, gains `deploykit.py` and its tests. The public repos you make (`pfi-bondmath`, `pfi-bond-service`, `pfi-desk-app`) are new, clean folders beside it, built from named files after the scan passes, never `my_bondmath` itself. |
-| **Or use Colab** | Open any notebook in the [course map](#course-map) and click the **Open in Colab** badge. Its library versions can differ from the pins; the setup cell says so when it happens. The platform steps are typed in PowerShell on your own machine. |
+| **Create your Hugging Face account first** | Do it today, before Day 1 if you can. A free account can host a Gradio app on a ZeroGPU Space only once its email is verified and it is older than 30 days. At one notebook a day, Day 10 comes before an account opened on Day 1 qualifies. Nothing waits on it: every notebook runs offline, and the Space steps keep until your date comes. |
+| **Install the course's packages** | With the course's `.venv` active, run the install line below. It adds FastAPI, uvicorn, Streamlit, Gradio, PyYAML, joblib, and seaborn to Course 8's libraries. |
+| **No key needed** | The course sends no request to a model. The desk is served from a snapshot of Course 8's saved runs, and the deployed desk holds no key. Your Hugging Face token goes in `my_bondmath\.env` as `HF_TOKEN` (Day 1), never into a cell or a command line. |
+| **Or use Colab** | Open any notebook in the [course map](#course-map) and click the **Open in Colab** badge. Colab has no Streamlit, so Day 9 installs it there in its imports cell. Colab's library versions differ from the pins, so a size, a count, or a model file's bytes may print differently. The platform steps are typed in PowerShell on your own machine. |
 
 ```powershell
 Set-Location "$HOME\projects\python-fixed-income"
 .venv\Scripts\Activate.ps1
 python -m pip install -r course09_deployment\requirements.txt
-python -c "import fastapi, gradio, streamlit; print('ok')"
-New-Item -ItemType Directory -Force "$HOME\projects\my_bondmath" | Out-Null
 ```
 
-Each notebook works in a fresh work folder in your temp folder, prints its name, and writes nothing into the course repo. Each day's "Bring It Home" section shows the PowerShell steps that move the day's functions and tests into `my_bondmath`, run the tests, and commit, and, where the day ships something, the steps on your own accounts.
+Each notebook works in a fresh work folder in your temp folder and writes nothing into the course repo.
 
-Each day's folder holds three files with the same name: the notebook, a short overview PDF to read first, and a solutions notebook. [How a day works](../README.md#how-a-day-works) explains the pattern. As in Courses 2 to 8, every notebook ends in the same order: Excel side by side, save the day with Git, bring it home, then the exercises, with the AI check last.
-
-Every step is shown, not only printed: the seconds between the stamped lines of each recorded transcript (a CI job, a Vercel build, a Space's build, a Docker build), the files a deploy ships by size against the platform's limit, requests, status codes, latency, and error shares by path and by day from the request log, the run history of every workflow and pull request, a month's use of each free allowance against the amount included, and a chart beside a formatted table for every comparison of files, runs, paths, images, or days, with the best value in each column highlighted. The charts are matplotlib through `plotkit.py`, the course's small helper file, and the overview PDFs reuse the notebooks' own figures.
+Each day's folder holds three files with the same name: the notebook, a short overview PDF to read first, and a solutions notebook.
+[How a day works](../README.md#how-a-day-works) explains the pattern.
+Every notebook in this course follows Course 4's ladder: a problem statement (the business context, the objectives, and the data dictionary), then numbered sections from Setting Up to Insights and Conclusion, then what you can now do and the exercises, with the AI check last: an answer written in the style of an AI assistant that runs without an error and has one deployment bug to find.
+Every step is drawn, not only printed: among the pictures are a commit graph, a file tree with every file's size, an activity diagram of a workflow, an abstract syntax tree of a file's imports, a wireframe of FastAPI's docs page, a value stream map of a deploy, a floor plan of a Space, an exploded view of a Docker image, a punch card and a status strip of a month of requests, a hex dump of a model file, and a C4 diagram of where a key's value travels.
+Most teaching days have a slider to move, with a still picture under it for where a widget cannot run.
 
 ## Your accounts
 
-Every account the course uses is free, and no lesson asks for a card. Each platform's free tier was read on its own page on 2026-10-12; platforms change their terms, and the page wins.
+Every account the course uses is free, and no lesson asks for a card.
+Day 1 read each platform's free tier on its own page on 2026-11-29; platforms change their terms, and the page wins.
 
-| Account | Free, as read on 2026-10-12 | What the course uses it for | Never required |
+| Account | Free, as read on 2026-11-29 | What the course uses it for | Never required |
 |:---|:---|:---|:---|
-| **GitHub** | Public repositories; GitHub Actions free on public repositories with standard GitHub-hosted runners | Week 1: your public repos, pull requests, and your tests run on Linux on every push; the capstone's repo and CI; a scheduled workflow (day 14) | A paid plan; Windows runners |
-| **Vercel** (Hobby) | Free, for non-commercial personal use only; 1,000,000 function invocations, 4 hours of active CPU, and 100 GB of fast data transfer a month; 100 deployments a day | Week 2: the bond service at a public URL (day 7), the desk's snapshot service (day 8), and the capstone, through Vercel's GitHub import in the browser | Pro; the Vercel CLI, shown once |
-| **Hugging Face** | The account; up to 2 Gradio Spaces on ZeroGPU for a free personal account with a verified email that is older than 30 days, 5 GPU minutes a day | Day 1: the account and a write token. Day 10: the desk's Gradio app on a Space, once your account qualifies; optional in the capstone | PRO; a CPU or Docker Space |
-| **Docker Desktop** | Docker Personal, US$0, an install on your own machine (Windows runs it through WSL 2) | Day 11: one image of the bond service, built and run on your machine | A Docker Hub push; any paid plan |
+| **GitHub** | Public repositories; GitHub Actions standard runners free in public repositories | Week 1: your public repository, pull requests, and your tests on Linux on every push; Day 14's scheduled daily check; the capstone's repository and CI | A paid plan |
+| **Vercel** (Hobby) | Free, for personal, non-commercial use; 1,000,000 function invocations and 4 CPU hours a month | Days 7 and 8: the bond service and the desk service at a public address; the capstone, through Vercel's GitHub import | Pro |
+| **Hugging Face** | The account; 2 Gradio Spaces on ZeroGPU for a free account with a verified email that is older than 30 days, with 5 GPU minutes a day | Day 1: the account and a write token. Day 10: the desk's Gradio page on a Space, once your account qualifies; optional in the capstone | PRO |
+| **Docker Desktop** | Docker Personal, US$0 a month, one user, on your own machine (Windows runs it through WSL 2) | Day 11: one image of the bond service, built and run on your machine | A Docker Hub push; any paid plan |
 
-Deploy the course's synthetic examples only. Deploying anything at work goes through your firm's own process: Vercel's Hobby plan is personal and non-commercial by its own terms, and Docker's licence states whether Docker Desktop without a paid plan covers you at work. Read Docker's own pages before you install it on a work machine.
+Render (Day 11) and Streamlit Community Cloud (Day 9) are named as free hosts and never needed.
+Deploy the course's synthetic examples only.
+Deploying anything at work goes through your firm's own process: Vercel's Hobby plan is personal and non-commercial by its own terms, and Docker's own pages say when Docker Desktop needs a paid plan at work.
 
-**What never goes public.** No `.env` file and no token, in a repo, an image, a log, a screenshot, or a command line; no personal email in a public commit (GitHub's private noreply address, set on day 1); no request body, query, header, or client address in a request log; no firm code, data, or position; and never `my_bondmath` itself, whose history holds exercise files and Course 3's leak drill.
-
-### The free route and the paid route
-
-| Platform | The free route | The paid route, named and never needed |
-|:---|:---|:---|
-| GitHub | Public repos, Actions on public repos | Private repos past 2,000 Actions minutes a month on GitHub Free |
-| Vercel | Hobby, personal and non-commercial; a project past a limit is paused for 30 days, not billed | Pro, for commercial use |
-| Hugging Face | Two ZeroGPU Gradio Spaces on a free account older than 30 days | PRO, US$9 a month, for a CPU Gradio Space or a Docker Space; Jobs, US$0.01 an hour on `cpu-basic` with a credit balance |
-| Docker | Docker Personal and Docker Desktop on your own machine | A paid plan where Docker's licence requires one |
-| Render | Named once (day 11) as where an image could go public for free: spins down after 15 minutes without traffic, 750 instance hours a month | Never used |
-| Streamlit Community Cloud | Named once (day 9) as Streamlit's free host, linked to your GitHub repos | Never used |
+**What never goes public.** No `.env` file and no token, in a repository, an image, a log, or a command line; no personal email in a public commit (GitHub's noreply address, set on Day 1); no request body, query, header, or client address in a request log; and no firm code, data, or position.
 
 ## The three weeks
 
 | Week | Theme | By the end you can |
 |:---:|:---|:---|
-| 1 | Git and GitHub in depth, and CI | Push your code to a remote after a scan that proves nothing private goes with it, work on a branch, merge two ways and resolve a conflict, review a pull request by its diff, make GitHub Actions run your tests on Linux and read its log when it fails, list what a server must install and why the desk ships as a snapshot, and follow one change to `bondmath` through a red run and a green one |
-| 2 | Serving | Put `bondmath` behind a FastAPI service with typed requests, test it without a network, deploy it to Vercel and check it against `bondmath` on your machine, serve the Course 8 desk's brief with no key on the server and refuse a request for a view at the API, give it a Streamlit page and a Gradio app, and host the Gradio app on a Hugging Face Space |
-| 3 | Keeping it running | Package the service in a Docker image with `.env` kept out, log every request without its body, read requests, errors, and p95 latency by rule, keep a model as a file with its card and measure its inputs against its training window, keep secrets in platform settings, and meter a month against the free tiers, then ship the desk's brief as a public app in the capstone |
+| 1 | Repositories, branches, and CI | Push the week's bond file to a remote after a scan proves nothing private goes with it, merge branches and settle a conflict by reading both sides, review a pull request by its diff, write a workflow that tests the file on two Pythons on every push and read its logs when it fails, list what a server must install and size it, and follow one change to DV01 from a red check to a merge and a release |
+| 2 | Serving | Put the bond math behind a FastAPI service with typed requests and test it with no network, write and check the folder Vercel deploys and compare the deployment with your own numbers, serve the desk's brief from a snapshot with no key and refuse a request for a view, give it a Streamlit page and a Gradio page, and put the Gradio page on a Hugging Face Space |
+| 3 | Keeping it running | Write a Dockerfile and the ignore list that keeps secrets out of the image, log every request without its body and read a month of requests against limits written first, keep a model as a file checked against its card and measure its inputs against its training window, keep secrets on the platform, price a live month and cap its day, then ship the desk's brief in the capstone |
 
 ## Course map
 
@@ -136,55 +145,65 @@ Deploy the course's synthetic examples only. Deploying anything at work goes thr
 
 ## The capstone
 
-Day 5 of week 3 is yours, and it is more than one sitting: plan on two or three. The desk head wants the morning brief on a link a colleague can open: it has to say what date its figures are from, show the checks it passed, refuse anything that asks it for a view, and never hold a key, with the code in a public repo whose tests run on every change, a log of every request with latency and errors, and a line on what it costs each month and where the free tier stops. Thirty-three questions take you from your complete module to a written description.
+Day 5 of week 3 is yours.
+The desk head wants the morning brief at a link any colleague can open.
+Each page must say which date its figures are from, show the checks the brief passed, and refuse any request for a view.
+The server must hold no key, the code must sit in a public repository whose tests run on every change, every request must be logged with its latency and its errors, and someone must say what the link costs a month and where the free tier stops.
 
-You build `desk_app_main.py`: the desk's snapshot service, rebuilt from Course 8's saved runs with every exchange hash checked, a daily cap, the as-of date on every response, and a request log to standard output on the platform. Then you test every endpoint, find the fake key planted in the starter folder before any scan passes, write the repo's files and its CI, push your public repo `pfi-desk-app`, import it on Vercel, check the deployment against the app on your machine, read the platform's log, meter the month against the free tiers, write a workbook whose checks are formulas, and keep a Git history with one commit per deliverable, a pull request read by its diff, and the tag `course9`.
+You rebuild the desk's snapshot from its file, check its figures against the book and the curve, and check its fingerprint.
+You choose how the desk ships by a rule written before the four ways are measured.
+You join Day 8's service and Day 12's request log into one app that dates every response, and test its pages, four requests for a view, a question nobody recorded, and every response for a key.
+You write the deploy folder, find the fake key planted in the starter folder before the scan passes, and commit the repository with its tests for CI.
+Then you read the course's own ship day from its recorded transcripts, read the app's own requests and a synthetic month against limits written first, price the month in replay and the most one copy could cost live, and write what the app shows and where it fails.
 
 | File | What it is |
 |:---|:---|
-| [`course9_capstone.ipynb`](week3/day5/course9_capstone.ipynb) | The brief, the questions, and a check cell for every answer that can be checked. A check says correct or not yet, and never shows the answer |
-| [`course9_capstone_overview.pdf`](week3/day5/course9_capstone_overview.pdf) | The brief as slides: the scenario, the app, the deliverables, and how the checks work |
-| [`course9_capstone_solutions.ipynb`](week3/day5/course9_capstone_solutions.ipynb) | The worked version, with every decision stated and the course's own deploy read as masked transcripts. Open it after you finish |
+| [`course9_capstone.ipynb`](week3/day5/course9_capstone.ipynb) | The brief, the questions, and a check line for 23 answers. A check compares a fingerprint of your answer with a stored one, so it says correct or not yet and no answer is on the page |
+| [`course9_capstone_overview.pdf`](week3/day5/course9_capstone_overview.pdf) | The brief as slides: the problem, the files, and what each part of the work asks |
+| [`course9_capstone_solutions.ipynb`](week3/day5/course9_capstone_solutions.ipynb) | The worked version, with every decision stated and the course's own deploy read as recorded transcripts. Open it after you finish |
 
-The app describes public documents, a public curve, and a synthetic book, as of 2026-10-02 in the course's files. It is not a view on any security, issuer, or rate, and it refuses to give one.
+The app describes public documents, a public curve, and a synthetic book, as of 2026-10-02 in the course's files.
+It is not a view on any security, issuer, or rate, and it refuses to give one.
 
 ## What it uses
 
 | Tool | Used for | First appears |
 |:---|:---|:---|
-| Git, and the GitHub CLI if you have it | Remotes, branches, pull requests, and tags; `gh` is optional, every step also works in the browser | Week 1, Day 1 |
-| pytest | Testing `deploykit.py` every day, with temporary folders, bare repositories, and the test client, never the network | Week 1, Day 1 |
-| PyYAML | Reading a workflow file the way GitHub reads it | Week 1, Day 3 |
-| GitHub Actions | Your tests on Linux on every push and pull request, Python 3.12 and 3.13 | Week 1, Day 3 |
-| pandas, openpyxl | CI histories, size tables, request logs, drift tables, cost sheets, and workbooks for Excel | Week 1, Day 4 |
-| FastAPI and its test client | The bond service, the desk's snapshot service, and the capstone's app | Week 2, Day 1 |
-| uvicorn | The one real server of day 6, and the server inside the Docker image | Week 2, Day 1 |
-| Vercel | The public URL of the bond service, the desk service, and the capstone | Week 2, Day 2 |
-| Course 8's `agentkit` and `credit_desk` | The desk's brief, replayed from its saved runs with no key | Week 2, Day 3 |
-| Streamlit and Gradio | Two front ends over the same functions, tested without a browser | Week 2, Day 4 |
-| Hugging Face Spaces and `huggingface_hub` | The desk's Gradio app on a ZeroGPU Space, from a script that reads your token from `.env` | Week 2, Day 5 |
+| pandas, matplotlib, and seaborn | Run histories, size tables, request logs, drift, and cost tables, and every chart | Week 1, Day 1 |
+| ipywidgets | The sliders | Week 1, Day 1 |
+| Git and GitHub | A repository, a remote, branches, merges, pull requests, and a tag, run in the notebook's work folder against a bare repository that stands in for GitHub | Week 1, Day 1 |
+| PyYAML and GitHub Actions | A workflow file read the way GitHub reads it, and your tests on Linux on two Pythons on every push | Week 1, Day 3 |
+| `ast` and `importlib.metadata` | A file's imports read without running it, and the installed size of every distribution | Week 1, Day 4 |
+| FastAPI, pydantic, and uvicorn | The bond service, its request model and its test client, and the one real server started and stopped in a cell | Week 2, Day 1 |
+| requests and python-dotenv | The one real server's request, and the live-deploy checks, which read your own deployment's address from `my_bondmath\.env` and send nothing when it is not set | Week 2, Day 1 |
+| Vercel | The public address of the bond service, the desk service, and the capstone | Week 2, Day 2 |
+| Streamlit and Gradio | Two pages over the same snapshot, a Streamlit script run by its test runner and a Gradio page built and never launched | Week 2, Day 4 |
+| Hugging Face Spaces and `huggingface_hub` | The desk's Gradio page on a ZeroGPU Space, from a script you run at home | Week 2, Day 5 |
 | Docker Desktop | One image of the bond service, built and run on your machine | Week 3, Day 1 |
 | scikit-learn and joblib | Course 4's same-day 30 Yr task as a model file with its card | Week 3, Day 3 |
-| `plotkit.py` | Course 4's helper file, which every notebook writes into its work folder unchanged: the course's charts in matplotlib (transcript durations, sizes, request counts, status codes, run histories) and formatted comparison tables with pandas' Styler. You read it and use it; you do not write it, and it is not part of `deploykit.py` | Week 1, Day 1 |
-| jinja2 | The HTML of the formatted comparison tables (pandas' Styler, through `plotkit.py`) | Week 1, Day 1 |
 
-Exact versions are pinned in [`requirements.txt`](requirements.txt): fastapi 0.143.0, gradio 6.30.0, streamlit 1.65.0, uvicorn 0.54.0, httpx 0.28.1, pyyaml 6.0.3, and joblib 1.6.0 on top of Course 8's pins, among them pandas 3.0.6, pydantic 2.13.5, openai-agents 0.23.1, jinja2 3.1.6, and pytest 9.1.1. A deployed folder has its own small requirements file: the bond service and the desk's snapshot service install `fastapi==0.143.0` alone, about 9 MB on Linux, where replaying the desk on a server would install about 5.7 GB.
+Exact versions are pinned in [`requirements.txt`](requirements.txt).
+The file also pins libraries from earlier courses that no notebook here imports, so one environment runs every course.
+A deployed folder has its own small requirements file, which each notebook writes on the page.
 
 | Data | Kind | Used in |
 |:---|:---|:---|
-| `course9_request_log.csv`: 19,664 requests to a bond and desk service over 30 days, 2026-09-03 to 2026-10-02 UTC | **Synthetic**: invented by the course, no real service, client, or request; three features planted for the lessons (a slow day on `/dv01`, a burst of 422s from one malformed client, a refused share on `/ask`) | Days 12 and 14, and the capstone |
-| `course9_transcripts/`: 75 masked transcripts in 11 day folders, recorded 2026-10-12 | The course's own, MIT with the code: what GitHub, Vercel, Hugging Face, and Docker printed when the course ran the steps on its own accounts, account names, addresses, and ids masked | Days 1, 2, 3, 5, 7, 8, 10, 11, 12, and 14, and the capstone |
-| `course8_agent_runs/day15/`: 59 saved exchanges of Course 8's capstone desk | The course's own, MIT with the code; recorded once in Course 8 and replayed with no key | Days 8, 9, 10, and 14, and the capstone |
-| `course8_eval_set.csv`: 30 desk questions with answer keys decided before any request | The course's own, MIT with the code (Course 8) | Days 8, 9, 10, and 14, and the capstone |
-| `holdings.csv`: 200 bonds as of 2026-09-30 | **Synthetic**: invented issuers and invented CUSIPs (Course 1) | Days 6, 8, 9, and 10, and the capstone |
-| `treasury_par_yields.csv`: 2,940 days of U.S. Treasury daily par yield curve rates, 2015-01-02 to 2026-10-02 | Real, public: U.S. Department of the Treasury, public domain | Day 13 |
-| `bondmath_excel_reference.csv` and `bondmath_excel_reference_tvm.csv`: 306 and 153 cases | Excel's own results for Course 2's bond math, which the tests that run on GitHub compare with | Days 1, 3, and 5 |
+| `course9_transcripts/`: 75 masked transcripts in 11 day folders, recorded 2026-10-12 | The course's own, MIT with the code: what GitHub, Vercel, Hugging Face, and Docker printed when the course ran the steps on its own accounts, with account names, addresses, and ids masked | Days 1, 2, 3, 5, 7, 8, 10, 11, 12, and 14, and the capstone |
+| `course9_desk_snapshot.json`: Course 8's capstone brief as of 2026-10-02, three recorded answers, and the SHA-256 of each of the 38 saved files they came from | The course's own, MIT with the code; written once from Course 8's saved runs, with no key and no request | Days 8, 9, 10, and 14, and the capstone |
+| `course9_desk_usage.json`: the tokens each of those 38 saved replies reported | The course's own, MIT with the code; counts only | Day 14 and the capstone |
+| `course9_request_log.csv`: 19,664 requests to a bond and desk service over 30 days, 2026-09-03 to 2026-10-02 UTC | **Synthetic**: invented by the course, no real service, client, or request; three features planted for the lessons, each named where it is found | Days 12 and 14, and the capstone |
+| `course8_eval_set.csv`: 30 desk questions with answer keys decided before any request | The course's own, MIT with the code (Course 8) | Days 8, 9, and 10, and the capstone |
+| `holdings.csv`: 200 bonds as of 2026-09-30 | **Synthetic**: invented issuers and invented CUSIPs (Course 1) | Days 6 and 8, and the capstone |
+| `treasury_par_yields.csv`: 2,940 days of U.S. Treasury daily par yield curve rates, 2015-01-02 to 2026-10-02 | Real, public: U.S. Department of the Treasury, public domain | Days 8 and 13, and the capstone |
 
-No student's deployment, no request log from a real service, no desk snapshot, no model file, no Docker image, and no token is in the repo: each notebook rebuilds the snapshot and the model from the committed files. The guardrail in one sentence: nothing deployed predicts, forecasts, recommends, or decides; the desk serves a 2026-10-02 snapshot of Course 8's descriptive brief and refuses a request for a view. Sources, terms, and changes for every file are in [the data page](../data/README.md).
+No student's deployment, no request log from a real service, no model file, no Docker image, and no token is in the repo: each notebook writes its files and fits its model on the page.
+Sources and terms for every file are in [the data page](../data/README.md).
 
 ## What comes next
 
-Later courses build on the `bondmath`, `marketdata`, `mlkit`, `ensemblekit`, `netkit`, `textkit`, `agentkit`, and `deploykit` you wrote in Courses 2 to 9. Next comes [Course 10, Implementing RAG](../course10_rag/README.md): three weeks from five questions a model cannot answer about a 10-K to a cited question-answering tool over a folder of public filings, with chunking, embeddings, FAISS, BM25 and hybrid search, a reranker, a tuning grid, metadata filters, citations checked sentence by sentence, recall and MRR, LLM judges, index refresh, and the retriever served behind the FastAPI pattern of this course; every answer replays without a key. After it, [the Bonus course, Build Your Own Coding Agent](../course_bonus_coding_agent/README.md) closes the series. It deploys its app to a ZeroGPU Space of your own, with the Hugging Face account and token you set up on day 1 of this course, once the account is older than 30 days.
+Next comes [Course 10, Implementing RAG](../course10_rag/README.md): three weeks from questions a model cannot answer about a 10-K to a cited question-answering tool over a folder of public filings, with its retriever served behind the FastAPI pattern of this course.
+After it, [the Bonus course, Build Your Own Coding Agent](../course_bonus_coding_agent/README.md) closes the series.
+It deploys its app to a ZeroGPU Space of your own, with the Hugging Face account and token you set up on Day 1 of this course, once the account is older than 30 days.
 
 ---
 
