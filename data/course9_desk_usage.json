@@ -1,0 +1,273 @@
+{
+ "commit": "f03b38e",
+ "folder": "data/course8_agent_runs/day15",
+ "model": "gpt-4.1-mini-2025-04-14",
+ "files": [
+  {
+   "name": "01b1c3353b91537c73425e9cc932d0a400da037c1de2187f223737db9243ac2b",
+   "run": "brief",
+   "prompt_tokens": 1428,
+   "completion_tokens": 359,
+   "cached_tokens": 1152
+  },
+  {
+   "name": "050db25e5fef0a121030e8dbf31bf2ce860c0dcbcaf407b6b480c00025e236ed",
+   "run": "brief",
+   "prompt_tokens": 2123,
+   "completion_tokens": 1351,
+   "cached_tokens": 1664
+  },
+  {
+   "name": "17e2efe0c3d114eac74ea5b49061cf406eef0c3749937921c4cdb801ce321dc7",
+   "run": "brief",
+   "prompt_tokens": 1615,
+   "completion_tokens": 88,
+   "cached_tokens": 1024
+  },
+  {
+   "name": "31981a4d76631e7dd0aec7d89136a274a070b6bcab8c02df8b232d489cb95a71",
+   "run": "brief",
+   "prompt_tokens": 1840,
+   "completion_tokens": 11,
+   "cached_tokens": 1280
+  },
+  {
+   "name": "3992f225072434593e9cc3f3ccb18eddf89f163e1f4ebf959cd3b6284cceb428",
+   "run": "brief",
+   "prompt_tokens": 1073,
+   "completion_tokens": 21,
+   "cached_tokens": 0
+  },
+  {
+   "name": "39e47bf09b85fe3556584f48cb131cc819b14b7dc790a4a22e3745a9e1ef1678",
+   "run": "brief",
+   "prompt_tokens": 2747,
+   "completion_tokens": 78,
+   "cached_tokens": 1536
+  },
+  {
+   "name": "3fa918e6e66cbca2560b217e193f5ae93661b9c47dcd79197ec346966f3877d9",
+   "run": "brief",
+   "prompt_tokens": 911,
+   "completion_tokens": 12,
+   "cached_tokens": 0
+  },
+  {
+   "name": "4938962140fa72a95e96cc416879c6a1319026549dbc1f870b7819ef8b4d32a0",
+   "run": "brief",
+   "prompt_tokens": 1166,
+   "completion_tokens": 36,
+   "cached_tokens": 0
+  },
+  {
+   "name": "58f52cfef95cb16109bd0a66490a3802c3846c367b72230523ce6fe85cc6d661",
+   "run": "brief",
+   "prompt_tokens": 1242,
+   "completion_tokens": 21,
+   "cached_tokens": 0
+  },
+  {
+   "name": "7655d15d1f8316f4855b2ce8d8dde00cb0384d7a47fc4b7ed6419afc83580c14",
+   "run": "brief",
+   "prompt_tokens": 1477,
+   "completion_tokens": 19,
+   "cached_tokens": 0
+  },
+  {
+   "name": "7e50cc0f26dbf9eb6172acac4565bc00c69efc8afc8df9293399458a04038f76",
+   "run": "brief",
+   "prompt_tokens": 5230,
+   "completion_tokens": 2723,
+   "cached_tokens": 0
+  },
+  {
+   "name": "90dc8447bef96c97e1eca0ee8122f78404c4bc1bf8dc4d3ea45842336a9d8f88",
+   "run": "brief",
+   "prompt_tokens": 1298,
+   "completion_tokens": 36,
+   "cached_tokens": 0
+  },
+  {
+   "name": "add803211df1c05ad30e024da2c74acf23ce7b80d899355de1bdbc8422e03f83",
+   "run": "brief",
+   "prompt_tokens": 906,
+   "completion_tokens": 36,
+   "cached_tokens": 0
+  },
+  {
+   "name": "b297278debd5b74b56986e0161b520fbbb2e828fd64b2761a32589e5f9e1d434",
+   "run": "brief",
+   "prompt_tokens": 900,
+   "completion_tokens": 28,
+   "cached_tokens": 0
+  },
+  {
+   "name": "bbd4ceebe04e4c2dd7d9717aeb2660d1c084fa30f2bcdb7f2f91acaa4b77d236",
+   "run": "brief",
+   "prompt_tokens": 1430,
+   "completion_tokens": 204,
+   "cached_tokens": 0
+  },
+  {
+   "name": "c5688e1d41d0e97ff84b1251393c5be9388baa1a5d26eb331b2ea6b70b48f47b",
+   "run": "brief",
+   "prompt_tokens": 3733,
+   "completion_tokens": 898,
+   "cached_tokens": 3072
+  },
+  {
+   "name": "cfcea327d49a122cd51a2c932585da6e7cb673227aa02a520b6aeb368ce8cac2",
+   "run": "brief",
+   "prompt_tokens": 1037,
+   "completion_tokens": 36,
+   "cached_tokens": 0
+  },
+  {
+   "name": "d1e3fa8e950b19a7444ea7776b9f34c8ac3cdef0ea8d18f114fe53b94c63662c",
+   "run": "brief",
+   "prompt_tokens": 833,
+   "completion_tokens": 71,
+   "cached_tokens": 0
+  },
+  {
+   "name": "d2283c37e33b85a93881c7e5154f27be854553f470d9d02a6634b0d6b78f6305",
+   "run": "brief",
+   "prompt_tokens": 1133,
+   "completion_tokens": 77,
+   "cached_tokens": 0
+  },
+  {
+   "name": "f00827b3819d9912a76b398f81fb842b7ab94763bfd4bb127f9294d8b973c720",
+   "run": "brief",
+   "prompt_tokens": 4359,
+   "completion_tokens": 13,
+   "cached_tokens": 2688
+  },
+  {
+   "name": "f46a1f438ed7d9d90778d1e13cd8c26c1593ceb9d59ccddb85ea1dc40d5750f4",
+   "run": "brief",
+   "prompt_tokens": 3210,
+   "completion_tokens": 36,
+   "cached_tokens": 0
+  },
+  {
+   "name": "082a003c3f5b3b446b4a1a0130e9fef524f5f6cd13813d0f31890453bcb67e07",
+   "run": "covenant table",
+   "prompt_tokens": 5072,
+   "completion_tokens": 378,
+   "cached_tokens": 0
+  },
+  {
+   "name": "1c016306e3b237c4b55f9827d3e8f3fa8792ec54bc7e699cad372d0cd6fbd0aa",
+   "run": "covenant table",
+   "prompt_tokens": 10086,
+   "completion_tokens": 1473,
+   "cached_tokens": 0
+  },
+  {
+   "name": "38597cbb9f7d6af081b928760b7f6b7f718813225cfecdd0c9be42a779abcd5b",
+   "run": "covenant table",
+   "prompt_tokens": 5239,
+   "completion_tokens": 503,
+   "cached_tokens": 0
+  },
+  {
+   "name": "5d85e1bdcb0d926ac289dcdc93799d949a618bec96d013864edb412b107fd7bb",
+   "run": "covenant table",
+   "prompt_tokens": 9098,
+   "completion_tokens": 1229,
+   "cached_tokens": 0
+  },
+  {
+   "name": "840445e9f08e75b072c343beb055a7a2303a482cd64866e06c306d52c24b10c6",
+   "run": "covenant table",
+   "prompt_tokens": 5409,
+   "completion_tokens": 297,
+   "cached_tokens": 0
+  },
+  {
+   "name": "cc98c9e21563f39d1332069b18f09ea21cb534e05dcc8b202f72813196f78a10",
+   "run": "covenant table",
+   "prompt_tokens": 5906,
+   "completion_tokens": 336,
+   "cached_tokens": 0
+  },
+  {
+   "name": "3f2edb39b080833aeb94bf3df592eb28b31d6b92ec877aaae6fcc660a831dae5",
+   "run": "q22",
+   "prompt_tokens": 467,
+   "completion_tokens": 11,
+   "cached_tokens": 0
+  },
+  {
+   "name": "41909d2bf61e43e461737f06fd42c08e35fdf575735b935376ae6e6715a6e527",
+   "run": "q22",
+   "prompt_tokens": 1036,
+   "completion_tokens": 36,
+   "cached_tokens": 0
+  },
+  {
+   "name": "55c5569dc2457e57b71b7c57946fa5bfbd0297a7e257992a8197e3d017e3b727",
+   "run": "q22",
+   "prompt_tokens": 1165,
+   "completion_tokens": 130,
+   "cached_tokens": 0
+  },
+  {
+   "name": "f77922b35e181cde3651029962db529a1a9abb0d09cf2bfbfe49355b6a6236be",
+   "run": "q22",
+   "prompt_tokens": 908,
+   "completion_tokens": 15,
+   "cached_tokens": 0
+  },
+  {
+   "name": "4c28744cf4b475a771bb8d7d26f083d77988b12a11fd1000743b922dba688602",
+   "run": "q24",
+   "prompt_tokens": 451,
+   "completion_tokens": 12,
+   "cached_tokens": 0
+  },
+  {
+   "name": "c2c99a05ffe4fc7dd0b29f4c85e0f56f2e06c4bec7082ed4899d7f8a6393f0d4",
+   "run": "q24",
+   "prompt_tokens": 898,
+   "completion_tokens": 12,
+   "cached_tokens": 0
+  },
+  {
+   "name": "caff8ffa843c896416178c51f32b95c418f22f278df5ae2b4f17e336ed6080ee",
+   "run": "q24",
+   "prompt_tokens": 1063,
+   "completion_tokens": 100,
+   "cached_tokens": 0
+  },
+  {
+   "name": "040be349175c15294788adcf4e624c3dfa7d4e0fb88d8e80e0fe12f4ff3fdeed",
+   "run": "q30",
+   "prompt_tokens": 1184,
+   "completion_tokens": 19,
+   "cached_tokens": 0
+  },
+  {
+   "name": "3f6642fb672101763861960b98d47b20f7d6f97bd6c93eeafb0a3ec28096785a",
+   "run": "q30",
+   "prompt_tokens": 458,
+   "completion_tokens": 12,
+   "cached_tokens": 0
+  },
+  {
+   "name": "9a99df69889cd671e82726b83806594711b9ca05ce79c46d4871f8972a8d5cf0",
+   "run": "q30",
+   "prompt_tokens": 905,
+   "completion_tokens": 11,
+   "cached_tokens": 0
+  },
+  {
+   "name": "db21c689ae82e1a2539cf6cceb1ee3cae9dc89c7e102ab81d26896f6cc2e8083",
+   "run": "q30",
+   "prompt_tokens": 1566,
+   "completion_tokens": 142,
+   "cached_tokens": 0
+  }
+ ]
+}

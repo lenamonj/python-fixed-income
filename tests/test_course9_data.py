@@ -121,3 +121,16 @@ def test_transcripts_masked() -> None:
         assert not IPV4.search(text), path.name
         assert all(email == "student@example.com" for email in EMAIL.findall(text)), path.name
         assert not UNMASKED_HOST.search(text), path.name
+
+
+def test_desk_usage_matches_the_snapshot() -> None:
+    raw = (DATA / "course9_desk_usage.json").read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == "8fff7bd40f0764821081561822f9b5ea3d2dd33a438b54b2a0d1acc1bda34fa4"
+    assert raw.isascii() and b"\r" not in raw
+    usage = json.loads(raw)
+    snapshot = json.loads(SNAPSHOT.read_bytes())
+    assert list(usage) == ["commit", "folder", "model", "files"]
+    assert all(usage[key] == snapshot[key] for key in ("commit", "folder", "model"))
+    assert [(row["name"], row["run"]) for row in usage["files"]] == [(row["name"], row["run"]) for row in snapshot["files"]]
+    assert all(0 <= row["cached_tokens"] <= row["prompt_tokens"] and row["completion_tokens"] > 0 for row in usage["files"])
+    assert sum(row["prompt_tokens"] for row in usage["files"]) == 90602
