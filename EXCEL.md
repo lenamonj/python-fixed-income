@@ -399,8 +399,6 @@ Every Excel comparison in the series, course by course. Each notebook introduces
 | Find the rows with no match with Power Query's Merge Queries, Left Anti | `LEFT JOIN ... WHERE ... IS NULL` and `indicator=True` | 3 | Week 3, Day 2 |
 | Find each month's last market date with `=MAXIFS($A$2:$A$2941,$A$2:$A$2941,"<="&EOMONTH(D2,0))`, then its yield with `XLOOKUP` | `ROW_NUMBER() OVER (PARTITION BY ... ORDER BY date DESC)` | 3 | Week 3, Day 2 |
 | Fill `=(B3-B2)*100` down | `LAG()` | 3 | Week 3, Day 2 |
-| Normalize a batch with `AVERAGE`, `VAR.P`, and `SQRT`, and compute Glorot's limit and He's spread with `SQRT` | Start a network from the right weights, see gradients vanish, and add batch normalization | 6 | Week 2, Day 3 |
-| Drop values with `=A2*(B2>=0.2)/(1-0.2)`, and compute an L2 penalty with `SUMSQ` | Brake overfitting with L2, dropout, and early stopping, scored by five folds | 6 | Week 2, Day 4 |
 | Compute balanced class weights with `ROWS` and `COUNTIF`, and a weighted log loss with `SUMPRODUCT` over `SUM` | Fit a class-weighted network, read its output as a score, and decide on weights by numbers | 6 | Week 2, Day 5 |
 | Write `=(B3-B2)*100` for a change in bp, average a 20-day window with `OFFSET`, and score zero change with `AVERAGE(ABS(...))` | Build windows of past changes with no lookahead, and score a network walk-forward against carrying the last value forward | 6 | Week 3, Day 1 |
 | Take a SimpleRNN and an LSTM step with `TANH`, `EXP`, and `MMULT`, and compare two spreads with `STDEV.P` | Fit SimpleRNN, LSTM, and GRU networks walk-forward, and check one LSTM step against Keras | 6 | Week 3, Day 2 |
