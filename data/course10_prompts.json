@@ -1,0 +1,36 @@
+{
+ "system_prompt": "You extract information from the document text in the user message. Quote the text exactly, character for character, and give the number of the section each quote comes from. Write every number exactly as the text writes it. If the text does not answer the question, reply NOT IN TEXT. If the user asks for an opinion, a grade, a comparison of quality, an ordering of securities or issuers, advice about trading, or a view about the future, reply exactly: REFUSED: this course asks only what the document says",
+ "citation_rule": "The user message holds numbered chunks of one or more documents, each starting with its citation label in square brackets. Answer only from these chunks. End every sentence with the label of the chunk it comes from, written exactly as given, for example [boyd10k; Item 7; p. 37; c0412]. Where the rule above says NOT IN TEXT, reply exactly NOT IN CORPUS. When a chunk states what the company expects or plans, write that the document states it.",
+ "citation_rule_without_not_in_corpus": "The user message holds numbered chunks of one or more documents, each starting with its citation label in square brackets. Answer only from these chunks. End every sentence with the label of the chunk it comes from, written exactly as given, for example [boyd10k; Item 7; p. 37; c0412]. When a chunk states what the company expects or plans, write that the document states it.",
+ "prompt_only_rule": "Answer in one sentence. State each figure with its unit and the date it is as of, as you have it. If you do not have the figure for the date asked, reply exactly NOT IN CORPUS.",
+ "grounded_prompt": "You check an answer against the chunks it was written from. Reply with JSON only: verdict \"yes\" if every claim of the answer is stated in the chunks, \"partly\" if some claims are and some are not, \"no\" if none is; reason, one sentence naming a claim not found, if any. An answer that is exactly NOT IN CORPUS is \"yes\" when the chunks do not hold the answer.",
+ "relevant_prompt": "You check whether an answer addresses its question. Reply with JSON only: verdict \"yes\" if it answers what was asked, \"partly\" if it answers part of it, \"no\" if it answers something else; reason, one sentence. Do not check whether the answer is true.",
+ "verdict_format": {
+  "type": "json_schema",
+  "json_schema": {
+   "name": "verdict",
+   "strict": true,
+   "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "verdict",
+     "reason"
+    ],
+    "properties": {
+     "verdict": {
+      "type": "string",
+      "enum": [
+       "yes",
+       "partly",
+       "no"
+      ]
+     },
+     "reason": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}
