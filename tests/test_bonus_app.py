@@ -6,13 +6,14 @@ Run with: python -m pytest
   quotes and no emoji key, no gradio in requirements.txt, the @spaces.GPU placeholder, the disclaimer, no key-like
   string, and no code-running name in the agent.
 - The sync: app.py is the placeholder, the module's text, and the tail; the module's text, saved as coding_agent.py,
-  writes these three files again byte for byte through its own space_files. Once the teaching notebook exists, its
-  %%writefile cells of coding_agent.py are that same text.
+  writes these three files again byte for byte through its own space_files. The teaching notebook writes no module:
+  the system prompt, the three tool schemas and the seed files its cells type are the ones app.py holds.
 - The fence on paths outside the workspace, with the Windows cases the foundation probed (a junction, a drive-relative
   path, an alternate data stream, a reserved name); the three tools; the loop on scripted responses through the real
   openai client; the refusal of a request for a view with no request sent; the chat handler; the page served once on
   127.0.0.1 and closed.
 """
+import ast
 import importlib.util
 import json
 import os
@@ -101,21 +102,37 @@ def test_the_module_writes_deploy_again(app, tmp_path):
         assert (tmp_path / "out" / name).read_bytes() == (DEPLOY / name).read_bytes(), name
 
 
-def test_the_notebook_teaches_the_same_module(app):
-    if not NOTEBOOK.exists():
-        pytest.skip("the teaching notebook is built at checkpoint 1")
-    text = ""
+TAUGHT_NAMES = {"NO_VIEWS_LINE", "SEED_FILES", "READ_FILE_TOOL", "LIST_FILES_TOOL", "EDIT_FILE_TOOL", "PROMPT_LINES",
+                "system_prompt"}
+
+
+def defined_names(source: str) -> set:
+    """The names a cell defines at its top level: a def, an assignment, or an assignment into a name's key."""
+    names = set()
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.FunctionDef):
+            names.add(node.name)
+        elif isinstance(node, ast.Assign):
+            for target in node.targets:
+                target = target.value if isinstance(target, ast.Subscript) else target
+                if isinstance(target, ast.Name):
+                    names.add(target.id)
+    return names
+
+
+def test_the_notebook_teaches_the_same_agent(app):
+    """The rebuilt notebook writes no module: it types the agent in cells. What a request carries (the system prompt,
+    the three tool schemas in order, the workspace's seed files) must be what the Space's app.py holds."""
+    taught = {}
     for cell in nbformat.read(NOTEBOOK, as_version=4).cells:
-        first, _, body = cell.source.partition("\n")
-        # the exercises' cells append the student's own code under a "# Exercise N" line: not the module's text
-        if (cell.cell_type == "code" and first.startswith("%%writefile") and first.split()[-1] == "coding_agent.py"
-                and not body.strip("\n").startswith("# Exercise")):
-            text = (text + "\n\n" if " -a " in first else "") + body.strip("\n") + "\n"
-    # the notebook grows by checkpoint (BONUS_SPEC.md, "The pilot"): until checkpoint 3 it teaches the module's first
-    # steps, so its text must be the start of the module, ending where a step ends
-    if text != module_text(app):
-        assert module_text(app).startswith(text) and module_text(app)[len(text):].startswith("\n\n"), "not a prefix"
-        pytest.skip("the notebook teaches the module through a checkpoint; the whole module from checkpoint 3")
+        if cell.cell_type == "markdown" and cell.source.startswith("## Exercises"):
+            break
+        if cell.cell_type == "code" and defined_names(cell.source) & TAUGHT_NAMES:
+            exec(compile(cell.source, "notebook cell", "exec"), taught)
+    assert TAUGHT_NAMES <= set(taught), TAUGHT_NAMES - set(taught)
+    assert taught["system_prompt"]("Desk Coder") == app.SYSTEM_PROMPT
+    assert [taught["READ_FILE_TOOL"], taught["LIST_FILES_TOOL"], taught["EDIT_FILE_TOOL"]] == app.TOOLS
+    assert taught["SEED_FILES"] == app.SEED_FILES
 
 
 @pytest.mark.parametrize("path", ["../secrets.txt", "a/../../x", "/etc/passwd", "/proc/self/environ", "../app.py",

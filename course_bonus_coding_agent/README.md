@@ -83,7 +83,7 @@ The notebook closes as every course does: Excel side by side, save the day with 
 
 | Day | Notebook | You learn | Status |
 |:---:|:---|:---|:---:|
-| 1 | [Build Your Own Coding Agent](week1/day1/01_build_your_own_coding_agent.ipynb) | A coding agent from an empty file on the Responses API: three tools, a fence around one folder, a loop with a round limit and a rollback, a refusal rule, a chat page, and a private ZeroGPU Space of your own, beside `FILTER`, `PV`, `MDURATION`, `COUNTIFS`, and `SUMPRODUCT` checking the agent's work. A [worked version](week1/day1/01_build_your_own_coding_agent_solutions.ipynb) of the exercises sits beside it | Ready |
+| 1 | [Build Your Own Coding Agent](week1/day1/01_build_your_own_coding_agent.ipynb) | A coding agent built cell by cell on the Responses API: a conversation carried as a list, a fence around one folder, three file tools and the loop that runs them, bond math the agent writes checked against prices worked by hand, a refusal rule that acts before anything is sent, the bill for every request, a chat page, and how a private ZeroGPU Space keeps the key as a secret | Ready |
 
 <!-- map:end -->
 
