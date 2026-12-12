@@ -399,7 +399,6 @@ Every Excel comparison in the series, course by course. Each notebook introduces
 | Find the rows with no match with Power Query's Merge Queries, Left Anti | `LEFT JOIN ... WHERE ... IS NULL` and `indicator=True` | 3 | Week 3, Day 2 |
 | Find each month's last market date with `=MAXIFS($A$2:$A$2941,$A$2:$A$2941,"<="&EOMONTH(D2,0))`, then its yield with `XLOOKUP` | `ROW_NUMBER() OVER (PARTITION BY ... ORDER BY date DESC)` | 3 | Week 3, Day 2 |
 | Fill `=(B3-B2)*100` down | `LAG()` | 3 | Week 3, Day 2 |
-| Average errors by fold with `AVERAGEIFS`, and count the folds a rule wins with `COUNTIF` over `COUNT` | Choose a sequence model on the development years, open the held-out years once, and write the results to Excel | 6 | Week 3, Day 4 |
 | Chart a loss curve or a comparison of networks as a line, clustered column, bar, or histogram chart, set a logarithmic axis, and shade a grid with a conditional formatting color scale | Draw every loss curve and every comparison as a chart and show it as a formatted table with the best value in each column marked | 6 | Week 1, Day 1 to Week 3, Day 4 |
 | Compute recall with `ISNUMBER(MATCH())` and `COUNTIF` over `ROWS`, and MRR with `AVERAGE(IFERROR(1/MATCH(),0))` | Measure retrieval recall at k and MRR on a labelled question set, by item | 10 | Week 3, Day 1 |
 | Fill a 3 by 3 agreement table with `COUNTIFS`, write Cohen's kappa out as `(po-pe)/(1-pe)`, and colour the table with a colour scale | Put two LLM judges beside a strict grader and read the agreement table and kappa | 10 | Week 3, Day 2 |
