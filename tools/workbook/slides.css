@@ -68,6 +68,7 @@ body { width: 1280px; }
 .codebox .cm { color: var(--on-navy-mute); }
 .codebox .out { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--navy-rule); color: var(--teal-bright); }
 .codebox .out.bad { color: #E9A08D; }
+.codebox .out.alone { margin-top: 0; padding-top: 0; border-top: none; }
 
 .takeaway { background: var(--paper); border: 1px solid var(--rule); border-left: 6px solid var(--teal); padding: 12px 20px 13px; font: 600 18.5px/26px var(--sans); }
 

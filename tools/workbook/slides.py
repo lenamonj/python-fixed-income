@@ -160,7 +160,9 @@ def codebox(lines: list, output: str = "", bad: bool = False, small: bool = Fals
     if isinstance(lines, str):
         raise TypeError("codebox takes a list of lines: deck.lines(...) for the code, and output=deck.output(...) for what it showed")
     typed ="\n".join(f'<span class="cm">{escape(line)}</span>' if line.lstrip().startswith("#") else escape(line) for line in lines)
-    shown = f'<span class="out{" bad" if bad else ""}">{escape(output)}</span>' if output else ""
+    # an output with no code above it needs no rule to set it apart
+    alone = "" if lines else " alone"
+    shown = f'<span class="out{" bad" if bad else ""}{alone}">{escape(output)}</span>' if output else ""
     return f'<div class="codebox{" small" if small else ""}">{typed}{shown}</div>'
 
 
