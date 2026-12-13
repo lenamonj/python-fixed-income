@@ -170,9 +170,11 @@ def test_missing_weekdays_hand_index():
 
 
 def test_align_inner_keeps_common_dates():
+    # three dates for the yield, two for the spread: 2026-09-04 has no spread
     dates = pd.to_datetime(["2026-09-03", "2026-09-04", "2026-09-08"])
     ten = pd.Series([5.20, 5.22, 5.25], index=dates)
     spread = pd.Series([98.0, 98.4], index=dates[[0, 2]])
+    # an inner join keeps the two dates both series have, one column per key
     inner = md.align({"10 Yr": ten, "ig_spread_bp": spread})
     assert list(inner.index) == list(dates[[0, 2]])
     assert list(inner.columns) == ["10 Yr", "ig_spread_bp"]
@@ -183,11 +185,13 @@ def test_align_inner_keeps_common_dates():
 
 def test_align_rejects_unknown_how():
     ten = pd.Series([5.20], index=pd.to_datetime(["2026-09-03"]))
+    # a left join is not one the course uses, so align refuses it
     with pytest.raises(ValueError):
         md.align({"10 Yr": ten}, how="left")
 
 
 def test_stale_runs_finds_a_run():
+    # seven hand values on seven weekdays: four rows of 98.4 in a row
     dates = pd.bdate_range("2026-09-01", periods=7)
     values = pd.Series([98.1, 98.4, 98.4, 98.4, 98.4, 98.2, 98.2], index=dates)
     runs = md.stale_runs(values, min_length=3)

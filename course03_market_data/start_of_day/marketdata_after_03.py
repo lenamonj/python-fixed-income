@@ -147,10 +147,13 @@ def _check_index(index: pd.Index, what: str) -> None:
 
     A helper for the functions below (the leading underscore marks it as not part of the module's API).
     """
+    # the index must hold dates, not row numbers or text
     if not isinstance(index, pd.DatetimeIndex):
         raise ValueError(f"{what} must have a DatetimeIndex, not {type(index).__name__}")
+    # one row per date: a repeated date would count a market day twice
     if not index.is_unique:
         raise ValueError(f"{what} has repeated dates, for example {index[index.duplicated()][0].date()}")
+    # oldest first, so the first date and the last date bound the span
     if not index.is_monotonic_increasing:
         raise ValueError(f"{what} dates are not in ascending order")
 
@@ -171,6 +174,16 @@ def missing_weekdays(index: pd.DatetimeIndex) -> pd.DatetimeIndex:
     return missing
 
 
+def _check_align_input(series: dict[str, pd.Series], how: str) -> None:
+    """Stop on a join other than inner or outer, or on a series without unique ascending dates."""
+    # stop on a join the course does not use
+    if how not in ("inner", "outer"):
+        raise ValueError(f"how must be 'inner' or 'outer', not {how!r}")
+    # check each series' dates, naming the series in any error
+    for name, values in series.items():
+        _check_index(values.index, name)
+
+
 def align(series: dict[str, pd.Series], how: str = "inner") -> pd.DataFrame:
     """Put several dated series side by side, one column each, joined on date.
 
@@ -178,17 +191,37 @@ def align(series: dict[str, pd.Series], how: str = "inner") -> pd.DataFrame:
     how="outer" keeps every date any series has and leaves NaN where a series has no row. Nothing is filled.
     Raises ValueError for any other `how`, or for a series whose index is not unique ascending dates.
     """
-    # stop on a join the course does not use
-    if how not in ("inner", "outer"):
-        raise ValueError(f"how must be 'inner' or 'outer', not {how!r}")
-    for name, values in series.items():
-        _check_index(values.index, name)
+    _check_align_input(series, how)
     # one column per series, named by its key
     frame = pd.concat(series, axis=1, join=how)
     # an outer join can mix the order of dates, so sort them
     frame = frame.sort_index()
     frame.index.name = "date"
     return frame
+
+
+def _check_runs_input(series: pd.Series, min_length: int) -> None:
+    """Stop unless `series` has unique ascending dates and no NaN, and min_length is 2 or more."""
+    _check_index(series.index, "series")
+    # a run of one row is just a value, not a run
+    if min_length < 2:
+        raise ValueError(f"min_length must be at least 2, not {min_length}")
+    # a gap is not a run, so missing values must be dropped first
+    if series.isna().any():
+        raise ValueError(f"series has {series.isna().sum()} missing values; drop them first with .dropna()")
+
+
+def _long_runs(series: pd.Series, run_id: pd.Series, min_length: int) -> pd.DataFrame:
+    """One row per run of at least `min_length` rows, with columns start, end, length, value."""
+    runs = []
+    # visit each run in turn; _ sets its run number aside
+    for _, run in series.groupby(run_id):
+        # keep runs long enough to report
+        if len(run) >= min_length:
+            runs.append({"start": run.index[0], "end": run.index[-1],
+                         "length": len(run), "value": run.iloc[0]})
+    # naming the columns keeps them even when no run is found
+    return pd.DataFrame(runs, columns=["start", "end", "length", "value"])
 
 
 def stale_runs(series: pd.Series, min_length: int = 3) -> pd.DataFrame:
@@ -200,16 +233,9 @@ def stale_runs(series: pd.Series, min_length: int = 3) -> pd.DataFrame:
     Raises ValueError if min_length is below 2, the series has missing values (drop them first), or its index
     is not unique ascending dates.
     """
-    _check_index(series.index, "series")
-    if min_length < 2:
-        raise ValueError(f"min_length must be at least 2, not {min_length}")
-    if series.isna().any():
-        raise ValueError(f"series has {series.isna().sum()} missing values; drop them first with .dropna()")
+    # stop on a series with gaps or a run length below 2
+    _check_runs_input(series, min_length)
     # a new run starts wherever the value differs from the row before
     run_id = (series != series.shift()).cumsum()
-    runs = []
-    for _, run in series.groupby(run_id):
-        # keep runs long enough to report
-        if len(run) >= min_length:
-            runs.append({"start": run.index[0], "end": run.index[-1], "length": len(run), "value": run.iloc[0]})
-    return pd.DataFrame(runs, columns=["start", "end", "length", "value"])
+    # one table row for each run long enough to report
+    return _long_runs(series, run_id, min_length)
