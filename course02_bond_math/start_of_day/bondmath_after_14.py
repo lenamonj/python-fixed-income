@@ -628,28 +628,36 @@ def spread_to_curve_bp(yield_pct: float, years: float, curve_tenors: list[float]
     return (yield_pct - curve_yield_pct) * 100
 
 
+def bumped_prices(settlement: date, maturity: date, coupon_pct: float, yield_pct: float,
+                  bump_bp: float, frequency: int = 2,
+                  basis: str = "30/360") -> tuple[float, float]:
+    """Clean prices per 100 with the spread bump_bp tighter and bump_bp wider; bump_bp in bp."""
+    # stop on a bump that cannot measure a slope: zero would divide by zero
+    if bump_bp <= 0:
+        raise ValueError(f"bump_bp must be positive, not {bump_bp}")
+    # the bump in percent, the unit of yield_pct: 1 bp is 0.01
+    bump_pct = bump_bp / 100
+    # with the curve held still, a spread move is a yield move: reprice both ways
+    price_down = price(settlement, maturity, coupon_pct, yield_pct - bump_pct, frequency, basis)
+    price_up = price(settlement, maturity, coupon_pct, yield_pct + bump_pct, frequency, basis)
+    return price_down, price_up
+
+
 def spread_duration(settlement: date, maturity: date, coupon_pct: float, yield_pct: float, frequency: int = 2,
                     basis: str = "30/360", bump_bp: float = 1.0) -> float:
     """Spread duration in years: the percent price change for a 100 bp move in the spread.
 
-    Units: coupon_pct and yield_pct in percent a year, bump_bp in basis points; the result is in years.
-    Convention: the yield is curve plus spread, so a spread move is a yield move. Central difference:
-    (price at spread - bump minus price at spread + bump) / (2 x bump as a decimal) / dirty price.
-    Accrued interest does not change with the spread, so clean price differences equal dirty ones.
+    Units: coupon and yield in percent, bump_bp in bp. Convention: a spread move is a yield move.
     Excel: =(PRICE(...,yld-0.0001,...)-PRICE(...,yld+0.0001,...))/(2*0.0001)/(PRICE(...)+accrued)
     """
-    # stop on a bump that cannot measure a slope
-    if bump_bp <= 0:
-        raise ValueError(f"bump_bp must be positive, not {bump_bp}")
-    # the bump in percent (for yield_pct) and as a decimal (for the slope)
-    bump_pct = bump_bp / 100
-    bump_decimal = bump_bp / 10000
-    # reprice with the spread down and up
-    price_spread_down = price(settlement, maturity, coupon_pct, yield_pct - bump_pct, frequency, basis)
-    price_spread_up = price(settlement, maturity, coupon_pct, yield_pct + bump_pct, frequency, basis)
+    # the clean prices with the spread one bump tighter and one bump wider
+    price_down, price_up = bumped_prices(settlement, maturity, coupon_pct, yield_pct, bump_bp,
+                                         frequency, basis)
+    # the dirty price, and the bump as a decimal: 1 bp is 0.0001
     full_price = dirty_price(settlement, maturity, coupon_pct, yield_pct, frequency, basis)
+    bump_decimal = bump_bp / 10000
     # the slope of price against spread, as a share of the dirty price
-    return (price_spread_down - price_spread_up) / (2 * bump_decimal) / full_price
+    return (price_down - price_up) / (2 * bump_decimal) / full_price
 
 
 def dts(spread_duration_years: float, spread_bp: float) -> float:

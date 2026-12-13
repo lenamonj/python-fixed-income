@@ -427,13 +427,14 @@ def test_spread_reproduces_oas_rows():
 
 
 def test_spread_duration_equals_modified_duration():
-    # final-period rows are left out: simple interest, so the bump is not the same measure
+    # leave out final-period rows: Excel prices them with simple interest, a different measure
     rows = [row for row in REFERENCE if row["coupnum"] != "1"]
     for row in rows:
-        # for a bullet priced at curve plus spread, a spread move is a yield move; the 1 bp central
-        # difference sits above the exact slope by up to 1.6e-5 years on a 30-year bond
+        # for a bullet priced at curve plus spread, a spread move is a yield move
         result = bondmath.spread_duration(*bond_inputs(row))
-        assert result == pytest.approx(bondmath.modified_duration(*bond_inputs(row)), abs=5e-5), row["case_id"]
+        expected = bondmath.modified_duration(*bond_inputs(row))
+        # the 1 bp bump sits above the exact slope by up to 1.6e-5 years on a 30-year bond
+        assert result == pytest.approx(expected, abs=5e-5), row["case_id"]
 
 
 def test_dts_reproduces_file_rows():
@@ -446,4 +447,6 @@ def test_dts_reproduces_file_rows():
         ("99034IAD4", 7.338, 127, 931.9),
     ]
     for cusip, spread_duration_years, spread_bp, file_dts in rows:
-        assert bondmath.dts(spread_duration_years, spread_bp) == pytest.approx(file_dts, abs=0.05 + 1e-9), cusip
+        # the module's DTS for the file's own two inputs, within the file's rounding
+        result = bondmath.dts(spread_duration_years, spread_bp)
+        assert result == pytest.approx(file_dts, abs=0.05 + 1e-9), cusip
