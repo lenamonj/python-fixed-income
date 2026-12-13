@@ -557,34 +557,48 @@ def convexity(settlement: date, maturity: date, coupon_pct: float, yield_pct: fl
     return curvature_sum / pv_sum
 
 
-def interpolate_yield(tenor_years: float, curve_tenors: list[float], curve_yields_pct: list[float]) -> float:
-    """Yield at any tenor by straight-line interpolation on a curve, flat beyond its ends.
-
-    Units: tenors in years, yields in percent; the result is in percent.
-    Convention: linear in yield against tenor between the two curve points around tenor_years. Below
-    the first tenor the first yield is used, above the last tenor the last yield (as numpy.interp).
-    Raises ValueError if the lists differ in length, are empty, or the tenors do not ascend.
-    """
-    # stop on a curve the function cannot read
+def check_curve(curve_tenors: list[float], curve_yields_pct: list[float]) -> None:
+    """Raise ValueError unless the curve has one yield per tenor and its tenors ascend."""
+    # one yield for each tenor, and at least one point
     if len(curve_tenors) != len(curve_yields_pct) or len(curve_tenors) == 0:
-        raise ValueError("curve_tenors and curve_yields_pct must be non-empty and the same length")
+        raise ValueError("curve_tenors and curve_yields_pct must be non-empty "
+                         "and the same length")
+    # each tenor must be longer than the one before it
     for i in range(1, len(curve_tenors)):
-        if curve_tenors[i] <= curve_tenors[i - 1]:
-            raise ValueError(f"curve tenors must ascend: {curve_tenors[i - 1]} then {curve_tenors[i]}")
-    # flat beyond the ends
+        previous, current = curve_tenors[i - 1], curve_tenors[i]
+        if current <= previous:
+            raise ValueError(f"curve tenors must ascend: {previous} then {current}")
+
+
+def yield_inside_curve(tenor_years: float, curve_tenors: list[float],
+                       curve_yields_pct: list[float]) -> float:
+    """Yield in percent at a tenor inside the curve, on the line across its bracket."""
+    # step right while the curve's tenor is still short of tenor_years
+    i = 1
+    while curve_tenors[i] < tenor_years:
+        i += 1
+    # the bracket: the two curve points either side of tenor_years
+    left_tenor, right_tenor = curve_tenors[i - 1], curve_tenors[i]
+    left_yield, right_yield = curve_yields_pct[i - 1], curve_yields_pct[i]
+    # the rise in yield per year, times the years along from the left point
+    slope = (right_yield - left_yield) / (right_tenor - left_tenor)
+    return left_yield + slope * (tenor_years - left_tenor)
+
+
+def interpolate_yield(tenor_years: float, curve_tenors: list[float],
+                      curve_yields_pct: list[float]) -> float:
+    """Yield in percent at a tenor in years: linear between points, flat past the ends.
+
+    Raises ValueError if the lists do not pair up or the tenors do not ascend."""
+    # stop on a curve the function cannot read
+    check_curve(curve_tenors, curve_yields_pct)
+    # flat beyond the ends, as numpy.interp: no slope is invented past the curve
     if tenor_years <= curve_tenors[0]:
         return curve_yields_pct[0]
     if tenor_years >= curve_tenors[-1]:
         return curve_yields_pct[-1]
-    # find the two tenors around tenor_years
-    i = 1
-    while curve_tenors[i] < tenor_years:
-        i += 1
-    left_tenor, right_tenor = curve_tenors[i - 1], curve_tenors[i]
-    left_yield, right_yield = curve_yields_pct[i - 1], curve_yields_pct[i]
-    # move along the straight line between them
-    slope = (right_yield - left_yield) / (right_tenor - left_tenor)
-    return left_yield + slope * (tenor_years - left_tenor)
+    # inside the curve: the straight line across the bracket
+    return yield_inside_curve(tenor_years, curve_tenors, curve_yields_pct)
 
 
 def years_to_maturity(settlement: date, maturity: date) -> float:

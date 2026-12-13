@@ -339,22 +339,28 @@ def test_convexity_matches_excel_finite_difference():
         assert result == pytest.approx(float(row["convexity_fd"]), abs=1e-3), row["case_id"]
 
 
-# The invented curve the holdings file was built on, at ten tenors: round(3.55 + 1.05 x (1 - exp(-T / 7)), 3)
+# The invented curve the holdings file was built on, at ten tenors:
+# round(3.55 + 1.05 x (1 - exp(-T / 7)), 3)
 CURVE_TENORS = [0.25, 0.5, 1, 2, 3, 5, 7, 10, 20, 30]
 CURVE_YIELDS_PCT = [3.587, 3.622, 3.69, 3.811, 3.916, 4.086, 4.214, 4.348, 4.54, 4.586]
 
 
 def test_on_a_tenor_returns_its_yield():
+    # each of the ten points gives back its own yield
     for tenor, yield_pct in zip(CURVE_TENORS, CURVE_YIELDS_PCT):
-        assert bondmath.interpolate_yield(tenor, CURVE_TENORS, CURVE_YIELDS_PCT) == pytest.approx(yield_pct, abs=1e-12)
+        result = bondmath.interpolate_yield(tenor, CURVE_TENORS, CURVE_YIELDS_PCT)
+        assert result == pytest.approx(yield_pct, abs=1e-12)
 
 
 def test_matches_numpy_interp():
-    import numpy as np  # numpy is in the course requirements; bondmath itself does not use it
+    # numpy is in the course requirements; bondmath itself does not use it
+    import numpy as np
 
+    # tenors inside the curve and beyond both ends
     for tenor in (0.1, 0.92, 1.5, 4.0, 6.4, 8.75, 15.0, 29.9, 35.0):
         expected = float(np.interp(tenor, CURVE_TENORS, CURVE_YIELDS_PCT))
-        assert bondmath.interpolate_yield(tenor, CURVE_TENORS, CURVE_YIELDS_PCT) == pytest.approx(expected, abs=1e-12)
+        result = bondmath.interpolate_yield(tenor, CURVE_TENORS, CURVE_YIELDS_PCT)
+        assert result == pytest.approx(expected, abs=1e-12)
 
 
 def test_flat_beyond_the_ends():
@@ -364,6 +370,7 @@ def test_flat_beyond_the_ends():
 
 
 def test_raises_when_tenors_not_ascending():
+    # 3 years typed before 2 is a jumbled curve
     with pytest.raises(ValueError):
         bondmath.interpolate_yield(4, [1, 3, 2], [3.7, 3.9, 3.8])
 
