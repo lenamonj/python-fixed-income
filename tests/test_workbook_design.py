@@ -48,13 +48,19 @@ def test_structure_is_drawn_and_never_styled_in_the_cell(path):
         assert not STYLED.search(source), source[:120]
 
 
+# Setup's 37 screenshots at full width made a 15 MB file GitHub would not render: its figures are
+# scaled to 1500 pixels after the build (the cover stays full width). Either width fills the cell.
+SHRUNK_FIGURES = {"setup_your_computer": 1500}
+
+
 @pytest.mark.parametrize("path", WITH_SOLUTIONS, ids=ids)
 def test_every_picture_is_a_full_width_png_with_alt_text(path):
     found = [match.groups() for source in markdown(path) for match in PICTURE.finditer(source)]
     assert found
+    widths = {components.WIDTH * components.SCALE, SHRUNK_FIGURES.get(path.stem)}
     for alt, kind, encoded in found:
         assert kind == "png" and len(alt) > 20, alt
-        assert Image.open(io.BytesIO(base64.b64decode(encoded))).width == components.WIDTH * components.SCALE, alt
+        assert Image.open(io.BytesIO(base64.b64decode(encoded))).width in widths, alt
 
 
 @pytest.mark.parametrize("path", WITH_SOLUTIONS, ids=ids)
