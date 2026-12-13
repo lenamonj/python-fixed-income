@@ -240,65 +240,88 @@ def coupon_dates(settlement: date, maturity: date, frequency: int = 2) -> list[d
     return dates
 
 
+def is_last_day_of_february(day: date) -> bool:
+    """True when day is the last day of February: the 28th, or the 29th in a leap year."""
+    # monthrange gives (weekday of the 1st, days in the month); item 1 is the days
+    february_days = calendar.monthrange(day.year, 2)[1]
+    return day.month == 2 and day.day == february_days
+
+
+def start_day_30_360(start: date) -> int:
+    """D1, the start date's day number after US 30/360 rules 1 and 3."""
+    # rule 1: the last day of February counts as the 30th
+    if is_last_day_of_february(start):
+        return 30
+    # rule 3: a 31st counts as the 30th
+    if start.day == 31:
+        return 30
+    # no rule applies: the day stands
+    return start.day
+
+
+def end_day_30_360(start: date, end: date) -> int:
+    """D2, the end date's day number after US 30/360 rules 2 and 4."""
+    # rule 2: start and end both on the last day of February
+    if is_last_day_of_february(start) and is_last_day_of_february(end):
+        return 30
+    # rule 4: a 31st end counts as the 30th when the start date's own day is 30 or 31,
+    # as Excel reads it: 28 February to a 31st keeps D2 = 31
+    if end.day == 31 and start.day >= 30:
+        return 30
+    # no rule applies: the day stands
+    return end.day
+
+
 def days_30_360(start: date, end: date) -> int:
-    """Days from start to end on the US 30/360 basis, as Excel's COUPDAYBS and YEARFRAC(..., 0) count them.
+    """Days from start to end on US 30/360, as COUPDAYBS and YEARFRAC(..., 0) count them.
 
     Units: dates in, whole days out. Every month counts as 30 days and every year as 360.
-    Convention, with D1 the start day and D2 the end day:
-    1. If start is the last day of February, D1 = 30.
-    2. If start and end are both the last day of February, D2 = 30.
-    3. If D1 is 31, D1 = 30.
-    4. If D2 is 31 and the start day was 30 or 31, D2 = 30. (Excel looks at the start date's own
-       day here, so a start on 28 February and an end on the 31st keeps D2 = 31.)
-    Days = 360 x (Y2 - Y1) + 30 x (M2 - M1) + (D2 - D1).
     Excel's DAYS360 uses different February rules and is not the same count.
     """
-    d1, d2 = start.day, end.day
-    start_is_feb_end = start.month == 2 and start.day == calendar.monthrange(start.year, 2)[1]
-    end_is_feb_end = end.month == 2 and end.day == calendar.monthrange(end.year, 2)[1]
-    # rule 1: the last day of February counts as the 30th
-    if start_is_feb_end:
-        d1 = 30
-    # rule 2: both dates on the last day of February
-    if start_is_feb_end and end_is_feb_end:
-        d2 = 30
-    # rule 3: a 31st start counts as the 30th
-    if start.day == 31:
-        d1 = 30
-    # rule 4: a 31st end counts as the 30th when the start day was 30 or 31
-    if end.day == 31 and start.day >= 30:
-        d2 = 30
+    # D1 and D2 after the four rules
+    d1 = start_day_30_360(start)
+    d2 = end_day_30_360(start, end)
+    # Days = 360 x (Y2 - Y1) + 30 x (M2 - M1) + (D2 - D1)
     return 360 * (end.year - start.year) + 30 * (end.month - start.month) + (d2 - d1)
+
+
+def period_days_30_360(previous_coupon: date, settlement: date,
+                       frequency: int) -> tuple[int, int, int]:
+    """(A, E, DSC) on 30/360, in whole days."""
+    # A: 30/360 days from the previous coupon to settlement (Excel COUPDAYBS)
+    days_accrued = days_30_360(previous_coupon, settlement)
+    # E: every period is 360 / frequency days (Excel COUPDAYS)
+    # DSC: what is left of E, as PRICE uses it (COUPDAYSNC can differ near February's end)
+    days_in_period = 360 // frequency
+    days_to_next = days_in_period - days_accrued
+    return days_accrued, days_in_period, days_to_next
+
+
+def period_days_actual(previous_coupon: date, next_coupon: date,
+                       settlement: date) -> tuple[int, int, int]:
+    """(A, E, DSC) on actual/actual: every count is calendar days."""
+    # A: previous coupon to settlement
+    days_accrued = (settlement - previous_coupon).days
+    # E: previous coupon to next coupon
+    days_in_period = (next_coupon - previous_coupon).days
+    # DSC: settlement to next coupon
+    days_to_next = (next_coupon - settlement).days
+    return days_accrued, days_in_period, days_to_next
 
 
 def coupon_period_days(settlement: date, maturity: date, frequency: int = 2,
                        basis: str = "30/360") -> tuple[int, int, int]:
-    """Day counts of the coupon period that holds settlement: (A, E, DSC).
-
-    Units: whole days.
-    A is days from the previous coupon to settlement (Excel COUPDAYBS).
-    E is days in the coupon period: 360 / frequency under 30/360 (Excel COUPDAYS), and the actual days
-    from the previous to the next coupon under ACT/ACT.
-    DSC is days from settlement to the next coupon, as Excel's PRICE uses it: E - A under 30/360
-    (this can differ from COUPDAYSNC near the end of February), actual days under ACT/ACT.
-    """
+    """(A, E, DSC) for the coupon period that holds settlement, in whole days."""
     # stop on a basis the course does not use (coupon_dates checks frequency and dates)
     if basis not in ("30/360", "ACT/ACT"):
         raise ValueError(f'basis must be "30/360" or "ACT/ACT", not {basis!r}')
     # the previous and next coupon dates
     dates = coupon_dates(settlement, maturity, frequency)
     previous_coupon, next_coupon = dates[0], dates[1]
+    # each basis counts the three days its own way
     if basis == "30/360":
-        # 30/360: A by the 30/360 rules, a fixed period length, and DSC as what is left of it
-        days_accrued = days_30_360(previous_coupon, settlement)
-        days_in_period = 360 // frequency
-        days_to_next = days_in_period - days_accrued
-    else:
-        # ACT/ACT: every count is actual calendar days
-        days_accrued = (settlement - previous_coupon).days
-        days_in_period = (next_coupon - previous_coupon).days
-        days_to_next = (next_coupon - settlement).days
-    return days_accrued, days_in_period, days_to_next
+        return period_days_30_360(previous_coupon, settlement, frequency)
+    return period_days_actual(previous_coupon, next_coupon, settlement)
 
 
 def accrued_interest(settlement: date, maturity: date, coupon_pct: float, frequency: int = 2,
