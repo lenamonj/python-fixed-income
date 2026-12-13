@@ -32,6 +32,9 @@ def sentences(line: str) -> list[str]:
         out.append(line[start:match.end()].rstrip())
         start = match.end()
     out.append(line[start:])
+    # a whole line in italics stays in italics: each sentence gets its own pair of markers
+    if len(out) > 1 and re.fullmatch(r"\*[^*\s].*[^*\s]\*", line):
+        out = [f"*{part.strip('*')}*" for part in out]
     return out
 
 

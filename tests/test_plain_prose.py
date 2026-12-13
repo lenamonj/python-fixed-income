@@ -75,3 +75,8 @@ def test_title_cell_is_left_alone():
 def test_running_it_twice_changes_nothing():
     once = plain_prose("* One. Two.\n\nThree. Four.\n\nHere are the items:\n* Alpha.\n* Beta.")
     assert plain_prose(once) == once
+
+
+def test_an_italic_note_keeps_its_italics_on_every_sentence():
+    text = "*Your number may differ from the picture. Any Python 3.13 is right.*"
+    assert plain_prose(text) == "*Your number may differ from the picture.*\n\n*Any Python 3.13 is right.*"
