@@ -670,24 +670,31 @@ def dts(spread_duration_years: float, spread_bp: float) -> float:
     return spread_duration_years * spread_bp
 
 
+def check_weights(values: list[float], weights: list[float]) -> None:
+    """Raise ValueError unless each value has a weight and the weights add up to more than zero."""
+    # one weight for each value
+    if len(values) != len(weights):
+        raise ValueError(f"{len(values)} values but {len(weights)} weights")
+    # a group with nothing in it has no average
+    if sum(weights) == 0:
+        raise ValueError("the weights sum to zero")
+
+
 def weighted_average(values: list[float], weights: list[float]) -> float:
     """Weighted average of values.
 
-    Units: the result has the units of the values; weights in any one unit (market value in dollars
-    for a book). Convention: sum of value x weight / sum of weights. Excel: =SUMPRODUCT(values, weights)/SUM(weights)
-    Raises ValueError if the lists differ in length or the weights sum to zero.
+    Units: the result has the units of the values; weights in any one unit (market value in
+    dollars for a book). Convention: sum of value x weight / sum of weights.
+    Excel: =SUMPRODUCT(values, weights)/SUM(weights). Raises ValueError as check_weights does.
     """
     # stop on lists that do not line up, or weights with nothing in them
-    if len(values) != len(weights):
-        raise ValueError(f"{len(values)} values but {len(weights)} weights")
-    total_weight = sum(weights)
-    if total_weight == 0:
-        raise ValueError("the weights sum to zero")
-    # sum of value times weight
+    check_weights(values, weights)
+    # add up each value times its weight
     total = 0.0
     for value, weight in zip(values, weights):
         total += value * weight
-    return total / total_weight
+    # divide by what the weights add up to
+    return total / sum(weights)
 
 
 def price_change_estimate(dirty_price: float, modified_duration: float, convexity: float, shift_bp: float) -> float:
