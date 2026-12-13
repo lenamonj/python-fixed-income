@@ -524,31 +524,34 @@ def dv01(settlement: date, maturity: date, coupon_pct: float, yield_pct: float,
     return duration_years * full_price * 0.0001
 
 
-def convexity(settlement: date, maturity: date, coupon_pct: float, yield_pct: float, frequency: int = 2,
-              basis: str = "30/360") -> float:
-    """Convexity in years squared, unscaled (not divided by 100 or by 2).
-
-    Units: coupon_pct and yield_pct in percent a year; the result is in years squared.
-    Convention: (1 / P) x sum of CF_k x t_k x (t_k + 1/f) / (1 + y/f) ** (f t_k + 2), where
-    t_k = (w + k) / f and P is the sum of the discounted cash flows. Price change estimate:
-    dP / P = -D_mod x dy + 0.5 x convexity x dy ** 2, with dy in decimal.
-    Excel has no convexity function; the check is a central difference on three PRICE cells.
-    """
-    # the coupon dates and day counts (these check frequency, basis, and dates)
-    dates = coupon_dates(settlement, maturity, frequency)
-    _, days_in_period, days_to_next = coupon_period_days(settlement, maturity, frequency, basis)
-    coupons_left = len(dates) - 1
-    w = days_to_next / days_in_period
-    period_yield = yield_pct / 100 / frequency
-    coupon = coupon_pct / frequency
+def curvature_terms(coupon: float, coupons_left: int, w: float, period_yield: float,
+                    frequency: int) -> tuple[float, float]:
+    """(sum of PV_k, sum of the convexity terms), over the cash flows left, per 100 of face."""
     total_pv, curvature = 0.0, 0.0
     for k in range(coupons_left):
-        # each cash flow and its time in years
+        # the last cash flow also returns the face
         cash_flow = coupon + 100 if k == coupons_left - 1 else coupon
+        # its time in years, and its present value w + k periods away
         time_years = (w + k) / frequency
-        # its present value, and its term in the convexity sum
         total_pv += cash_flow / (1 + period_yield) ** (w + k)
+        # its convexity term: t x (t + 1/f), discounted two periods further than its PV
         curvature += (cash_flow * time_years * (time_years + 1 / frequency)
                       / (1 + period_yield) ** (frequency * time_years + 2))
-    # divide by the price
-    return curvature / total_pv
+    return total_pv, curvature
+
+
+def convexity(settlement: date, maturity: date, coupon_pct: float, yield_pct: float,
+              frequency: int = 2, basis: str = "30/360") -> float:
+    """Convexity in years squared, unscaled (not divided by 100 or 2); coupon, yield in percent.
+
+    Convention: (1 / P) x sum of CF x t x (t + 1/f) / (1 + y/f) ** (f t + 2), P the dirty price.
+    Excel has no convexity function: check it by a central difference on three PRICE cells.
+    """
+    # coupons left, and the part of a period to the next coupon (notebook 08)
+    coupons_left, w = periods_to_next_coupon(settlement, maturity, frequency, basis)
+    # the yield for one period, and one coupon, per 100 of face
+    period_yield = yield_pct / 100 / frequency
+    coupon = coupon_pct / frequency
+    # the price, and the sum of the convexity terms: convexity is their ratio
+    pv_sum, curvature_sum = curvature_terms(coupon, coupons_left, w, period_yield, frequency)
+    return curvature_sum / pv_sum
