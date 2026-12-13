@@ -15,7 +15,7 @@
 
 </div>
 
-A portfolio manager keeps the desk's working files in one folder and wants an assistant she can ask, in plain words, to list them, read them, and make small edits, without it ever touching a file outside that folder.
+A portfolio manager keeps the desk's working files in one folder and wants an assistant that can be asked, in plain words, to list them, read them, and make small edits, without it ever touching a file outside that folder.
 You build that assistant one cell at a time on OpenAI's Responses API.
 You send one request and read what comes back, carry a conversation as a list, and fake a tool by hand to see that the model only asks while your code does the work.
 Then you fence a folder of three fictional files, write `read_file`, `list_files`, and `edit_file` with their schemas and the loop that runs them, and let the agent solve a riddle, find the bonds below BBB- in a CSV, and write its own bond pricing code, which you check against prices worked out by hand before you trust it.

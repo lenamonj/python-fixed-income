@@ -18,7 +18,7 @@
 On day one you take one neuron that reads one column of the card file, the September repayment code, and compute its output, its mean log loss, and its gradient by hand.
 You check the gradient with TensorFlow's `tf.GradientTape`, walk the neuron downhill one step at a time, and set it beside Course 4's logistic regression.
 Three weeks later you build dense networks in Keras and show that one neuron is a logistic regression; add hidden layers and count their weights; read loss curves and stop a fit early; measure how far a new seed alone moves a network; take SGD, momentum, Adam, and RMSprop apart by hand; read starting weights and batch normalization; brake a network with L2 and dropout; weight a rare outcome; and build windows of past changes on the 10 Yr and walk dense, recurrent, and convolutional networks forward against zero change.
-Then a colleague asks whether a network ranks the Taiwanese companies of Course 5's capstone better than the LightGBM she chose, and you answer with five folds, a rule written first, and paired intervals.
+Then a colleague asks whether a network ranks the Taiwanese companies of Course 5's capstone better than the LightGBM chosen there, and you answer with five folds, a rule written first, and paired intervals.
 
 **That is the course: networks built, fitted, and compared honestly, on data that is described, never forecast.**
 
@@ -126,7 +126,7 @@ Every teaching day has a slider to move, with a still picture under it for where
 
 Day 5 of week 3 is yours.
 The analyst from Course 5's capstone ranked the Taiwanese companies by their risk of bankruptcy and chose LightGBM.
-Her PM now asks whether a neural network would rank them better, and with only 176 bankrupt companies among the 5,455 training rows, how sure anyone can be of the answer.
+The PM now asks whether a neural network would rank them better, and with only 176 bankrupt companies among the 5,455 training rows, how sure anyone can be of the answer.
 
 You rebuild Course 5's training rows in code and leave its 1,364 test rows closed.
 You see what a scaler hands a network when one column holds small ratios and values in the billions, write the fold loop once as a function, and climb a ladder of one-setting changes by five folds under a keep rule written before any score is read.
