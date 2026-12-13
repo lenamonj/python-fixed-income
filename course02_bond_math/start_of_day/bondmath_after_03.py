@@ -98,6 +98,14 @@ def price_from_yield(coupon_pct: float, yield_pct: float, years: float, frequenc
     return price
 
 
+def growth_in_one_year(yield_pct: float, frequency: int) -> float:
+    """What 1 grows to in one year at yield_pct percent a year, compounded `frequency` times."""
+    # stop on a frequency the course does not use
+    check_frequency(frequency)
+    # one period's rate as a decimal, compounded once for each period of the year
+    return (1 + yield_pct / 100 / frequency) ** frequency
+
+
 def convert_yield(yield_pct: float, from_frequency: int, to_frequency: int) -> float:
     """The same yield restated at another compounding frequency.
 
@@ -105,13 +113,11 @@ def convert_yield(yield_pct: float, from_frequency: int, to_frequency: int) -> f
     Convention: both rates grow 100 to the same amount in one year.
     Excel: convert_yield(y, f, 1) is =EFFECT(y/100, f)*100, and convert_yield(y, 1, f) is =NOMINAL(y/100, f)*100.
     """
-    # stop on a frequency the course does not use
-    for frequency in (from_frequency, to_frequency):
-        if frequency not in (1, 2, 4):
-            raise ValueError(f"frequency must be 1, 2, or 4, not {frequency}")
-    # how much 1 grows to in one year at the original frequency
-    growth_one_year = (1 + yield_pct / 100 / from_frequency) ** from_frequency
-    # the rate per period at the new frequency that gives the same growth
+    # step 1: how much 1 grows to in one year at the frequency you have
+    growth_one_year = growth_in_one_year(yield_pct, from_frequency)
+    # stop on a frequency you want that the course does not use
+    check_frequency(to_frequency)
+    # step 2: the rate per period at the frequency you want that gives the same growth
     period_rate = growth_one_year ** (1 / to_frequency) - 1
     # back to an annual rate in percent
     return period_rate * to_frequency * 100
