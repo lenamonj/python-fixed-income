@@ -4,7 +4,7 @@
 
 **[Start here](#start-here)** &nbsp;·&nbsp; **[The courses](#the-courses)** &nbsp;·&nbsp; **[How a day works](#how-a-day-works)** &nbsp;·&nbsp; **[Coming from Excel](#coming-from-excel)**
 
-<img src="assets/readme/landing/numbers.png" width="830" alt="183 notebooks, with worked solutions. 394 Excel comparisons, formula by formula. 35 weeks, one notebook a day. $0 to take, and no key needed to run.">
+<img src="assets/readme/landing/numbers.png" width="830" alt="183 notebooks, with worked solutions. 393 Excel comparisons, formula by formula. 35 weeks, one notebook a day. $0 to take, and no key needed to run.">
 
 [![Python 3.13](https://img.shields.io/badge/Python-3.13-17807F?style=for-the-badge&labelColor=0E1B2E&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Runs on Windows and Google Colab](https://img.shields.io/badge/Runs_on-Windows%20%7C%20Google%20Colab-17807F?style=for-the-badge&labelColor=0E1B2E)](#run-in-google-colab-with-nothing-to-install)
@@ -59,7 +59,7 @@ Three notebooks, in this order. If you choose Colab, there is nothing to install
 | **8** | [Implementing Agentic AI](course08_agentic_ai/README.md) | 3 | A multi-agent credit desk that writes a morning brief, with every figure traced to the tool that produced it |
 | **9** | [Deployment](course09_deployment/README.md) | 3 | The morning brief as a public app: tested on every push, logged, costed, and deployed on free accounts |
 | **10** | [Implementing RAG](course10_rag/README.md) | 3 | A question-answering tool over public filings that cites the document and page behind every sentence |
-| **Bonus** | [Build Your Own Coding Agent](course_bonus_coding_agent/README.md) | 1 day | A coding agent written from an empty file, deployed to your own private Hugging Face Space |
+| **Bonus** | [Build Your Own Coding Agent](course_bonus_coding_agent/README.md) | 1 day | A coding agent written from an empty file, with the steps to deploy it to your own private Hugging Face Space |
 
 ### A look inside
 
@@ -90,7 +90,7 @@ You keep everything you know. The difference is that code keeps the steps, not j
 | Build a pivot table | Group by a column and summarize | 1 |
 | Goal Seek a yield, or use `RATE` and `YIELD` | Write a loop that solves the yield from a price | 2 |
 
-**[All 394 comparisons, course by course](EXCEL.md)**
+**[All 393 comparisons, course by course](EXCEL.md)**
 
 ## Setup details
 

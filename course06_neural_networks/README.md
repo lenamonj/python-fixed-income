@@ -154,8 +154,8 @@ It is not a credit view on any company, and nothing you build is a rating, a cre
 | LightGBM | The boosting model a network is set beside | Week 1, Day 5 |
 | scipy | The normal-deviate axes of the DET curves | Week 2, Day 5 |
 
-Exact versions are pinned in [`requirements.txt`](requirements.txt): TensorFlow 2.21.0 and Keras 3.15.1 on top of Course 5's pins.
-The file also pins a few libraries from Course 5 that no notebook here imports, so one environment runs Courses 4 to 6.
+Exact versions are pinned in [`requirements.txt`](requirements.txt), TensorFlow 2.21.0 and Keras 3.15.1 among them.
+The file pins only what this course's notebooks import; the series' `requirements.txt` at the top of the repo installs every course at once.
 
 | Data | Kind | Used in |
 |:---|:---|:---|

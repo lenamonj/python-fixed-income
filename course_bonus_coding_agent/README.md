@@ -50,7 +50,7 @@ The Bonus course runs in the same `.venv` as Courses 1 to 10.
 
 | Step | What to do |
 |:---|:---|
-| **Nothing new to install** | The course's [`requirements.txt`](requirements.txt) is Course 9's file, unchanged. If you installed Course 9, you are done. If not, run the install line below. |
+| **Nothing new to install** | Every library this notebook uses is already in Course 9's environment. If you installed Course 9, you are done. If not, run the install line below. |
 | **No key needed** | Every request replays the course's saved response, and no cell reads a key. |
 | **Your OpenAI key, to go live** | The notebook's section "Your Own Key, for Live Answers" gives the two lines that make a live client from `my_bondmath\.env` or from Colab's Secrets panel. A live answer can differ from the saved one, and each request is billed to your own account. |
 | **Your Hugging Face account** | The one from Course 9's Day 1, with its write token in `my_bondmath\.env`. The Space is the last step, typed on your own machine, and nothing else in the notebook needs the account. |
@@ -116,8 +116,8 @@ That run also showed that a ZeroGPU Space with no `@spaces.GPU` function stops a
 | pandas, matplotlib, and seaborn | The usage log and the bill as tables, the agent's answer checked, and every chart |
 | `huggingface_hub` and `python-dotenv` | The Space's steps, shown as text you run on your own machine |
 
-Exact versions are pinned in [`requirements.txt`](requirements.txt), Course 9's file: openai 3.26.0, gradio 6.30.0, and huggingface-hub 1.33.0 among them.
-The file also pins libraries this notebook does not import, so one environment runs the later courses.
+Exact versions are pinned in [`requirements.txt`](requirements.txt): openai 3.26.0 and gradio 6.30.0 among them.
+The file pins only what this notebook imports; the series' `requirements.txt` at the top of the repo installs every course at once.
 
 | Data | Kind | Used in |
 |:---|:---|:---|

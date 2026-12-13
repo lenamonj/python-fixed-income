@@ -192,8 +192,8 @@ It is not a view on any security, issuer, or rate, and the desk refuses to give 
 | `openai-agents` | The OpenAI Agents SDK: agents, tools, handoffs, sessions, guardrails | Week 2, Day 4 |
 | Python's `sqlite3` | The desk's dated memory | Week 3, Day 2 |
 
-Exact versions are pinned in [`requirements.txt`](requirements.txt): openai-agents 0.23.1 and mcp 2.3.0 on top of Course 7's pins, among them openai 3.26.0, pydantic 2.13.5, sentence-transformers 6.1.0 and pandas 3.0.6.
-The file also pins libraries from earlier courses that no notebook here imports, so one environment runs Courses 4 to 8.
+Exact versions are pinned in [`requirements.txt`](requirements.txt): openai-agents 0.23.1 and mcp 2.3.0, with openai 3.26.0, pydantic 2.13.5, sentence-transformers 6.1.0 and pandas 3.0.6.
+The file pins only what this course's notebooks import; the series' `requirements.txt` at the top of the repo installs every course at once.
 Every agent request goes to `gpt-4.1-mini` with temperature 0, seed 42, one tool request at a time (Day 11 turns parallel tool requests on once), and at most 8 steps a run.
 No other framework, no web search, and no vector database.
 

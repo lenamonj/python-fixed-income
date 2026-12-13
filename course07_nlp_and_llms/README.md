@@ -180,7 +180,7 @@ It is not a credit view on the notes or the issuer, and the tool's system prompt
 | pypdf and pypdfium2 | A PDF's text layer, and a page rendered as an image | Week 3, Day 3 |
 
 Exact versions are pinned in [`requirements.txt`](requirements.txt).
-The file also pins libraries from Courses 5 and 6 that no notebook here imports, so one environment runs Courses 4 to 7.
+The file pins only what this course's notebooks import; the series' `requirements.txt` at the top of the repo installs every course at once.
 The two Hugging Face models are loaded at pinned revisions, so a later upload to their pages cannot change a notebook's numbers.
 No framework and no vector database: retrieval over one indenture's 454 chunks is a matrix product on one numpy array, as Day 14 says.
 

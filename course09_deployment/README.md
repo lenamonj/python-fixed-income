@@ -183,7 +183,7 @@ It is not a view on any security, issuer, or rate, and it refuses to give one.
 | scikit-learn and joblib | Course 4's same-day 30 Yr task as a model file with its card | Week 3, Day 3 |
 
 Exact versions are pinned in [`requirements.txt`](requirements.txt).
-The file also pins libraries from earlier courses that no notebook here imports, so one environment runs every course.
+The file pins only what this course's notebooks import; the series' `requirements.txt` at the top of the repo installs every course at once.
 A deployed folder has its own small requirements file, which each notebook writes on the page.
 
 | Data | Kind | Used in |

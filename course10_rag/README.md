@@ -163,7 +163,7 @@ Its figures are as of each document's date, it is not a view on any issuer or se
 | FastAPI and its test client | The search and answer service | Week 3, Day 4 |
 
 Exact versions are pinned in [`requirements.txt`](requirements.txt).
-The file also pins libraries from earlier courses that no notebook here imports, so one environment runs the whole series.
+The file pins only what this course's notebooks import; the series' `requirements.txt` at the top of the repo installs every course at once.
 
 | Model | Repository and pinned revision | Licence | Used for |
 |:---|:---|:---|:---|
