@@ -65,16 +65,13 @@ import requests  # HTTP, from day 2
 FRED_URL = "https://api.stlouisfed.org/fred/series/observations"
 
 
-def fred_params(series_id: str, api_key: str, start: str | None = None, end: str | None = None) -> dict:
-    """The query parameters for one request to FRED's series/observations endpoint.
-
-    Units: start and end are dates as text, YYYY-MM-DD. Convention: JSON is asked for (file_type json);
-    a start or end left as None is not sent, so FRED returns the series from its first or to its last date.
-    Pure: builds a dict and sends nothing. The dict holds the key, so it is never printed.
-    """
+def fred_params(series_id: str, api_key: str,
+                start: str | None = None, end: str | None = None) -> dict:
+    """The query parameters for one request to FRED, asking for JSON. start and end are dates as
+    text, YYYY-MM-DD; one left as None is not sent. Sends nothing. Holds the key: never print it."""
     # the three parameters every request needs
     params = {"series_id": series_id, "api_key": api_key, "file_type": "json"}
-    # the optional date range
+    # the optional date range: FRED returns the whole series when neither is sent
     if start is not None:
         params["observation_start"] = start
     if end is not None:
@@ -83,63 +80,66 @@ def fred_params(series_id: str, api_key: str, start: str | None = None, end: str
 
 
 def parse_fred_observations(payload: dict, name: str) -> pd.Series:
-    """Turn a FRED series/observations JSON answer into a float series.
-
-    Units: as FRED publishes the series (percent for the Treasury and spread series).
-    Convention: one value per observation, indexed by its date (a DatetimeIndex named date). FRED's
-    missing marker "." becomes NaN and is kept: dropping it is a separate, visible step.
-    Raises ValueError if the answer has no "observations" list.
-    """
+    """FRED's JSON answer as a float series in FRED's units, indexed by a DatetimeIndex named date.
+    The dot "." becomes NaN and is kept. Raises ValueError if there is no "observations" list."""
     # stop on an answer that is not a series/observations answer
     if "observations" not in payload:
         raise ValueError(f"the answer for {name} has no 'observations'; keys are {sorted(payload)}")
-    observations = payload["observations"]
     # each date as a calendar date
-    dates = pd.to_datetime([obs["date"] for obs in observations], format="%Y-%m-%d")
-    # each value as a float; "." is FRED's mark for a day with no value, so it becomes NaN, never 0
-    values = [float("nan") if obs["value"] == "." else float(obs["value"]) for obs in observations]
+    dates = pd.to_datetime([obs["date"] for obs in payload["observations"]], format="%Y-%m-%d")
+    # each value as a float, the dot as NaN; then one dated series, named for what it holds
+    values = [_fred_value(obs["value"]) for obs in payload["observations"]]
     series = pd.Series(values, index=dates, name=name, dtype="float64")
     series.index.name = "date"
     return series
 
 
+def _fred_value(text: str) -> float:
+    """One value of FRED's answer as a float. The dot marks a day with no value: NaN, never 0."""
+    if text == ".":
+        return float("nan")
+    return float(text)
+
+
 def fred_series(series_id: str, api_key: str, start: str | None = None, end: str | None = None,
                 timeout: float = 30) -> pd.Series:
-    """Download one series from the FRED API: one GET with requests, then parse_fred_observations.
-
-    Units: as FRED publishes the series. Convention: "." rows are kept as NaN, as parse_fred_observations.
-    The only function in this module that uses the network.
-    Errors never show the key or the URL (which holds the key):
-    - it never calls response.raise_for_status(), whose message holds the full URL;
-    - an answer other than HTTP 200 raises RuntimeError with the status and FRED's own error message;
-    - a connection problem (requests.RequestException) raises RuntimeError naming only the exception class;
-    - both are raised `from None`, so no chained traceback shows the original error and its URL.
-    Raises RuntimeError if FRED answers with zero observations (FRED returns HTTP 200 with count 0 for a
-    range the series does not cover).
-    """
-    # the request, sent once; the parameters (and the key) stay inside requests
-    try:
-        response = requests.get(FRED_URL, params=fred_params(series_id, api_key, start, end), timeout=timeout)
-    except requests.RequestException as error:
-        # the original message holds the URL with the key, so only the class name is kept
-        raise RuntimeError(f"Request for {series_id} failed: {type(error).__name__}") from None
-
-    # an answer other than 200: FRED puts its reason in "error_message"
-    status = response.status_code
-    if status != 200:
-        try:
-            error_message = response.json().get("error_message", "no error message")
-        except ValueError:
-            error_message = "the answer was not JSON"
-        # FRED's messages do not echo the key; replace it anyway in case one ever does
-        error_message = error_message.replace(api_key, "***")
-        raise RuntimeError(f"FRED returned HTTP {status} for {series_id}: {error_message}") from None
-
-    # parse, and stop on an empty answer
+    """One series from FRED, "." kept as NaN. Its errors never show the key or the URL."""
+    # the module's only network call; a failed request is raised without its URL
+    response = _get_observations(series_id, api_key, start, end, timeout)
+    # an answer other than HTTP 200 is refused with FRED's own reason
+    _refuse_unless_200(response, series_id, api_key)
+    # parse; FRED answers 200 with no rows for a range the series does not cover
     series = parse_fred_observations(response.json(), series_id)
     if series.empty:
-        raise RuntimeError(f"FRED returned no observations for {series_id} (start {start}, end {end})")
+        asked = f"start {start}, end {end}"
+        raise RuntimeError(f"FRED returned no observations for {series_id} ({asked})")
     return series
+
+
+def _get_observations(series_id: str, api_key: str, start: str | None, end: str | None,
+                      timeout: float) -> requests.Response:
+    """The one GET to FRED. A failed request raises RuntimeError naming only the error's class."""
+    params = fred_params(series_id, api_key, start, end)
+    try:
+        return requests.get(FRED_URL, params=params, timeout=timeout)
+    except requests.RequestException as error:
+        # requests' message holds the URL and its key; from None keeps that message off screen
+        raise RuntimeError(f"Request for {series_id} failed: {type(error).__name__}") from None
+
+
+def _refuse_unless_200(response: requests.Response, series_id: str, api_key: str) -> None:
+    """RuntimeError for any status but 200, with FRED's reason; never raise_for_status()."""
+    if response.status_code == 200:
+        return
+    # FRED puts its reason in "error_message"; an answer that is not JSON has none
+    try:
+        reason = response.json().get("error_message", "no error message")
+    except ValueError:
+        reason = "the answer was not JSON"
+    # FRED's messages do not echo the key; replace it anyway in case one ever does
+    reason = reason.replace(api_key, "***")
+    status = response.status_code
+    raise RuntimeError(f"FRED returned HTTP {status} for {series_id}: {reason}") from None
 
 
 def _check_index(index: pd.Index, what: str) -> None:

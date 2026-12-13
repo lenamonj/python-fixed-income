@@ -64,16 +64,17 @@ HERE = Path(__file__).parent
 
 def read_sample(series_id: str) -> dict:
     """A FRED-format sample from this folder: Treasury values in FRED's JSON layout, no network."""
-    return json.loads((HERE / f"course3_fred_format_{series_id.lower()}.json").read_text(encoding="utf-8"))
+    sample_path = HERE / f"course3_fred_format_{series_id.lower()}.json"
+    return json.loads(sample_path.read_text(encoding="utf-8"))
 
 
 class FakeResponse:
-    """A stand-in for requests.Response: a status code, a JSON body, and a URL holding the key, no network."""
+    """A stand-in for FRED's answer: a status code, a JSON body, and a URL holding the key."""
 
     def __init__(self, status_code: int, payload: dict):
         self.status_code = status_code
         self.payload = payload
-        # a real response's URL holds the key; if fred_series ever printed it, the tests below would catch it
+        # a real answer's URL holds the key: if fred_series ever printed it, the tests would see it
         self.url = f"{md.FRED_URL}?series_id=DGS10&api_key={FAKE_KEY}&file_type=json"
 
     def json(self) -> dict:
@@ -100,48 +101,64 @@ def test_parse_sample_counts_and_nan():
 
 
 def test_parse_raises_without_observations():
+    # FRED's error answer has no observations list
     with pytest.raises(ValueError):
         md.parse_fred_observations({"error_code": 400, "error_message": "Bad Request."}, "DGS10")
 
 
-def test_fred_series_error_hides_key(monkeypatch):
-    # an HTTP 400 answer with FRED's own message for a key that is not registered
-    def fake_get_400(url, params, timeout):
-        return FakeResponse(400, {"error_code": 400,
-                                  "error_message": "Bad Request.  The value for variable api_key is not registered."})
+def fake_get_400(url, params, timeout):
+    """FRED's HTTP 400 answer for a key that is not registered."""
+    reason = "Bad Request.  The value for variable api_key is not registered."
+    return FakeResponse(400, {"error_code": 400, "error_message": reason})
 
+
+def fake_get_down(url, params, timeout):
+    """A connection error: requests puts the full URL, key included, in its message."""
+    url_with_key = f"/fred/series/observations?series_id=DGS10&api_key={FAKE_KEY}&file_type=json"
+    raise requests.ConnectionError(f"Max retries exceeded with url: {url_with_key}")
+
+
+def assert_no_key(error: Exception) -> None:
+    """Fail if the text Python would print for error, chained tracebacks included, shows a key."""
+    printed = "".join(traceback.format_exception(error))
+    assert FAKE_KEY not in printed and "api_key=" not in printed
+
+
+def test_fred_series_error_hides_key(monkeypatch):
+    # HTTP 400: the status and FRED's reason, and no key or URL anywhere in the printed error
     monkeypatch.setattr(requests, "get", fake_get_400)
     with pytest.raises(RuntimeError) as caught:
         md.fred_series("DGS10", FAKE_KEY)
-    printed = "".join(traceback.format_exception(caught.value))
     assert "HTTP 400" in str(caught.value) and "not registered" in str(caught.value)
-    assert FAKE_KEY not in printed and "api_key=" not in printed
-
-    # a connection error: requests puts the full URL, key included, in its message
-    def fake_get_down(url, params, timeout):
-        raise requests.ConnectionError(f"Max retries exceeded with url: /fred/series/observations?series_id=DGS10"
-                                       f"&api_key={FAKE_KEY}&file_type=json")
-
+    assert_no_key(caught.value)
+    # a connection error: the class name only, raised from None so no chained traceback shows
     monkeypatch.setattr(requests, "get", fake_get_down)
     with pytest.raises(RuntimeError) as caught:
         md.fred_series("DGS10", FAKE_KEY)
-    printed = "".join(traceback.format_exception(caught.value))
     assert str(caught.value) == "Request for DGS10 failed: ConnectionError"
-    # raised from None: no chained traceback carries the original message
     assert caught.value.__cause__ is None and caught.value.__suppress_context__
-    assert FAKE_KEY not in printed and "api_key=" not in printed
+    assert_no_key(caught.value)
+
+
+def fake_get_empty(url, params, timeout):
+    """FRED's answer for a range the series does not cover: HTTP 200 and no observations."""
+    return FakeResponse(200, read_sample("DGS10") | {"count": 0, "observations": []})
+
+
+def fake_get_sample(url, params, timeout):
+    """HTTP 200 with the DGS10 sample's observations."""
+    return FakeResponse(200, read_sample("DGS10"))
 
 
 def test_fred_series_empty_raises(monkeypatch):
-    # FRED answers a range the series does not cover with HTTP 200 and no observations
-    empty = read_sample("DGS10") | {"count": 0, "observations": []}
-    monkeypatch.setattr(requests, "get", lambda url, params, timeout: FakeResponse(200, empty))
+    # an empty answer stops fred_series
+    monkeypatch.setattr(requests, "get", fake_get_empty)
     with pytest.raises(RuntimeError):
         md.fred_series("DGS10", FAKE_KEY, start="2010-01-01", end="2010-12-31")
-    # the same stand-in with the sample's observations parses as the sample does
-    monkeypatch.setattr(requests, "get", lambda url, params, timeout: FakeResponse(200, read_sample("DGS10")))
-    pd.testing.assert_series_equal(md.fred_series("DGS10", FAKE_KEY),
-                                   md.parse_fred_observations(read_sample("DGS10"), "DGS10"))
+    # the sample's answer comes back exactly as the parser reads the sample
+    monkeypatch.setattr(requests, "get", fake_get_sample)
+    expected = md.parse_fred_observations(read_sample("DGS10"), "DGS10")
+    pd.testing.assert_series_equal(md.fred_series("DGS10", FAKE_KEY), expected)
 
 
 def test_missing_weekdays_hand_index():
