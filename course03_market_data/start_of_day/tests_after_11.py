@@ -534,12 +534,15 @@ def test_summary_table_no_lookahead():
 
 
 def test_load_tables_counts(tmp_path):
-    counts = md.load_tables(tmp_path / "course3.db", {"holdings": HERE / "holdings.csv", "ratings": HERE / "ratings.csv"})
-    assert counts == {"holdings": 200, "ratings": 18}
+    # two of the course's files, loaded into a fresh database
+    db_path = tmp_path / "course3.db"
+    tables = {"holdings": HERE / "holdings.csv", "ratings": HERE / "ratings.csv"}
+    assert md.load_tables(db_path, tables) == {"holdings": 200, "ratings": 18}
     # loading again replaces the tables instead of adding rows
-    assert md.load_tables(tmp_path / "course3.db", {"holdings": HERE / "holdings.csv"}) == {"holdings": 200}
+    assert md.load_tables(db_path, {"holdings": HERE / "holdings.csv"}) == {"holdings": 200}
+    # a name that carries a second SQL command is refused
     with pytest.raises(ValueError):
-        md.load_tables(tmp_path / "course3.db", {"holdings; DROP TABLE ratings": HERE / "holdings.csv"})
+        md.load_tables(db_path, {"holdings; DROP TABLE ratings": HERE / "holdings.csv"})
 
 
 def build_database(folder: Path) -> Path:
@@ -552,30 +555,38 @@ def build_database(folder: Path) -> Path:
 def test_run_query_params(tmp_path):
     db_path = build_database(tmp_path)
     holdings = pd.read_csv(HERE / "holdings.csv")
-    result = md.run_query(db_path, "SELECT COUNT(*) AS bonds FROM holdings WHERE sector = ?", ("Energy",))
+    # a value as a parameter: the Energy count equals pandas'
+    sql = "SELECT COUNT(*) AS bonds FROM holdings WHERE sector = ?"
+    result = md.run_query(db_path, sql, ("Energy",))
     assert result.loc[0, "bonds"] == (holdings["sector"] == "Energy").sum()
     # a value with a quote in it is just a value when it goes in as a parameter
     quoted = md.run_query(db_path, "SELECT * FROM holdings WHERE ticker = ?", ("O'BRN",))
     assert len(quoted) == 0
+    # a missing file is refused, never made
     with pytest.raises(FileNotFoundError):
         md.run_query(tmp_path / "missing.db", "SELECT 1")
 
 
 def test_assert_same_rows_ignores_order(tmp_path):
     db_path = build_database(tmp_path)
-    sql_result = md.run_query(db_path, "SELECT sector, COUNT(*) AS bonds, SUM(market_value) AS market_value "
-                                       "FROM holdings GROUP BY sector ORDER BY market_value DESC")
+    # SQL: sectors by market value, largest first
+    sql = ("SELECT sector, COUNT(*) AS bonds, SUM(market_value) AS market_value "
+           "FROM holdings GROUP BY sector ORDER BY market_value DESC")
+    sql_result = md.run_query(db_path, sql)
+    # pandas: sectors in name order, the two columns the other way round
     holdings = pd.read_csv(HERE / "holdings.csv")
-    pandas_result = (holdings.groupby("sector", as_index=False)
-                     .agg(market_value=("market_value", "sum"), bonds=("cusip", "count")))
+    by_sector = holdings.groupby("sector", as_index=False)
+    pandas_result = by_sector.agg(market_value=("market_value", "sum"), bonds=("cusip", "count"))
     # different row order and column order, the same rows
     md.assert_same_rows(sql_result, pandas_result, sort_by=["sector"])
 
 
 def test_assert_same_rows_catches_difference():
+    # Energy holds 20 bonds on the left and 21 on the right
     left = pd.DataFrame({"sector": ["Energy", "Utilities"], "bonds": [20, 15]})
     right = pd.DataFrame({"sector": ["Utilities", "Energy"], "bonds": [15, 21]})
     with pytest.raises(AssertionError):
         md.assert_same_rows(left, right, sort_by=["sector"])
+    # a renamed column is a difference too
     with pytest.raises(AssertionError):
         md.assert_same_rows(left, left.rename(columns={"bonds": "count"}), sort_by=["sector"])

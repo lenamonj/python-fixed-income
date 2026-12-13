@@ -639,30 +639,43 @@ import sqlite3  # a database in one file, from day 11
 from contextlib import closing  # closes a connection at the end of a with block, from day 11
 
 
+def _check_table_name(name: str) -> None:
+    """Stop unless `name` is a plain identifier: letters, digits, and underscores (a helper)."""
+    # a table name goes into the SQL text itself, so any other character could start a second command
+    if not name.isidentifier():
+        raise ValueError(f"table name {name!r} must be letters, digits, and underscores")
+
+
+def _write_table(connection: sqlite3.Connection, name: str, csv_path: Path) -> int:
+    """Write one CSV file to the table `name` and return its row count, read back and checked (a helper)."""
+    _check_table_name(name)
+    # the file to a table, replacing any old table of that name, then saved to the database file
+    frame = pd.read_csv(csv_path)
+    frame.to_sql(name, connection, if_exists="replace", index=False)
+    connection.commit()
+    # the count read back from the database, never taken from the DataFrame
+    count = connection.execute(f"SELECT COUNT(*) FROM {name}").fetchone()[0]
+    # stop if the table holds more or fewer rows than the file
+    if count != len(frame):
+        file_name = Path(csv_path).name
+        raise RuntimeError(f"table {name} has {count} rows but {file_name} has {len(frame)}")
+    return count
+
+
 def load_tables(db_path: Path, tables: dict[str, Path]) -> dict[str, int]:
-    """Write each CSV file to a table of the SQLite database at db_path, and return each table's row count.
+    """Write each CSV file to a table of the SQLite database at db_path; return each table's row count.
 
     Units: unchanged; dates stay ISO text (YYYY-MM-DD), which SQLite sorts and compares in date order.
-    Convention: tables maps a table name to a CSV path; an existing table of that name is replaced. Each
-    count is read back from the database with SELECT COUNT(*) and checked against the CSV's rows.
-    Raises ValueError for a table name that is not a plain identifier (letters, digits, underscore), and
-    RuntimeError if a table's count differs from its CSV's.
+    Convention: tables maps a table name to a CSV path; an existing table of that name is replaced, and
+    each count is read back with SELECT COUNT(*) and checked against the CSV's rows.
+    Raises ValueError for a name that is not a plain identifier, RuntimeError if a count differs.
     """
     counts = {}
     # sqlite3's own `with` commits but does not close, so closing() closes the file at the end
     with closing(sqlite3.connect(db_path)) as connection:
+        # each table in turn: its name checked, its file written, its count checked
         for name, csv_path in tables.items():
-            # a table name cannot be a ? parameter, so only plain names are allowed
-            if not name.isidentifier():
-                raise ValueError(f"table name {name!r} must be letters, digits, and underscores")
-            frame = pd.read_csv(csv_path)
-            frame.to_sql(name, connection, if_exists="replace", index=False)
-            connection.commit()
-            # read the count back from the database and check it
-            count = connection.execute(f"SELECT COUNT(*) FROM {name}").fetchone()[0]
-            if count != len(frame):
-                raise RuntimeError(f"table {name} has {count} rows but {Path(csv_path).name} has {len(frame)}")
-            counts[name] = count
+            counts[name] = _write_table(connection, name, csv_path)
     return counts
 
 
@@ -673,10 +686,22 @@ def run_query(db_path: Path, sql: str, params: tuple = ()) -> pd.DataFrame:
     text with an f-string. The connection is closed when the query is done.
     Raises FileNotFoundError if db_path does not exist (sqlite3 would otherwise create an empty database).
     """
+    # connect would make a new, empty database for a missing file, so refuse first
     if not Path(db_path).is_file():
         raise FileNotFoundError(f"no database file {Path(db_path).name}")
+    # open the file, run the query with its values, and close the file when the rows are back
     with closing(sqlite3.connect(db_path)) as connection:
         return pd.read_sql_query(sql, connection, params=params)
+
+
+def _check_same_columns(left: pd.DataFrame, right: pd.DataFrame) -> None:
+    """Stop unless the two tables have the same column names, in any order (a helper)."""
+    # the names only one side has
+    left_only = sorted(set(left.columns) - set(right.columns))
+    right_only = sorted(set(right.columns) - set(left.columns))
+    # a name on one side only is a difference
+    if left_only or right_only:
+        raise AssertionError(f"columns differ: left only {left_only}, right only {right_only}")
 
 
 def assert_same_rows(left: pd.DataFrame, right: pd.DataFrame, sort_by: list[str]) -> None:
@@ -687,11 +712,9 @@ def assert_same_rows(left: pd.DataFrame, right: pd.DataFrame, sort_by: list[str]
     pandas may add in a different order). An integer column on one side may be a float column on the other.
     Raises AssertionError with pandas' message on the first difference.
     """
-    # the same columns, whatever their order
-    if set(left.columns) != set(right.columns):
-        raise AssertionError(f"columns differ: left only {sorted(set(left.columns) - set(right.columns))}, "
-                             f"right only {sorted(set(right.columns) - set(left.columns))}")
+    _check_same_columns(left, right)
     # the same order of rows and columns on both sides
     left_sorted = left.sort_values(sort_by).reset_index(drop=True)
     right_sorted = right[list(left.columns)].sort_values(sort_by).reset_index(drop=True)
+    # cell by cell; check_dtype=False lets 17 equal 17.0
     pd.testing.assert_frame_equal(left_sorted, right_sorted, check_dtype=False, rtol=1e-12, atol=1e-9)

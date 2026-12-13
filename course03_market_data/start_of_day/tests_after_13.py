@@ -534,12 +534,15 @@ def test_summary_table_no_lookahead():
 
 
 def test_load_tables_counts(tmp_path):
-    counts = md.load_tables(tmp_path / "course3.db", {"holdings": HERE / "holdings.csv", "ratings": HERE / "ratings.csv"})
-    assert counts == {"holdings": 200, "ratings": 18}
+    # two of the course's files, loaded into a fresh database
+    db_path = tmp_path / "course3.db"
+    tables = {"holdings": HERE / "holdings.csv", "ratings": HERE / "ratings.csv"}
+    assert md.load_tables(db_path, tables) == {"holdings": 200, "ratings": 18}
     # loading again replaces the tables instead of adding rows
-    assert md.load_tables(tmp_path / "course3.db", {"holdings": HERE / "holdings.csv"}) == {"holdings": 200}
+    assert md.load_tables(db_path, {"holdings": HERE / "holdings.csv"}) == {"holdings": 200}
+    # a name that carries a second SQL command is refused
     with pytest.raises(ValueError):
-        md.load_tables(tmp_path / "course3.db", {"holdings; DROP TABLE ratings": HERE / "holdings.csv"})
+        md.load_tables(db_path, {"holdings; DROP TABLE ratings": HERE / "holdings.csv"})
 
 
 def build_database(folder: Path) -> Path:
@@ -552,78 +555,126 @@ def build_database(folder: Path) -> Path:
 def test_run_query_params(tmp_path):
     db_path = build_database(tmp_path)
     holdings = pd.read_csv(HERE / "holdings.csv")
-    result = md.run_query(db_path, "SELECT COUNT(*) AS bonds FROM holdings WHERE sector = ?", ("Energy",))
+    # a value as a parameter: the Energy count equals pandas'
+    sql = "SELECT COUNT(*) AS bonds FROM holdings WHERE sector = ?"
+    result = md.run_query(db_path, sql, ("Energy",))
     assert result.loc[0, "bonds"] == (holdings["sector"] == "Energy").sum()
     # a value with a quote in it is just a value when it goes in as a parameter
     quoted = md.run_query(db_path, "SELECT * FROM holdings WHERE ticker = ?", ("O'BRN",))
     assert len(quoted) == 0
+    # a missing file is refused, never made
     with pytest.raises(FileNotFoundError):
         md.run_query(tmp_path / "missing.db", "SELECT 1")
 
 
 def test_assert_same_rows_ignores_order(tmp_path):
     db_path = build_database(tmp_path)
-    sql_result = md.run_query(db_path, "SELECT sector, COUNT(*) AS bonds, SUM(market_value) AS market_value "
-                                       "FROM holdings GROUP BY sector ORDER BY market_value DESC")
+    # SQL: sectors by market value, largest first
+    sql = ("SELECT sector, COUNT(*) AS bonds, SUM(market_value) AS market_value "
+           "FROM holdings GROUP BY sector ORDER BY market_value DESC")
+    sql_result = md.run_query(db_path, sql)
+    # pandas: sectors in name order, the two columns the other way round
     holdings = pd.read_csv(HERE / "holdings.csv")
-    pandas_result = (holdings.groupby("sector", as_index=False)
-                     .agg(market_value=("market_value", "sum"), bonds=("cusip", "count")))
+    by_sector = holdings.groupby("sector", as_index=False)
+    pandas_result = by_sector.agg(market_value=("market_value", "sum"), bonds=("cusip", "count"))
     # different row order and column order, the same rows
     md.assert_same_rows(sql_result, pandas_result, sort_by=["sector"])
 
 
 def test_assert_same_rows_catches_difference():
+    # Energy holds 20 bonds on the left and 21 on the right
     left = pd.DataFrame({"sector": ["Energy", "Utilities"], "bonds": [20, 15]})
     right = pd.DataFrame({"sector": ["Utilities", "Energy"], "bonds": [15, 21]})
     with pytest.raises(AssertionError):
         md.assert_same_rows(left, right, sort_by=["sector"])
+    # a renamed column is a difference too
     with pytest.raises(AssertionError):
         md.assert_same_rows(left, left.rename(columns={"bonds": "count"}), sort_by=["sector"])
 
 
+def build_trades_database(folder: Path) -> Path:
+    """course3.db in `folder`, holding the trades and holdings tables."""
+    db_path = folder / "course3.db"
+    tables = {"trades": HERE / "trade_blotter.csv", "holdings": HERE / "holdings.csv"}
+    md.load_tables(db_path, tables)
+    return db_path
+
+
+def sector_per_trade_pandas() -> pd.DataFrame:
+    """Each trade with its bond's sector, joined in pandas on cusip."""
+    # the blotter and the book, from this folder's files
+    trades = pd.read_csv(HERE / "trade_blotter.csv")
+    holdings = pd.read_csv(HERE / "holdings.csv")
+    # validate= stops the join if a cusip repeats in holdings
+    lookup = holdings[["cusip", "sector"]]
+    merged = trades.merge(lookup, on="cusip", validate="many_to_one")
+    return merged[["trade_id", "cusip", "principal", "sector"]]
+
+
 def test_trades_join_holdings_on_cusip_keeps_rows(tmp_path):
-    db_path = tmp_path / "course3.db"
-    md.load_tables(db_path, {"trades": HERE / "trade_blotter.csv", "holdings": HERE / "holdings.csv"})
-    joined = md.run_query(db_path, "SELECT t.trade_id, t.cusip, t.principal, h.sector FROM trades AS t "
-                                   "JOIN holdings AS h ON t.cusip = h.cusip")
-    # cusip is unique in holdings, so every trade appears once
+    db_path = build_trades_database(tmp_path)
+    # each trade with its bond's sector, joined on cusip
+    sql = ("SELECT t.trade_id, t.cusip, t.principal, h.sector FROM trades AS t "
+           "JOIN holdings AS h ON t.cusip = h.cusip")
+    joined = md.run_query(db_path, sql)
+    # cusip is unique in holdings, so every trade appears once and the dollars tie
     assert len(joined) == 374
     assert round(joined["principal"].sum(), 2) == 117_473_749.35
-    # the same join in pandas, with validate= stopping on a key that repeats on the right
-    trades, holdings = pd.read_csv(HERE / "trade_blotter.csv"), pd.read_csv(HERE / "holdings.csv")
-    merged = trades.merge(holdings[["cusip", "sector"]], on="cusip", validate="many_to_one")
-    md.assert_same_rows(joined, merged[["trade_id", "cusip", "principal", "sector"]], sort_by=["trade_id"])
+    # the same rows as the pandas join
+    md.assert_same_rows(joined, sector_per_trade_pandas(), sort_by=["trade_id"])
+
+
+def build_treasury_database(folder: Path, curve: pd.DataFrame) -> Path:
+    """course3.db in `folder`, holding the Treasury file in long form as `treasury`."""
+    # one row per date and tenor; a tenor not yet published has no yield and is dropped
+    long = curve.reset_index().melt(id_vars="date", var_name="tenor",
+                                    value_name="yield_pct")
+    long = long.dropna()
+    # dates as ISO text: SQLite has no date type
+    long["date"] = long["date"].dt.strftime("%Y-%m-%d")
+    long.to_csv(folder / "treasury_long.csv", index=False)
+    db_path = folder / "course3.db"
+    md.load_tables(db_path, {"treasury": folder / "treasury_long.csv"})
+    return db_path
+
+
+# each month's last observation: the month's rows numbered from its last day, row 1 kept
+MONTH_END_SQL = """
+    SELECT date, yield_pct FROM (
+        SELECT date, yield_pct,
+               ROW_NUMBER() OVER (PARTITION BY substr(date, 1, 7)
+                                  ORDER BY date DESC) AS row_in_month
+        FROM treasury WHERE tenor = ?
+    ) WHERE row_in_month = 1
+"""
 
 
 def test_month_end_sql_matches_last_per_period(tmp_path):
-    # the Treasury file in long form: one row per date and tenor, missing tenors dropped, dates as ISO text
     curve = read_treasury()
-    long = curve.reset_index().melt(id_vars="date", var_name="tenor", value_name="yield_pct").dropna()
-    long["date"] = long["date"].dt.strftime("%Y-%m-%d")
-    long.to_csv(tmp_path / "treasury_long.csv", index=False)
-    db_path = tmp_path / "course3.db"
-    md.load_tables(db_path, {"treasury": tmp_path / "treasury_long.csv"})
-    sql = """
-        SELECT date, yield_pct FROM (
-            SELECT date, yield_pct,
-                   ROW_NUMBER() OVER (PARTITION BY substr(date, 1, 7) ORDER BY date DESC) AS row_in_month
-            FROM treasury WHERE tenor = ?
-        ) WHERE row_in_month = 1
-    """
-    month_end_sql = md.run_query(db_path, sql, ("10 Yr",))
+    db_path = build_treasury_database(tmp_path, curve)
+    # the month ends from SQL, and from notebook 04's function
+    month_end_sql = md.run_query(db_path, MONTH_END_SQL, ("10 Yr",))
     month_end = md.last_per_period(curve["10 Yr"], "ME")
-    expected = pd.DataFrame({"date": month_end.index.strftime("%Y-%m-%d"), "yield_pct": month_end.to_numpy()})
+    # the function's answer shaped like the query's: ISO text dates and a yield column
+    dates = month_end.index.strftime("%Y-%m-%d")
+    expected = pd.DataFrame({"date": dates, "yield_pct": month_end.to_numpy()})
     md.assert_same_rows(month_end_sql, expected, sort_by=["date"])
+    # one row for each month in the file
     assert len(month_end_sql) == 142
 
 
 def test_parse_json_reply_fields():
-    text = '{"series_id": "DGS10", "units": "percent", "window_rows": 252, "note": "extra fields are kept"}'
+    # a clean reply with one field more than was asked for
+    text = ('{"series_id": "DGS10", "units": "percent", "window_rows": 252, '
+            '"note": "extra fields are kept"}')
     reply = md.parse_json_reply(text, ["series_id", "units", "window_rows"])
-    assert reply["window_rows"] == 252 and reply["note"] == "extra fields are kept"
+    # a field asked for is read, and the extra field is kept
+    assert reply["window_rows"] == 252
+    assert reply["note"] == "extra fields are kept"
 
 
 def test_parse_json_reply_missing_field_raises():
+    # two of the three fields are missing, and the message names both
     with pytest.raises(ValueError, match="units, window_rows"):
         md.parse_json_reply('{"series_id": "DGS10"}', ["series_id", "units", "window_rows"])
 
@@ -632,5 +683,6 @@ def test_parse_json_reply_not_json_raises():
     # prose around the JSON, as assistants often add
     with pytest.raises(ValueError):
         md.parse_json_reply('Sure! Here is the JSON: {"series_id": "DGS10"}', ["series_id"])
+    # JSON, but a list instead of an object
     with pytest.raises(ValueError):
         md.parse_json_reply('["DGS10", "DGS2"]', ["series_id"])

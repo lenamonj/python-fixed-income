@@ -639,30 +639,43 @@ import sqlite3  # a database in one file, from day 11
 from contextlib import closing  # closes a connection at the end of a with block, from day 11
 
 
+def _check_table_name(name: str) -> None:
+    """Stop unless `name` is a plain identifier: letters, digits, and underscores (a helper)."""
+    # a table name goes into the SQL text itself, so any other character could start a second command
+    if not name.isidentifier():
+        raise ValueError(f"table name {name!r} must be letters, digits, and underscores")
+
+
+def _write_table(connection: sqlite3.Connection, name: str, csv_path: Path) -> int:
+    """Write one CSV file to the table `name` and return its row count, read back and checked (a helper)."""
+    _check_table_name(name)
+    # the file to a table, replacing any old table of that name, then saved to the database file
+    frame = pd.read_csv(csv_path)
+    frame.to_sql(name, connection, if_exists="replace", index=False)
+    connection.commit()
+    # the count read back from the database, never taken from the DataFrame
+    count = connection.execute(f"SELECT COUNT(*) FROM {name}").fetchone()[0]
+    # stop if the table holds more or fewer rows than the file
+    if count != len(frame):
+        file_name = Path(csv_path).name
+        raise RuntimeError(f"table {name} has {count} rows but {file_name} has {len(frame)}")
+    return count
+
+
 def load_tables(db_path: Path, tables: dict[str, Path]) -> dict[str, int]:
-    """Write each CSV file to a table of the SQLite database at db_path, and return each table's row count.
+    """Write each CSV file to a table of the SQLite database at db_path; return each table's row count.
 
     Units: unchanged; dates stay ISO text (YYYY-MM-DD), which SQLite sorts and compares in date order.
-    Convention: tables maps a table name to a CSV path; an existing table of that name is replaced. Each
-    count is read back from the database with SELECT COUNT(*) and checked against the CSV's rows.
-    Raises ValueError for a table name that is not a plain identifier (letters, digits, underscore), and
-    RuntimeError if a table's count differs from its CSV's.
+    Convention: tables maps a table name to a CSV path; an existing table of that name is replaced, and
+    each count is read back with SELECT COUNT(*) and checked against the CSV's rows.
+    Raises ValueError for a name that is not a plain identifier, RuntimeError if a count differs.
     """
     counts = {}
     # sqlite3's own `with` commits but does not close, so closing() closes the file at the end
     with closing(sqlite3.connect(db_path)) as connection:
+        # each table in turn: its name checked, its file written, its count checked
         for name, csv_path in tables.items():
-            # a table name cannot be a ? parameter, so only plain names are allowed
-            if not name.isidentifier():
-                raise ValueError(f"table name {name!r} must be letters, digits, and underscores")
-            frame = pd.read_csv(csv_path)
-            frame.to_sql(name, connection, if_exists="replace", index=False)
-            connection.commit()
-            # read the count back from the database and check it
-            count = connection.execute(f"SELECT COUNT(*) FROM {name}").fetchone()[0]
-            if count != len(frame):
-                raise RuntimeError(f"table {name} has {count} rows but {Path(csv_path).name} has {len(frame)}")
-            counts[name] = count
+            counts[name] = _write_table(connection, name, csv_path)
     return counts
 
 
@@ -673,10 +686,22 @@ def run_query(db_path: Path, sql: str, params: tuple = ()) -> pd.DataFrame:
     text with an f-string. The connection is closed when the query is done.
     Raises FileNotFoundError if db_path does not exist (sqlite3 would otherwise create an empty database).
     """
+    # connect would make a new, empty database for a missing file, so refuse first
     if not Path(db_path).is_file():
         raise FileNotFoundError(f"no database file {Path(db_path).name}")
+    # open the file, run the query with its values, and close the file when the rows are back
     with closing(sqlite3.connect(db_path)) as connection:
         return pd.read_sql_query(sql, connection, params=params)
+
+
+def _check_same_columns(left: pd.DataFrame, right: pd.DataFrame) -> None:
+    """Stop unless the two tables have the same column names, in any order (a helper)."""
+    # the names only one side has
+    left_only = sorted(set(left.columns) - set(right.columns))
+    right_only = sorted(set(right.columns) - set(left.columns))
+    # a name on one side only is a difference
+    if left_only or right_only:
+        raise AssertionError(f"columns differ: left only {left_only}, right only {right_only}")
 
 
 def assert_same_rows(left: pd.DataFrame, right: pd.DataFrame, sort_by: list[str]) -> None:
@@ -687,17 +712,31 @@ def assert_same_rows(left: pd.DataFrame, right: pd.DataFrame, sort_by: list[str]
     pandas may add in a different order). An integer column on one side may be a float column on the other.
     Raises AssertionError with pandas' message on the first difference.
     """
-    # the same columns, whatever their order
-    if set(left.columns) != set(right.columns):
-        raise AssertionError(f"columns differ: left only {sorted(set(left.columns) - set(right.columns))}, "
-                             f"right only {sorted(set(right.columns) - set(left.columns))}")
+    _check_same_columns(left, right)
     # the same order of rows and columns on both sides
     left_sorted = left.sort_values(sort_by).reset_index(drop=True)
     right_sorted = right[list(left.columns)].sort_values(sort_by).reset_index(drop=True)
+    # cell by cell; check_dtype=False lets 17 equal 17.0
     pd.testing.assert_frame_equal(left_sorted, right_sorted, check_dtype=False, rtol=1e-12, atol=1e-9)
 
 
 import json  # an assistant's JSON reply, from day 13
+
+
+def _read_json_object(text: str) -> dict:
+    """The reply read with json.loads, stopped unless it is one JSON object (a helper).
+    Raises ValueError for text that is not JSON, or for JSON that is not an object."""
+    # parse the reply; a reply with prose around the JSON fails here
+    try:
+        reply = json.loads(text)
+    except json.JSONDecodeError as error:
+        where = f"at line {error.lineno}, column {error.colno}"
+        raise ValueError(f"the reply is not valid JSON: {error.msg} {where}") from error
+    # an object, not a list or a bare number
+    if not isinstance(reply, dict):
+        kind = type(reply).__name__
+        raise ValueError(f"the reply is JSON but not an object: it is a {kind}")
+    return reply
 
 
 def parse_json_reply(text: str, required: list[str]) -> dict:
@@ -707,15 +746,8 @@ def parse_json_reply(text: str, required: list[str]) -> dict:
     Raises ValueError if the text is not JSON, is JSON but not an object, or lacks any field in `required`
     (the message names every missing field).
     """
-    # parse the reply; a reply with prose around the JSON fails here
-    try:
-        reply = json.loads(text)
-    except json.JSONDecodeError as error:
-        raise ValueError(f"the reply is not valid JSON: {error.msg} at line {error.lineno}, column {error.colno}") from error
-    # an object, not a list or a bare number
-    if not isinstance(reply, dict):
-        raise ValueError(f"the reply is JSON but not an object: it is a {type(reply).__name__}")
-    # every field asked for
+    reply = _read_json_object(text)
+    # every field asked for, named in the order asked
     missing = [field for field in required if field not in reply]
     if missing:
         raise ValueError(f"the reply is missing {', '.join(missing)}")
@@ -731,147 +763,260 @@ from matplotlib.figure import Figure  # the type of a chart, from day 14
 import bondmath  # the book section, from day 14
 
 # the Treasury file's tenor labels and their years
-TENOR_YEARS = {"1 Mo": 1 / 12, "1.5 Month": 1.5 / 12, "2 Mo": 2 / 12, "3 Mo": 0.25, "4 Mo": 4 / 12, "6 Mo": 0.5,
-               "1 Yr": 1.0, "2 Yr": 2.0, "3 Yr": 3.0, "5 Yr": 5.0, "7 Yr": 7.0, "10 Yr": 10.0, "20 Yr": 20.0,
-               "30 Yr": 30.0}
+TENOR_YEARS = {"1 Mo": 1 / 12, "1.5 Month": 1.5 / 12, "2 Mo": 2 / 12, "3 Mo": 0.25, "4 Mo": 4 / 12,
+               "6 Mo": 0.5, "1 Yr": 1.0, "2 Yr": 2.0, "3 Yr": 3.0, "5 Yr": 5.0, "7 Yr": 7.0,
+               "10 Yr": 10.0, "20 Yr": 20.0, "30 Yr": 30.0}
 # the slopes (short, long) and flies (short, belly, long) on the snapshot
 SLOPES = {"2s10s": ("2 Yr", "10 Yr"), "5s30s": ("5 Yr", "30 Yr"), "3m10y": ("3 Mo", "10 Yr")}
 FLIES = {"2s5s10s": ("2 Yr", "5 Yr", "10 Yr"), "5s10s30s": ("5 Yr", "10 Yr", "30 Yr")}
-DISCLAIMER = ("This course is educational content created in a personal capacity. Nothing here is investment "
-              "advice or a recommendation to buy or sell any security. All portfolio data is synthetic.")
-SOURCES = ("Treasury yields: U.S. Department of the Treasury, Daily Treasury Par Yield Curve Rates (public domain). "
-           "Credit spreads: course3_synthetic_spreads.csv, synthetic, invented for this course, not ICE, Moody's, "
-           "or any index. Book: holdings.csv, a synthetic book of invented issuers.")
+# the fixed text on every page and workbook
+DISCLAIMER = ("This course is educational content created in a personal capacity. Nothing here is "
+              "investment advice or a recommendation to buy or sell any security. All portfolio "
+              "data is synthetic.")
+# where every number on the page comes from
+SOURCES = ("Treasury yields: U.S. Department of the Treasury, Daily Treasury Par Yield Curve "
+           "Rates (public domain). Credit spreads: course3_synthetic_spreads.csv, synthetic, "
+           "invented for this course, not ICE, Moody's, or any index. Book: holdings.csv, a "
+           "synthetic book of invented issuers.")
+# the last line of every page
+SYNTHETIC = "The credit spreads and the book are synthetic."
 
 
-def _book_section(book: pd.DataFrame, curve: pd.DataFrame) -> pd.DataFrame:
-    """The book's position DV01 and the mechanical change in market value from the day's curve change, by
-    sector and by rating bucket, then the total (a helper for snapshot_tables, not part of the API)."""
-    settlement_dates = book["as_of_date"].unique()
-    if len(settlement_dates) != 1:
-        raise ValueError(f"the book must have one as_of_date, not {len(settlement_dates)}")
-    settlement = date.fromisoformat(settlement_dates[0])
-    # the day's curve change in bp, by tenor in years, for interpolation
-    tenors_years = curve["years"].tolist()
-    changes_bp = curve["chg_bp"].tolist()
-    rows = []
-    for bond in book.itertuples():
-        maturity = date.fromisoformat(bond.maturity)
-        # position DV01 in dollars per bp: DV01 per 100 of face times face / 100
-        dv01_usd = bondmath.dv01(settlement, maturity, bond.coupon, bond.yield_pct) * bond.par_held / 100
-        # the day's curve change at the bond's maturity, applied to its yield: a what-if, not a forecast
-        shift_bp = bondmath.interpolate_yield(bondmath.years_to_maturity(settlement, maturity), tenors_years, changes_bp)
-        before = bondmath.dirty_price(settlement, maturity, bond.coupon, bond.yield_pct)
-        after = bondmath.dirty_price(settlement, maturity, bond.coupon, bond.yield_pct + shift_bp / 100)
-        rows.append({"sector": bond.sector, "bucket": bond.rating.rstrip("+-"), "face_usd": bond.par_held,
-                     "market_value_usd": bond.market_value, "dv01_usd": dv01_usd,
-                     "mv_change_usd": (after - before) * bond.par_held / 100})
-    positions = pd.DataFrame(rows)
-    sums = {"bonds": ("face_usd", "size"), "face_usd": ("face_usd", "sum"),
-            "market_value_usd": ("market_value_usd", "sum"), "dv01_usd": ("dv01_usd", "sum"),
-            "mv_change_usd": ("mv_change_usd", "sum")}
-    # by sector, then by rating bucket, then the whole book
-    by_sector = positions.groupby("sector").agg(**sums).reset_index(names="group").assign(by="sector")
-    by_bucket = positions.groupby("bucket").agg(**sums).reset_index(names="group").assign(by="rating bucket")
-    total = pd.DataFrame([{"by": "total", "group": "book"} | {k: positions[c].agg(f) for k, (c, f) in sums.items()}])
-    table = pd.concat([by_sector, by_bucket, total], ignore_index=True)
-    return table[["by", "group", "bonds", "face_usd", "market_value_usd", "dv01_usd", "mv_change_usd"]]
-
-
-def snapshot_tables(market: pd.DataFrame, book: pd.DataFrame, as_of, units: dict[str, str],
-                    window: int = 252) -> dict[str, pd.DataFrame]:
-    """The tables of a one-page daily market snapshot for `as_of`, from rows on or before it only.
-
-    Units: yields in percent, spreads, slopes, flies, and changes in bp, dollars in the book table.
-    Convention:
-    - levels: summary_table of the columns named in `units`;
-    - curve: each tenor's yield on as_of and on the previous observation, and the change in bp;
-    - slopes_flies: summary_table of 2s10s, 5s30s, 3m10y, 2s5s10s, and 5s10s30s (all in bp);
-    - book: the book's position DV01 (bondmath.dv01 at the book's own as_of_date) and the mechanical change
-      in market value if each bond's yield moved by the day's change in the par curve, interpolated at its
-      maturity with bondmath.interpolate_yield; by sector, by rating bucket, and in total. A what-if.
-    Each table's attrs["as_of"] holds the date as YYYY-MM-DD, for the writers.
-    Raises ValueError if as_of is not a market date (a date with a row in `market`).
-    """
+def _known_rows(market: pd.DataFrame, as_of) -> pd.DataFrame:
+    """The rows of `market` on or before `as_of`, which must be a market date (a helper)."""
+    # notebook 03's check: dates unique and in order
     _check_index(market.index, "market")
     as_of = pd.Timestamp(as_of)
+    # a date with no row (a weekend, a holiday) is refused, never rolled back to the day before
     if as_of not in market.index:
         raise ValueError(f"{as_of.date()} is not a market date: market has no row for it")
     # only what was known on the as-of date
-    known = market.loc[:as_of]
-    levels = summary_table(known[list(units)], as_of, units, window)
+    return market.loc[:as_of]
 
-    # the curve on as_of and on the previous observation
+
+def _curve_table(known: pd.DataFrame) -> pd.DataFrame:
+    """Each tenor's yield on the last known row and the row before, and its change (a helper)."""
+    # the Treasury tenors among the columns, as the table's index
     tenors = [column for column in known.columns if column in TENOR_YEARS]
-    previous_date = known.index[-2]
-    curve = pd.DataFrame({"years": [TENOR_YEARS[t] for t in tenors],
-                          "previous_pct": known.loc[previous_date, tenors].to_numpy(),
-                          "as_of_pct": known.loc[as_of, tenors].to_numpy()}, index=pd.Index(tenors, name="tenor"))
+    curve = pd.DataFrame(index=pd.Index(tenors, name="tenor"))
+    # each tenor's years, then its yield in percent on the row before and on the as-of row
+    curve["years"] = [TENOR_YEARS[tenor] for tenor in tenors]
+    curve["previous_pct"] = known.loc[known.index[-2], tenors]
+    curve["as_of_pct"] = known.loc[known.index[-1], tenors]
+    # the day's change, percent to bp
     curve["chg_bp"] = (curve["as_of_pct"] - curve["previous_pct"]) * 100
     # a tenor with no value on either day is left out; the rest in order of years
-    curve = curve.dropna().sort_values("years")
+    return curve.dropna().sort_values("years")
 
-    # slopes and flies, then their summary
-    shapes = pd.DataFrame({name: slope_bp(known, short, long) for name, (short, long) in SLOPES.items()}
-                          | {name: butterfly_bp(known, *legs) for name, legs in FLIES.items()})
-    slopes_flies = summary_table(shapes, as_of, {name: "bp" for name in shapes.columns}, window)
 
-    tables = {"levels": levels, "curve": curve, "slopes_flies": slopes_flies, "book": _book_section(book, curve)}
+def _shapes_table(known: pd.DataFrame, window: int) -> pd.DataFrame:
+    """summary_table of the slopes and flies, all in bp, as of the last known row (a helper)."""
+    shapes = pd.DataFrame(index=known.index)
+    # each slope, notebook 09's long less short
+    for name, (short, long) in SLOPES.items():
+        shapes[name] = slope_bp(known, short, long)
+    # each fly, notebook 09's two bellies less the wings
+    for name, (short, belly, long) in FLIES.items():
+        shapes[name] = butterfly_bp(known, short, belly, long)
+    # every shape is in bp
+    shape_units = {name: "bp" for name in shapes.columns}
+    return summary_table(shapes, known.index[-1], shape_units, window)
+
+
+def _book_settlement(book: pd.DataFrame) -> date:
+    """The book's one as_of_date, the settlement date for every price in it (a helper)."""
+    settlement_dates = book["as_of_date"].unique()
+    # one book, one pricing date
+    if len(settlement_dates) != 1:
+        raise ValueError(f"the book must have one as_of_date, not {len(settlement_dates)}")
+    # the text YYYY-MM-DD as a date, as bondmath wants it
+    return date.fromisoformat(settlement_dates[0])
+
+
+def _position_dv01_usd(bond, settlement: date) -> float:
+    """One bond's position DV01 in dollars per bp (a helper)."""
+    maturity = date.fromisoformat(bond.maturity)
+    # Course 2's DV01, per 100 of face
+    dv01_per_100 = bondmath.dv01(settlement, maturity, bond.coupon, bond.yield_pct)
+    # scaled to the face held
+    return dv01_per_100 * bond.par_held / 100
+
+
+def _what_if_usd(bond, settlement: date, curve: pd.DataFrame) -> float:
+    """One bond's change in dollars if its yield moved by the day's curve change (a helper)."""
+    maturity = date.fromisoformat(bond.maturity)
+    # the day's change in bp at the bond's maturity, interpolated along the curve
+    years = bondmath.years_to_maturity(settlement, maturity)
+    shift_bp = bondmath.interpolate_yield(years, curve["years"].tolist(), curve["chg_bp"].tolist())
+    # the dirty price per 100 of face at the bond's yield, then at the yield plus the shift
+    before = bondmath.dirty_price(settlement, maturity, bond.coupon, bond.yield_pct)
+    shifted_pct = bond.yield_pct + shift_bp / 100
+    after = bondmath.dirty_price(settlement, maturity, bond.coupon, shifted_pct)
+    # the price change, scaled to the face held: a what-if, not a forecast
+    return (after - before) * bond.par_held / 100
+
+
+def _book_positions(book: pd.DataFrame, curve: pd.DataFrame) -> pd.DataFrame:
+    """One row per bond: sector, rating bucket, face, value, DV01 and what-if (a helper)."""
+    settlement = _book_settlement(book)
+    rows = []
+    # each bond as an object: bond.coupon is its coupon
+    for bond in book.itertuples():
+        # BBB+, BBB and BBB- all go in the BBB bucket
+        bucket = bond.rating.rstrip("+-")
+        rows.append({"sector": bond.sector, "bucket": bucket, "face_usd": bond.par_held,
+                     "market_value_usd": bond.market_value,
+                     "dv01_usd": _position_dv01_usd(bond, settlement),
+                     "mv_change_usd": _what_if_usd(bond, settlement, curve)})
+    return pd.DataFrame(rows)
+
+
+# each column of the book table: the column of the positions it adds up, and how
+BOOK_SUMS = {"bonds": ("face_usd", "size"), "face_usd": ("face_usd", "sum"),
+             "market_value_usd": ("market_value_usd", "sum"), "dv01_usd": ("dv01_usd", "sum"),
+             "mv_change_usd": ("mv_change_usd", "sum")}
+
+
+def _sum_by(positions: pd.DataFrame, column: str, label: str) -> pd.DataFrame:
+    """The positions added up by `column`, one row a group, each labelled `label` (a helper)."""
+    sums = positions.groupby(column).agg(**BOOK_SUMS)
+    # the group names become a column, and the by column says what they are
+    return sums.reset_index(names="group").assign(by=label)
+
+
+def _book_total(positions: pd.DataFrame) -> pd.DataFrame:
+    """The whole book in one row, each column added up as BOOK_SUMS says (a helper)."""
+    total = {"by": "total", "group": "book"}
+    # the bond count, then each dollar column summed
+    for name, (column, how) in BOOK_SUMS.items():
+        total[name] = positions[column].agg(how)
+    return pd.DataFrame([total])
+
+
+def _book_section(book: pd.DataFrame, curve: pd.DataFrame) -> pd.DataFrame:
+    """The book's position DV01 and the mechanical change in market value from the day's curve
+    change, by sector, by rating bucket, and in total (a helper for snapshot_tables)."""
+    positions = _book_positions(book, curve)
+    # by sector, then by rating bucket, then the whole book, stacked in that order
+    by_sector = _sum_by(positions, "sector", "sector")
+    by_bucket = _sum_by(positions, "bucket", "rating bucket")
+    table = pd.concat([by_sector, by_bucket, _book_total(positions)], ignore_index=True)
+    # the label columns first, then the five numbers
+    return table[["by", "group"] + list(BOOK_SUMS)]
+
+
+def _with_as_of(tables: dict[str, pd.DataFrame], as_of: pd.Timestamp) -> dict[str, pd.DataFrame]:
+    """The tables, each with attrs["as_of"] set to the date as YYYY-MM-DD (a helper)."""
+    # the writers read the date from here
     for table in tables.values():
         table.attrs["as_of"] = as_of.strftime("%Y-%m-%d")
     return tables
 
 
-def write_snapshot_html(tables: dict[str, pd.DataFrame], figures: dict[str, Figure], path: Path, title: str) -> Path:
-    """Write the snapshot as one self-contained HTML file and return its path.
+def snapshot_tables(market: pd.DataFrame, book: pd.DataFrame, as_of, units: dict[str, str],
+                    window: int = 252) -> dict[str, pd.DataFrame]:
+    """The four tables of a one-page market snapshot for `as_of`, from rows on or before it only.
 
-    Units: as in the tables (numbers shown to 2 decimals). Convention: the title, the as-of date (from the
-    tables' attrs, set by snapshot_tables), the disclaimer, each table as DataFrame.to_html, each chart as a
-    PNG embedded in base64 (no separate image files), the data sources, and the synthetic label. Describes the
-    data; it contains no forecast and no recommendation. Uses no template library.
-    Raises ValueError if the tables carry no as-of date.
+    Units: yields in percent; spreads, slopes, flies and changes in bp; the book in dollars.
+    Convention: levels and slopes_flies are summary_table rows; curve and book as their helpers
+    say; each table's attrs["as_of"] holds the date. Raises ValueError for a non-market date.
     """
+    known = _known_rows(market, as_of)
+    # the curve first: the book's what-if reads the day's change from it
+    curve = _curve_table(known)
+    tables = {"levels": summary_table(known[list(units)], known.index[-1], units, window),
+              "curve": curve, "slopes_flies": _shapes_table(known, window),
+              "book": _book_section(book, curve)}
+    return _with_as_of(tables, known.index[-1])
+
+
+def _tables_as_of(tables: dict[str, pd.DataFrame]) -> str:
+    """The as-of date the tables carry, set by snapshot_tables (a helper)."""
+    # .get gives None, not an error, when the key is missing
     as_of = tables["levels"].attrs.get("as_of")
+    # tables built some other way carry no date, and a page without its date is refused
     if as_of is None:
         raise ValueError("the tables carry no as-of date; build them with snapshot_tables")
-    parts = [f"<h1>{html.escape(title)}</h1>", f"<p>As of {as_of}.</p>",
-             f"<p><em>{html.escape(DISCLAIMER)}</em></p>"]
-    # each table, numbers to 2 decimals with thousands separators
+    return as_of
+
+
+def _page_top(title: str, as_of: str) -> list[str]:
+    """The page's heading, its as-of line and the disclaimer, as HTML (a helper)."""
+    # html.escape writes & as &amp; and < as &lt;, so no text can break the page
+    heading = f"<h1>{html.escape(title)}</h1>"
+    disclaimer = f"<p><em>{html.escape(DISCLAIMER)}</em></p>"
+    return [heading, f"<p>As of {as_of}.</p>", disclaimer]
+
+
+def _page_tables(tables: dict[str, pd.DataFrame]) -> list[str]:
+    """Each table under its name, numbers to 2 decimals with thousands separators (a helper)."""
+    parts = []
     for name, table in tables.items():
+        # a heading with the table's name, then the table
         parts.append(f"<h2>{html.escape(name)}</h2>")
+        # the string's format method, used as a function on each number
         parts.append(table.to_html(float_format="{:,.2f}".format))
-    # each chart as a PNG held inside the file
+    return parts
+
+
+def _page_charts(figures: dict[str, Figure]) -> list[str]:
+    """Each chart under its name, as a PNG held inside the page (a helper)."""
+    parts = []
     for name, figure in figures.items():
+        # the chart saved as a PNG into a file held in memory, then its bytes as plain text
         buffer = io.BytesIO()
         figure.savefig(buffer, format="png", dpi=100)
         encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
+        # a heading, then the picture written inside the page as a data URI
         parts.append(f"<h2>{html.escape(name)}</h2>")
         parts.append(f'<img alt="{html.escape(name)}" src="data:image/png;base64,{encoded}">')
-    parts.append(f"<p>{html.escape(SOURCES)}</p>")
-    parts.append("<p>The credit spreads and the book are synthetic.</p>")
-    page = ("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
-            f"<title>{html.escape(title)}</title>\n</head>\n<body>\n" + "\n".join(parts) + "\n</body>\n</html>\n")
+    return parts
+
+
+def _html_page(title: str, parts: list[str]) -> str:
+    """The parts as the body of one HTML page, its title in the browser tab (a helper)."""
+    # the page's head: its type, its language, its character set and its title
+    head = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+    head += f"<title>{html.escape(title)}</title>\n</head>\n<body>\n"
+    # the parts one a line, then the page closed
+    return head + "\n".join(parts) + "\n</body>\n</html>\n"
+
+
+def write_snapshot_html(tables: dict[str, pd.DataFrame], figures: dict[str, Figure], path: Path,
+                        title: str) -> Path:
+    """Write the snapshot as one self-contained HTML file and return its path.
+
+    Units: as in the tables, numbers to 2 decimals. Convention: the title, the as-of date, the
+    disclaimer, the tables, the charts as embedded PNGs, the sources, the synthetic label.
+    Raises ValueError if the tables carry no as-of date.
+    """
+    # top to bottom: the heading, the date and the disclaimer, then the tables and the charts
+    parts = _page_top(title, _tables_as_of(tables)) + _page_tables(tables) + _page_charts(figures)
+    # the sources and the synthetic label at the foot
+    parts += [f"<p>{html.escape(SOURCES)}</p>", f"<p>{SYNTHETIC}</p>"]
     path = Path(path)
-    path.write_text(page, encoding="utf-8", newline="\n")
+    path.write_text(_html_page(title, parts), encoding="utf-8", newline="\n")
     return path
+
+
+def _about_sheet(as_of: str) -> pd.DataFrame:
+    """The workbook's first sheet: date, sources, label and disclaimer (a helper)."""
+    # one row an item, its text in the value column
+    items = pd.Index(["as_of", "sources", "synthetic", "disclaimer"], name="item")
+    values = [as_of, SOURCES, SYNTHETIC, DISCLAIMER]
+    return pd.DataFrame({"value": values}, index=items)
 
 
 def write_snapshot_excel(tables: dict[str, pd.DataFrame], path: Path) -> Path:
     """Write the snapshot tables to one Excel workbook and return its path.
 
-    Units: as in the tables. Convention: pd.ExcelWriter with openpyxl. The first sheet, about, holds the as-of
-    date (from the tables' attrs, set by snapshot_tables), the data sources, the synthetic label, and the
-    disclaimer, so the workbook describes itself as the HTML page does. Then one sheet per table, named by its
-    key, holding the table with its index.
+    Units: as in the tables. Convention: pd.ExcelWriter with openpyxl; first an about sheet with
+    the as-of date, the sources, the synthetic label and the disclaimer, then one sheet a table.
     Raises ValueError if the tables carry no as-of date.
     """
-    as_of = tables["levels"].attrs.get("as_of")
-    if as_of is None:
-        raise ValueError("the tables carry no as-of date; build them with snapshot_tables")
-    # what the workbook is, on its first sheet
-    about = pd.DataFrame({"value": [as_of, SOURCES, "The credit spreads and the book are synthetic.", DISCLAIMER]},
-                         index=pd.Index(["as_of", "sources", "synthetic", "disclaimer"], name="item"))
+    about = _about_sheet(_tables_as_of(tables))
     path = Path(path)
+    # the about sheet first, then one sheet a table, named by its key, with its index
     with pd.ExcelWriter(path, engine="openpyxl") as writer:
         about.to_excel(writer, sheet_name="about")
         for name, table in tables.items():
