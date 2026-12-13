@@ -379,14 +379,17 @@ import math
 
 
 def test_years_to_maturity_cases():
-    # (settlement, maturity, 30/360 days); each was checked in Excel as YEARFRAC(settlement, maturity, 0) x 360
+    # (settlement, maturity, 30/360 days)
+    # Excel returned each count as YEARFRAC(settlement, maturity, 0) x 360
     cases = [
         (date(2026, 9, 30), date(2036, 9, 30), 3600),  # exactly ten years
         (date(2026, 9, 30), date(2032, 6, 18), 2058),  # the first bond in holdings.csv
-        (date(2027, 2, 28), date(2031, 8, 31), 1621),  # the 31st end stays 31 after a 28 February start
+        (date(2027, 2, 28), date(2031, 8, 31), 1621),  # a 28 February start keeps the 31st
     ]
     for settlement, maturity, days in cases:
-        assert bondmath.years_to_maturity(settlement, maturity) == pytest.approx(days / 360, abs=1e-12)
+        # the function's years against Excel's days over 360
+        result = bondmath.years_to_maturity(settlement, maturity)
+        assert result == pytest.approx(days / 360, abs=1e-12)
 
 
 def test_spread_to_curve_known_case():
@@ -397,21 +400,29 @@ def test_spread_to_curve_known_case():
     assert result == pytest.approx(expected_bp, abs=1e-9)
 
 
+# five rows of holdings.csv as of 2026-09-30: cusip, maturity, yield_pct, oas
+OAS_ROWS = [
+    ("99080CAE8", date(2032, 6, 18), 5.606, 147),
+    ("99049XAE2", date(2029, 4, 17), 9.22, 535),
+    ("99039NAC0", date(2030, 6, 3), 5.509, 153),
+    ("99039NAG1", date(2053, 4, 9), 6.756, 218),
+    ("99034IAD4", date(2036, 4, 5), 5.6, 127),
+]
+
+
+def file_curve_pct(years):
+    # the formula the file was built on, read at the bond's own years, rounded to 3 decimals
+    return round(3.55 + 1.05 * (1 - math.exp(-years / 7)), 3)
+
+
 def test_spread_reproduces_oas_rows():
-    # five rows of holdings.csv (as of 2026-09-30): cusip, maturity, yield_pct, oas
-    rows = [
-        ("99080CAE8", date(2032, 6, 18), 5.606, 147),
-        ("99049XAE2", date(2029, 4, 17), 9.22, 535),
-        ("99039NAC0", date(2030, 6, 3), 5.509, 153),
-        ("99039NAG1", date(2053, 4, 9), 6.756, 218),
-        ("99034IAD4", date(2036, 4, 5), 5.6, 127),
-    ]
-    for cusip, maturity, yield_pct, oas in rows:
+    for cusip, maturity, yield_pct, oas in OAS_ROWS:
+        # the bond's years on 30/360
         years = bondmath.years_to_maturity(date(2026, 9, 30), maturity)
-        # the file was built on the curve's formula at the bond's own maturity, rounded to 3 decimals,
-        # so a one-point curve at exactly that maturity gives the file's spread
-        curve_yield_pct = round(3.55 + 1.05 * (1 - math.exp(-years / 7)), 3)
-        result = bondmath.spread_to_curve_bp(yield_pct, years, [years], [curve_yield_pct])
+        # a one-point curve at exactly those years carries the file's curve yield
+        curve_pct = file_curve_pct(years)
+        result = bondmath.spread_to_curve_bp(yield_pct, years, [years], [curve_pct])
+        # a failing row names its CUSIP
         assert result == pytest.approx(oas, abs=1e-9), cusip
 
 
