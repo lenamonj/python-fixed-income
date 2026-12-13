@@ -242,52 +242,80 @@ def stale_runs(series: pd.Series, min_length: int = 3) -> pd.DataFrame:
 
 
 def _check_series(series: pd.Series, what: str) -> None:
-    """Stop unless `series` has unique ascending dates and no missing values (a helper, not part of the API)."""
+    """Stop unless `series` has unique ascending dates and no missing values (a helper)."""
     _check_index(series.index, what)
-    if series.isna().any():
-        raise ValueError(f"{what} has {series.isna().sum()} missing values; drop them first with .dropna()")
+    # a gap is dropped in a step the reader can see, never inside a function
+    missing = series.isna().sum()
+    if missing:
+        raise ValueError(f"{what} has {missing} missing values; drop them first with .dropna()")
+
+
+def _period_name(freq: str) -> str:
+    """pandas' period name for one of the course's two frequencies; stop on any other."""
+    # the two periods the course uses, with pandas' name for each period
+    periods = {"W-FRI": "W-FRI", "ME": "M"}
+    if freq not in periods:
+        raise ValueError(f"freq must be 'W-FRI' or 'ME', not {freq!r}")
+    return periods[freq]
+
+
+def _check_dates(data: pd.Series | pd.DataFrame) -> None:
+    """Stop on dates that are not unique and ascending, and on a Series with missing values."""
+    # a Series must be complete; a DataFrame may hold a tenor with no value that day
+    if isinstance(data, pd.Series):
+        _check_series(data, "data")
+    else:
+        _check_index(data.index, "data")
+
+
+def _last_row_positions(index: pd.DatetimeIndex, period: str) -> list[int]:
+    """The position of the last row in each period, oldest period first."""
+    # the period each row belongs to: 2026-09-30 is in the month 2026-09
+    period_of_row = index.to_period(period)
+    # each row's position: 0 for the first row, 1 for the next, and so on
+    positions = pd.Series(range(len(index)), index=index)
+    # the largest position in each period is that period's last row
+    return positions.groupby(period_of_row).max().tolist()
 
 
 def last_per_period(data: pd.Series | pd.DataFrame, freq: str) -> pd.Series | pd.DataFrame:
     """The last observation in each week or month, labelled by the date of that observation.
 
-    Units: unchanged. Convention: freq "W-FRI" is the week ending Friday, "ME" the calendar month. Each
-    period's row is the last row the data has in it, kept with its own date: September 2026 is labelled
-    2026-09-30, and the week of Good Friday 2025 (no row on Friday 2025-04-18) is labelled Thursday 2025-04-17.
-    pandas' resample(freq).last() labels by the period end instead. A Series must have no missing values;
-    a DataFrame's rows are taken as they are, so a tenor with no value that day stays NaN.
-    Raises ValueError for any other freq, or for an index that is not unique ascending dates.
+    Units: unchanged. Convention: freq "W-FRI" is the week ending Friday, "ME" the calendar month.
+    September 2026 is labelled 2026-09-30, and Good Friday 2025's week Thursday 2025-04-17;
+    pandas' resample(freq).last() labels by the period end instead.
+    A Series must have no missing values; a DataFrame's empty cells stay NaN.
+    Raises ValueError for any other freq, or for dates that are not unique and ascending.
     """
-    # the two periods the course uses, with pandas' name for each period
-    periods = {"W-FRI": "W-FRI", "ME": "M"}
-    if freq not in periods:
-        raise ValueError(f"freq must be 'W-FRI' or 'ME', not {freq!r}")
-    if isinstance(data, pd.Series):
-        _check_series(data, "data")
-    else:
-        _check_index(data.index, "data")
-    # the period each row belongs to
-    period_of_row = data.index.to_period(periods[freq])
-    # the position of the last row in each period
-    positions = pd.Series(range(len(data)), index=data.index).groupby(period_of_row).max()
-    # those rows, with their own dates
-    return data.iloc[positions.to_numpy()]
+    # pandas' name for the period, then the checks on the dates
+    period = _period_name(freq)
+    _check_dates(data)
+    # the last row in each period, kept with its own date
+    positions = _last_row_positions(data.index, period)
+    return data.iloc[positions]
+
+
+def _check_as_of(series: pd.Series, as_of) -> pd.Timestamp:
+    """The as-of date as a Timestamp; stop if it falls before the series' first row."""
+    as_of = pd.Timestamp(as_of)
+    # stop before the start: there is no value to carry
+    first = series.index[0]
+    if as_of < first:
+        raise ValueError(f"{as_of.date()} is before the first observation, {first.date()}")
+    return as_of
 
 
 def value_as_of(series: pd.Series, as_of) -> tuple[pd.Timestamp, float]:
     """The date and value of the last observation on or before `as_of`.
 
-    Units: the value has the series' units. Convention: the as-of value; on a holiday or weekend it is
-    the previous market day's value. Excel: =XLOOKUP(as_of, dates, values, , -1).
-    Raises ValueError if as_of is before the first observation, the series has missing values, or its
-    index is not unique ascending dates.
+    Units: the value has the series' units. Convention: the as-of value; on a holiday or
+    weekend it is the previous market day's value. Excel: =XLOOKUP(as_of, dates, values, , -1).
+    Raises ValueError if as_of is before the first observation, the series has missing values,
+    or its index is not unique ascending dates.
     """
     _check_series(series, "series")
-    as_of = pd.Timestamp(as_of)
-    # stop before the start: there is no value to carry
-    if as_of < series.index[0]:
-        raise ValueError(f"{as_of.date()} is before the first observation, {series.index[0].date()}")
-    # the position of the last date on or before as_of
+    as_of = _check_as_of(series, as_of)
+    # where as_of would go among the sorted dates, after an equal one; one less is on or before it
     position = series.index.searchsorted(as_of, side="right") - 1
     return series.index[position], float(series.iloc[position])
 
@@ -296,65 +324,65 @@ from datetime import date, datetime  # the cache file's date, from day 5
 
 # FRED's Treasury constant maturity series and the Treasury file's column for each
 FRED_TREASURY = {
-    "DGS1MO": "1 Mo", "DGS3MO": "3 Mo", "DGS6MO": "6 Mo", "DGS1": "1 Yr", "DGS2": "2 Yr", "DGS3": "3 Yr",
-    "DGS5": "5 Yr", "DGS7": "7 Yr", "DGS10": "10 Yr", "DGS20": "20 Yr", "DGS30": "30 Yr",
+    "DGS1MO": "1 Mo", "DGS3MO": "3 Mo", "DGS6MO": "6 Mo", "DGS1": "1 Yr",
+    "DGS2": "2 Yr", "DGS3": "3 Yr", "DGS5": "5 Yr", "DGS7": "7 Yr",
+    "DGS10": "10 Yr", "DGS20": "20 Yr", "DGS30": "30 Yr",
 }
 
-# series IDs whose data the provider licenses: never cached, never written to a file
+# this course's licensed series: never cached or written; read any other series' terms yourself
 LICENSED_PREFIXES = ("BAML", "BAA", "AAA", "DBAA", "DAAA")
 
 
 def write_cache(series: pd.Series, cache_dir: Path) -> Path:
     """Write a series to cache_dir / "<series name>.csv" and return the path.
 
-    Units: unchanged. Convention: one row per date, the dates as YYYY-MM-DD and every float at full
-    precision (no float_format), so read_cache gives back exactly the same numbers. NaN rows are kept, empty.
-    Raises ValueError if the series has no name or its index is not unique ascending dates.
+    Units: unchanged. Every float is written with all its digits (no float_format); NaN rows stay,
+    empty. Raises ValueError if the series has no name or its dates are not unique and ascending.
     """
+    # stop on bad dates or a missing name before anything is written
     _check_index(series.index, "series")
     if series.name is None:
         raise ValueError("series must have a name: it becomes the file name")
     # the folder is created the first time
-    cache_dir = Path(cache_dir)
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    path = cache_dir / f"{series.name}.csv"
+    Path(cache_dir).mkdir(parents=True, exist_ok=True)
+    path = Path(cache_dir) / f"{series.name}.csv"
     # LF line endings, so the file is the same on Windows and in Colab
     series.to_csv(path, index_label="date", lineterminator="\n")
     return path
 
 
 def read_cache(series_id: str, cache_dir: Path) -> pd.Series:
-    """Read a series written by write_cache.
+    """Read a series written by write_cache, every digit as it was written.
 
-    Units: as written. Convention: a float series named series_id with a DatetimeIndex named date. The file
-    is read with float_precision="round_trip": pandas' default number parser is fast but can miss the last
-    digit (1.5666666666666667 comes back as 1.5666666666666669), and a cache must give back what it was given.
-    Raises FileNotFoundError if the cache has no file for series_id.
+    Units: as written. Raises FileNotFoundError if the cache has no file for series_id.
     """
     path = Path(cache_dir) / f"{series_id}.csv"
+    # stop if the cache holds no file for this series
     if not path.is_file():
         raise FileNotFoundError(f"no cache file {path.name} in the folder {Path(cache_dir).name}")
+    # round_trip: the parser that gives back every digit, where pandas' default can miss the last
     frame = pd.read_csv(path, parse_dates=["date"], index_col="date", float_precision="round_trip")
     return frame[series_id].astype("float64")
+
+
+def _written_today(path: Path) -> bool:
+    """True if the file exists and was last written today, by the computer's own date."""
+    if not path.is_file():
+        return False
+    # st_mtime is when the file was last written, in seconds; fromtimestamp makes it a date
+    return datetime.fromtimestamp(path.stat().st_mtime).date() == date.today()
 
 
 def cached_fred_series(series_id: str, api_key: str, cache_dir: Path, start: str | None = None) -> pd.Series:
     """A FRED series from today's cache file if there is one, otherwise from FRED, then cached.
 
-    Units: as FRED publishes the series. Convention: the cache file counts as fresh if it was written today
-    (the computer's local date); otherwise fred_series downloads the series from `start` and write_cache
-    saves it. A fresh file is returned as it is, whatever `start` it was downloaded with.
-    Raises ValueError for a series ID that starts with one of LICENSED_PREFIXES: those providers' terms do
-    not allow storing their data. The list covers this course's licensed series; it is not a general
-    licence check, and any other series' terms are yours to read.
+    Units: as FRED publishes it. Raises ValueError for an ID in LICENSED_PREFIXES, never stored.
     """
     # refuse a licensed series before anything is downloaded or written
     if series_id.startswith(LICENSED_PREFIXES):
-        raise ValueError(f"{series_id} is licensed data (prefix in LICENSED_PREFIXES): its terms do not allow "
-                         f"storing it, so it is never cached. Use fred_series and keep it in memory.")
-    path = Path(cache_dir) / f"{series_id}.csv"
-    # today's file is fresh: no request at all
-    if path.is_file() and datetime.fromtimestamp(path.stat().st_mtime).date() == date.today():
+        raise ValueError(f"{series_id} is licensed data, never cached: use fred_series, in memory")
+    # today's file is fresh: no request, whatever start it was first pulled with
+    if _written_today(Path(cache_dir) / f"{series_id}.csv"):
         return read_cache(series_id, cache_dir)
     # otherwise one request, then save it for the rest of the day
     series = fred_series(series_id, api_key, start=start)

@@ -209,10 +209,12 @@ def read_treasury() -> pd.DataFrame:
 def test_month_end_label_is_observation_date():
     ten = read_treasury()["10 Yr"]
     month_end = md.last_per_period(ten, "ME")
+    # September 2026 ends on a market day, so its label is the calendar end and its value the close
     assert month_end.loc["2026-09"].index[0] == pd.Timestamp("2026-09-30")
     assert month_end.loc["2026-09-30"] == 5.29
     # May 2026 ends on Sunday 31, so its label is the last market day, Friday 29
-    assert pd.Timestamp("2026-05-29") in month_end.index and pd.Timestamp("2026-05-31") not in month_end.index
+    assert pd.Timestamp("2026-05-29") in month_end.index
+    assert pd.Timestamp("2026-05-31") not in month_end.index
 
 
 def test_good_friday_week_takes_thursday():
@@ -221,6 +223,7 @@ def test_good_friday_week_takes_thursday():
     # no row on Good Friday 2025-04-18, so the week is labelled by Thursday's row
     assert pd.Timestamp("2025-04-17") in weekly.index
     assert pd.Timestamp("2025-04-18") not in weekly.index
+    # and the week's value is Thursday's close
     assert weekly.loc["2025-04-17"] == ten.loc["2025-04-17"]
 
 
@@ -234,6 +237,7 @@ def test_value_as_of_holiday_returns_previous_day():
 
 def test_value_as_of_before_start_raises():
     ten = read_treasury()["10 Yr"]
+    # the file starts on 2015-01-02, so there is nothing to carry to 2014-12-31
     with pytest.raises(ValueError):
         md.value_as_of(ten, "2014-12-31")
 

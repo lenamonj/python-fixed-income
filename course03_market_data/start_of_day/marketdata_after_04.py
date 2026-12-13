@@ -242,51 +242,79 @@ def stale_runs(series: pd.Series, min_length: int = 3) -> pd.DataFrame:
 
 
 def _check_series(series: pd.Series, what: str) -> None:
-    """Stop unless `series` has unique ascending dates and no missing values (a helper, not part of the API)."""
+    """Stop unless `series` has unique ascending dates and no missing values (a helper)."""
     _check_index(series.index, what)
-    if series.isna().any():
-        raise ValueError(f"{what} has {series.isna().sum()} missing values; drop them first with .dropna()")
+    # a gap is dropped in a step the reader can see, never inside a function
+    missing = series.isna().sum()
+    if missing:
+        raise ValueError(f"{what} has {missing} missing values; drop them first with .dropna()")
+
+
+def _period_name(freq: str) -> str:
+    """pandas' period name for one of the course's two frequencies; stop on any other."""
+    # the two periods the course uses, with pandas' name for each period
+    periods = {"W-FRI": "W-FRI", "ME": "M"}
+    if freq not in periods:
+        raise ValueError(f"freq must be 'W-FRI' or 'ME', not {freq!r}")
+    return periods[freq]
+
+
+def _check_dates(data: pd.Series | pd.DataFrame) -> None:
+    """Stop on dates that are not unique and ascending, and on a Series with missing values."""
+    # a Series must be complete; a DataFrame may hold a tenor with no value that day
+    if isinstance(data, pd.Series):
+        _check_series(data, "data")
+    else:
+        _check_index(data.index, "data")
+
+
+def _last_row_positions(index: pd.DatetimeIndex, period: str) -> list[int]:
+    """The position of the last row in each period, oldest period first."""
+    # the period each row belongs to: 2026-09-30 is in the month 2026-09
+    period_of_row = index.to_period(period)
+    # each row's position: 0 for the first row, 1 for the next, and so on
+    positions = pd.Series(range(len(index)), index=index)
+    # the largest position in each period is that period's last row
+    return positions.groupby(period_of_row).max().tolist()
 
 
 def last_per_period(data: pd.Series | pd.DataFrame, freq: str) -> pd.Series | pd.DataFrame:
     """The last observation in each week or month, labelled by the date of that observation.
 
-    Units: unchanged. Convention: freq "W-FRI" is the week ending Friday, "ME" the calendar month. Each
-    period's row is the last row the data has in it, kept with its own date: September 2026 is labelled
-    2026-09-30, and the week of Good Friday 2025 (no row on Friday 2025-04-18) is labelled Thursday 2025-04-17.
-    pandas' resample(freq).last() labels by the period end instead. A Series must have no missing values;
-    a DataFrame's rows are taken as they are, so a tenor with no value that day stays NaN.
-    Raises ValueError for any other freq, or for an index that is not unique ascending dates.
+    Units: unchanged. Convention: freq "W-FRI" is the week ending Friday, "ME" the calendar month.
+    September 2026 is labelled 2026-09-30, and Good Friday 2025's week Thursday 2025-04-17;
+    pandas' resample(freq).last() labels by the period end instead.
+    A Series must have no missing values; a DataFrame's empty cells stay NaN.
+    Raises ValueError for any other freq, or for dates that are not unique and ascending.
     """
-    # the two periods the course uses, with pandas' name for each period
-    periods = {"W-FRI": "W-FRI", "ME": "M"}
-    if freq not in periods:
-        raise ValueError(f"freq must be 'W-FRI' or 'ME', not {freq!r}")
-    if isinstance(data, pd.Series):
-        _check_series(data, "data")
-    else:
-        _check_index(data.index, "data")
-    # the period each row belongs to
-    period_of_row = data.index.to_period(periods[freq])
-    # the position of the last row in each period
-    positions = pd.Series(range(len(data)), index=data.index).groupby(period_of_row).max()
-    # those rows, with their own dates
-    return data.iloc[positions.to_numpy()]
+    # pandas' name for the period, then the checks on the dates
+    period = _period_name(freq)
+    _check_dates(data)
+    # the last row in each period, kept with its own date
+    positions = _last_row_positions(data.index, period)
+    return data.iloc[positions]
+
+
+def _check_as_of(series: pd.Series, as_of) -> pd.Timestamp:
+    """The as-of date as a Timestamp; stop if it falls before the series' first row."""
+    as_of = pd.Timestamp(as_of)
+    # stop before the start: there is no value to carry
+    first = series.index[0]
+    if as_of < first:
+        raise ValueError(f"{as_of.date()} is before the first observation, {first.date()}")
+    return as_of
 
 
 def value_as_of(series: pd.Series, as_of) -> tuple[pd.Timestamp, float]:
     """The date and value of the last observation on or before `as_of`.
 
-    Units: the value has the series' units. Convention: the as-of value; on a holiday or weekend it is
-    the previous market day's value. Excel: =XLOOKUP(as_of, dates, values, , -1).
-    Raises ValueError if as_of is before the first observation, the series has missing values, or its
-    index is not unique ascending dates.
+    Units: the value has the series' units. Convention: the as-of value; on a holiday or
+    weekend it is the previous market day's value. Excel: =XLOOKUP(as_of, dates, values, , -1).
+    Raises ValueError if as_of is before the first observation, the series has missing values,
+    or its index is not unique ascending dates.
     """
     _check_series(series, "series")
-    as_of = pd.Timestamp(as_of)
-    # stop before the start: there is no value to carry
-    if as_of < series.index[0]:
-        raise ValueError(f"{as_of.date()} is before the first observation, {series.index[0].date()}")
-    # the position of the last date on or before as_of
+    as_of = _check_as_of(series, as_of)
+    # where as_of would go among the sorted dates, after an equal one; one less is on or before it
     position = series.index.searchsorted(as_of, side="right") - 1
     return series.index[position], float(series.iloc[position])
