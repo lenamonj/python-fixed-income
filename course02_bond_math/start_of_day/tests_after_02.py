@@ -87,7 +87,7 @@ def test_price_from_yield_matches_excel():
     coupon_date_rows = [row for row in REFERENCE if row["coupdaybs"] == "0"]
     assert coupon_date_rows, "no coupon-date rows in the reference file"
     for row in coupon_date_rows:
-        frequency = int(row["frequency"])
-        years = int(row["coupnum"]) / frequency
-        result = bondmath.price_from_yield(float(row["coupon_pct"]), float(row["yield_pct"]), years, frequency)
+        years = int(row["coupnum"]) / int(row["frequency"])
+        result = bondmath.price_from_yield(float(row["coupon_pct"]), float(row["yield_pct"]),
+                                           years, int(row["frequency"]))
         assert result == pytest.approx(float(row["price"]), abs=1e-6), row["case_id"]

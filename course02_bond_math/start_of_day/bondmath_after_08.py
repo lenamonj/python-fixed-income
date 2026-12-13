@@ -52,31 +52,32 @@ def present_value(amount: float, rate_pct: float, years: float, frequency: int =
     return amount / (1 + period_rate) ** periods
 
 
-def cash_flows(coupon_pct: float, years: float, frequency: int = 2) -> list[tuple[float, float]]:
-    """The cash flows of a bullet bond bought on a coupon date.
-
-    Units: coupon_pct in percent of face a year, years in years. Each cash flow is per 100 of face.
-    Convention: one coupon of coupon_pct / frequency every 1 / frequency years, and 100 back with
-    the last coupon. Returns a list of (time in years, cash flow) pairs, earliest first.
-    Raises ValueError unless years x frequency is a whole number of periods.
-    """
+def whole_periods(years: float, frequency: int) -> int:
+    """The number of coupon periods in `years`. Raises ValueError unless it is a whole number."""
     # stop on a frequency the course does not use
-    if frequency not in (1, 2, 4):
-        raise ValueError(f"frequency must be 1, 2, or 4, not {frequency}")
-    # count the coupon periods and check they are whole
+    check_frequency(frequency)
+    # years x frequency must be whole, within a small tolerance because decimals are not exact
     periods = years * frequency
     if periods <= 0 or abs(periods - round(periods)) > 1e-9:
-        raise ValueError(f"{years} years is not a whole number of periods at frequency {frequency}")
-    periods = round(periods)
-    # each coupon is the annual coupon split into equal parts
+        message = f"{years} years is not a whole number of periods at frequency {frequency}"
+        raise ValueError(message)
+    return round(periods)
+
+
+def cash_flows(coupon_pct: float, years: float, frequency: int = 2) -> list[tuple[float, float]]:
+    """The cash flows of a bullet bond bought on a coupon date, as (time in years, amount) pairs.
+
+    Units: coupon_pct in percent of face a year, years in years, each amount per 100 of face.
+    Convention: coupon_pct / frequency every 1 / frequency years, and 100 back with the last coupon.
+    """
+    # the number of whole coupon periods, and the coupon paid in each
+    periods = whole_periods(years, frequency)
     coupon = coupon_pct / frequency
     flows = []
     for k in range(1, periods + 1):
-        # the time of payment k, in years
-        time_years = k / frequency
-        # the last payment also returns the face of 100
+        # payment k comes k / frequency years from today; the last one also repays the 100
         amount = coupon + 100 if k == periods else coupon
-        flows.append((time_years, amount))
+        flows.append((k / frequency, amount))
     return flows
 
 
