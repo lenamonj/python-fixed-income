@@ -119,7 +119,8 @@ def section_starts(cells: list, kind: str) -> list:
 
 
 def count_exercises(cells: list) -> int:
-    return sum(1 for cell in cells if cell.cell_type == "markdown" and re.match(r"### Exercise \d+", cell.source))
+    # a heading counts wherever it starts a line: a solutions cell often ends the last answer and opens the next exercise
+    return sum(len(re.findall(r"^### Exercise \d+", cell.source, re.M)) for cell in cells if cell.cell_type == "markdown")
 
 
 def course_line_of(course: Path) -> str:
