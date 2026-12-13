@@ -14,8 +14,9 @@ NOTEBOOKS = sorted(path for path in REPO.glob("course*/**/*.ipynb"))
 # a Windows drive path, a Users folder on any system, or the user name (not the surname Lenamon,
 # the GitHub handle lenamonj, or the word filename)
 LEAK = re.compile(r"\b[A-Za-z]:\\\\?[A-Za-z]|[\\/]Users[\\/]|\blenam\b", re.I)
-# paths a notebook shows on purpose: the Bonus agent's sandbox refusing a system file
-TAUGHT = ["C:\\Windows\\win.ini"]
+# paths a notebook shows on purpose: the Bonus agent's sandbox refusing a system file, and the folder Setup's
+# where-is-everything cell prints, written with the placeholder user `you` as in its screenshots
+TAUGHT = ["C:\\Windows\\win.ini", "C:\\Users\\you\\projects\\python-fixed-income-main"]
 
 
 def output_text(output) -> str:
