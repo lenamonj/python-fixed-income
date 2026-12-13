@@ -189,38 +189,52 @@ def add_months(d: date, months: int) -> date:
     return date(year, month, min(d.day, days_in_month))
 
 
-def coupon_dates(settlement: date, maturity: date, frequency: int = 2) -> list[date]:
-    """The previous coupon date, then every coupon date left through maturity.
+def last_day_of_month(d: date) -> date:
+    """The last day of the month that d falls in.
 
-    Units: dates. Convention: coupon dates are counted back from maturity in steps of 12 / frequency
-    months, each one computed from maturity directly, so a 31st never drifts to the 28th. If maturity
-    is the last day of its month, every coupon date is the last day of its month (Excel's rule).
-    The previous coupon date is the last one on or before settlement.
-    So [0] is Excel's COUPPCD, [1] is COUPNCD, and len - 1 is COUPNUM.
+    Units: a date in, a date out. Excel: =EOMONTH(d, 0)
     """
-    # stop on bad input
+    # monthrange gives the weekday of the 1st, then the number of days in the month
+    days_in_month = calendar.monthrange(d.year, d.month)[1]
+    return date(d.year, d.month, days_in_month)
+
+
+def coupon_date_back(maturity: date, periods_back: int, frequency: int = 2) -> date:
+    """The coupon date periods_back coupons before maturity, counted from maturity itself.
+
+    Units: dates; periods_back is a whole number, 0 for maturity. Convention: Excel's month-end
+    rule: if maturity is the last day of its month, the coupon date is the last day of its month.
+    """
+    # move back from maturity itself, so a 30th never drifts to the 28th
+    coupon_date = add_months(maturity, -periods_back * (12 // frequency))
+    # the month-end rule: a maturity on a month end puts every coupon on a month end
+    if maturity == last_day_of_month(maturity):
+        coupon_date = last_day_of_month(coupon_date)
+    return coupon_date
+
+
+def check_schedule_inputs(settlement: date, maturity: date, frequency: int) -> None:
+    """Stop on a frequency other than 1, 2, or 4, or on a settlement on or after maturity."""
+    # Excel's coupon functions take annual, semiannual, or quarterly coupons only
     if frequency not in (1, 2, 4):
         raise ValueError(f"frequency must be 1, 2, or 4, not {frequency}")
+    # a bond settled on or after its maturity has no coupons left
     if settlement >= maturity:
         raise ValueError(f"settlement {settlement} must be before maturity {maturity}")
-    # months between coupons
-    step_months = 12 // frequency
-    # does the bond mature on the last day of a month?
-    month_end = maturity.day == calendar.monthrange(maturity.year, maturity.month)[1]
-    dates = []
-    k = 0
-    while True:
-        # coupon k steps back from maturity, computed from maturity itself
-        coupon_date = add_months(maturity, -k * step_months)
-        if month_end:
-            # the month-end rule: move to the last day of that month
-            last_day = calendar.monthrange(coupon_date.year, coupon_date.month)[1]
-            coupon_date = date(coupon_date.year, coupon_date.month, last_day)
-        dates.append(coupon_date)
-        # stop once we reach the previous coupon date
-        if coupon_date <= settlement:
-            break
-        k += 1
-    # earliest first
+
+
+def coupon_dates(settlement: date, maturity: date, frequency: int = 2) -> list[date]:
+    """The previous coupon date (the last on or before settlement), then every coupon date left.
+
+    Units: dates, earliest first. Convention: each date from coupon_date_back (the month-end rule).
+    So [0] is Excel's COUPPCD, [1] is COUPNCD, and len - 1 is COUPNUM.
+    """
+    check_schedule_inputs(settlement, maturity, frequency)
+    # start at maturity and step back one coupon at a time until a date is on or before settlement
+    dates = [maturity]
+    while dates[-1] > settlement:
+        # the list holds len(dates) dates, so the next one is that many coupons back from maturity
+        periods_back = len(dates)
+        dates.append(coupon_date_back(maturity, periods_back, frequency))
     dates.reverse()
     return dates

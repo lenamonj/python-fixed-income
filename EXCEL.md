@@ -277,7 +277,7 @@ Every Excel comparison in the series, course by course. Each notebook introduces
 | See `=DATE(1900,2,29)` return 60, a day that never was | `date(1900, 2, 29)` raises `ValueError` | 2 | Week 2, Day 1 |
 | Move by months with `=EDATE(DATE(2031,8,31),-6)` | `bondmath.add_months(date(2031, 8, 31), -6)` | 2 | Week 2, Day 1 |
 | Fill `=EDATE(A1,-6)` down from the cell above, against `=EDATE($A$1,-6*C2)` from maturity | `add_months(stepped[-1], -6)` against `add_months(maturity, -6 * k)` | 2 | Week 2, Day 1 |
-| Move to a month end with `=EOMONTH(DATE(2031,9,30),-6)` | the month-end rule in `coupon_dates` | 2 | Week 2, Day 1 |
+| Move to a month end with `=EOMONTH(DATE(2031,9,30),-6)` | the month-end rule in `bondmath.coupon_date_back`, with `last_day_of_month` for `EOMONTH(d, 0)` | 2 | Week 2, Day 1 |
 | Find the previous coupon, the next, and the coupons left with `COUPPCD`, `COUPNCD`, and `COUPNUM` | `coupon_dates(settlement, maturity)[0]`, `[1]`, and `len(...) - 1` | 2 | Week 2, Day 1 |
 | Test for month end with `=DATE(2031,9,30)=EOMONTH(DATE(2031,9,30),0)` | `d.day == calendar.monthrange(d.year, d.month)[1]`, and `.dt.is_month_end` on a column | 2 | Week 2, Day 1 |
 | Name the weekday with `=TEXT(DATE(2026,11,30),"dddd")` | `settlement.strftime('%A')` | 2 | Week 2, Day 1 |
