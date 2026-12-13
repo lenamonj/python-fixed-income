@@ -12,6 +12,12 @@ Units, the same in every function:
 """
 
 
+def check_frequency(frequency: int) -> None:
+    """Stop on a frequency the course does not use: 1, 2, or 4 periods a year are allowed."""
+    if frequency not in (1, 2, 4):
+        raise ValueError(f"frequency must be 1, 2, or 4, not {frequency}")
+
+
 def future_value(amount: float, rate_pct: float, years: float, frequency: int = 2) -> float:
     """Grow an amount at an annual rate compounded `frequency` times a year.
 
@@ -20,8 +26,7 @@ def future_value(amount: float, rate_pct: float, years: float, frequency: int = 
     Excel: =FV(rate_pct/100/frequency, frequency*years, 0, -amount)
     """
     # stop on a frequency the course does not use
-    if frequency not in (1, 2, 4):
-        raise ValueError(f"frequency must be 1, 2, or 4, not {frequency}")
+    check_frequency(frequency)
     # the rate for one period, as a decimal
     period_rate = rate_pct / 100 / frequency
     # the number of compounding periods
@@ -35,12 +40,10 @@ def present_value(amount: float, rate_pct: float, years: float, frequency: int =
 
     Units: amount in dollars (or per 100 of face), rate_pct in percent, years in years.
     Convention: periodic compounding, amount / (1 + rate / frequency) ** (frequency x years).
-    Returns a positive number for a positive amount. Excel's PV returns the same number with a
-    minus sign: =-PV(rate_pct/100/frequency, frequency*years, 0, amount)
+    Excel: =-PV(rate_pct/100/frequency, frequency*years, 0, amount), as PV returns it negative.
     """
     # stop on a frequency the course does not use
-    if frequency not in (1, 2, 4):
-        raise ValueError(f"frequency must be 1, 2, or 4, not {frequency}")
+    check_frequency(frequency)
     # the rate for one period, as a decimal
     period_rate = rate_pct / 100 / frequency
     # the number of compounding periods
