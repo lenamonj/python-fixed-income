@@ -240,65 +240,88 @@ def coupon_dates(settlement: date, maturity: date, frequency: int = 2) -> list[d
     return dates
 
 
+def is_last_day_of_february(day: date) -> bool:
+    """True when day is the last day of February: the 28th, or the 29th in a leap year."""
+    # monthrange gives (weekday of the 1st, days in the month); item 1 is the days
+    february_days = calendar.monthrange(day.year, 2)[1]
+    return day.month == 2 and day.day == february_days
+
+
+def start_day_30_360(start: date) -> int:
+    """D1, the start date's day number after US 30/360 rules 1 and 3."""
+    # rule 1: the last day of February counts as the 30th
+    if is_last_day_of_february(start):
+        return 30
+    # rule 3: a 31st counts as the 30th
+    if start.day == 31:
+        return 30
+    # no rule applies: the day stands
+    return start.day
+
+
+def end_day_30_360(start: date, end: date) -> int:
+    """D2, the end date's day number after US 30/360 rules 2 and 4."""
+    # rule 2: start and end both on the last day of February
+    if is_last_day_of_february(start) and is_last_day_of_february(end):
+        return 30
+    # rule 4: a 31st end counts as the 30th when the start date's own day is 30 or 31,
+    # as Excel reads it: 28 February to a 31st keeps D2 = 31
+    if end.day == 31 and start.day >= 30:
+        return 30
+    # no rule applies: the day stands
+    return end.day
+
+
 def days_30_360(start: date, end: date) -> int:
-    """Days from start to end on the US 30/360 basis, as Excel's COUPDAYBS and YEARFRAC(..., 0) count them.
+    """Days from start to end on US 30/360, as COUPDAYBS and YEARFRAC(..., 0) count them.
 
     Units: dates in, whole days out. Every month counts as 30 days and every year as 360.
-    Convention, with D1 the start day and D2 the end day:
-    1. If start is the last day of February, D1 = 30.
-    2. If start and end are both the last day of February, D2 = 30.
-    3. If D1 is 31, D1 = 30.
-    4. If D2 is 31 and the start day was 30 or 31, D2 = 30. (Excel looks at the start date's own
-       day here, so a start on 28 February and an end on the 31st keeps D2 = 31.)
-    Days = 360 x (Y2 - Y1) + 30 x (M2 - M1) + (D2 - D1).
     Excel's DAYS360 uses different February rules and is not the same count.
     """
-    d1, d2 = start.day, end.day
-    start_is_feb_end = start.month == 2 and start.day == calendar.monthrange(start.year, 2)[1]
-    end_is_feb_end = end.month == 2 and end.day == calendar.monthrange(end.year, 2)[1]
-    # rule 1: the last day of February counts as the 30th
-    if start_is_feb_end:
-        d1 = 30
-    # rule 2: both dates on the last day of February
-    if start_is_feb_end and end_is_feb_end:
-        d2 = 30
-    # rule 3: a 31st start counts as the 30th
-    if start.day == 31:
-        d1 = 30
-    # rule 4: a 31st end counts as the 30th when the start day was 30 or 31
-    if end.day == 31 and start.day >= 30:
-        d2 = 30
+    # D1 and D2 after the four rules
+    d1 = start_day_30_360(start)
+    d2 = end_day_30_360(start, end)
+    # Days = 360 x (Y2 - Y1) + 30 x (M2 - M1) + (D2 - D1)
     return 360 * (end.year - start.year) + 30 * (end.month - start.month) + (d2 - d1)
+
+
+def period_days_30_360(previous_coupon: date, settlement: date,
+                       frequency: int) -> tuple[int, int, int]:
+    """(A, E, DSC) on 30/360, in whole days."""
+    # A: 30/360 days from the previous coupon to settlement (Excel COUPDAYBS)
+    days_accrued = days_30_360(previous_coupon, settlement)
+    # E: every period is 360 / frequency days (Excel COUPDAYS)
+    # DSC: what is left of E, as PRICE uses it (COUPDAYSNC can differ near February's end)
+    days_in_period = 360 // frequency
+    days_to_next = days_in_period - days_accrued
+    return days_accrued, days_in_period, days_to_next
+
+
+def period_days_actual(previous_coupon: date, next_coupon: date,
+                       settlement: date) -> tuple[int, int, int]:
+    """(A, E, DSC) on actual/actual: every count is calendar days."""
+    # A: previous coupon to settlement
+    days_accrued = (settlement - previous_coupon).days
+    # E: previous coupon to next coupon
+    days_in_period = (next_coupon - previous_coupon).days
+    # DSC: settlement to next coupon
+    days_to_next = (next_coupon - settlement).days
+    return days_accrued, days_in_period, days_to_next
 
 
 def coupon_period_days(settlement: date, maturity: date, frequency: int = 2,
                        basis: str = "30/360") -> tuple[int, int, int]:
-    """Day counts of the coupon period that holds settlement: (A, E, DSC).
-
-    Units: whole days.
-    A is days from the previous coupon to settlement (Excel COUPDAYBS).
-    E is days in the coupon period: 360 / frequency under 30/360 (Excel COUPDAYS), and the actual days
-    from the previous to the next coupon under ACT/ACT.
-    DSC is days from settlement to the next coupon, as Excel's PRICE uses it: E - A under 30/360
-    (this can differ from COUPDAYSNC near the end of February), actual days under ACT/ACT.
-    """
+    """(A, E, DSC) for the coupon period that holds settlement, in whole days."""
     # stop on a basis the course does not use (coupon_dates checks frequency and dates)
     if basis not in ("30/360", "ACT/ACT"):
         raise ValueError(f'basis must be "30/360" or "ACT/ACT", not {basis!r}')
     # the previous and next coupon dates
     dates = coupon_dates(settlement, maturity, frequency)
     previous_coupon, next_coupon = dates[0], dates[1]
+    # each basis counts the three days its own way
     if basis == "30/360":
-        # 30/360: A by the 30/360 rules, a fixed period length, and DSC as what is left of it
-        days_accrued = days_30_360(previous_coupon, settlement)
-        days_in_period = 360 // frequency
-        days_to_next = days_in_period - days_accrued
-    else:
-        # ACT/ACT: every count is actual calendar days
-        days_accrued = (settlement - previous_coupon).days
-        days_in_period = (next_coupon - previous_coupon).days
-        days_to_next = (next_coupon - settlement).days
-    return days_accrued, days_in_period, days_to_next
+        return period_days_30_360(previous_coupon, settlement, frequency)
+    return period_days_actual(previous_coupon, next_coupon, settlement)
 
 
 def accrued_interest(settlement: date, maturity: date, coupon_pct: float, frequency: int = 2,
@@ -315,40 +338,50 @@ def accrued_interest(settlement: date, maturity: date, coupon_pct: float, freque
     return coupon_pct / frequency * days_accrued / days_in_period
 
 
-def price(settlement: date, maturity: date, coupon_pct: float, yield_pct: float, frequency: int = 2,
-          basis: str = "30/360") -> float:
-    """Clean price per 100 of face on any settlement date, as Excel's PRICE.
-
-    Units: coupon_pct and yield_pct in percent a year; the result is a clean price per 100 of face.
-    Convention: yield compounded `frequency` times a year. w = DSC / E is the part of a period left
-    until the next coupon. Dirty price = sum over the N coupons left of CF_k / (1 + y/f) ** (w + k).
-    In the final coupon period (N = 1) Excel uses simple interest: dirty = (100 + CF) / (1 + w x y/f).
-    Clean = dirty - accrued interest.
-    Excel: =PRICE(settlement, maturity, coupon_pct/100, yield_pct/100, 100, frequency, basis)
-    """
+def periods_to_next_coupon(settlement: date, maturity: date, frequency: int = 2,
+                           basis: str = "30/360") -> tuple[int, float]:
+    """(coupons left, w), where w = DSC / E is the part of a period until the next coupon."""
     # the coupon dates and day counts (these check frequency, basis, and dates)
     dates = coupon_dates(settlement, maturity, frequency)
-    days_accrued, days_in_period, days_to_next = coupon_period_days(settlement, maturity, frequency, basis)
-    # coupons left, the fraction of a period to the next one, the period yield, and one coupon
-    coupons_left = len(dates) - 1
-    w = days_to_next / days_in_period
+    _, days_in_period, days_to_next = coupon_period_days(settlement, maturity, frequency, basis)
+    # coupons left is Excel's COUPNUM; w is DSC / E
+    return len(dates) - 1, days_to_next / days_in_period
+
+
+def discount_cash_flows(coupon: float, coupons_left: int, w: float, period_yield: float) -> float:
+    """Dirty price per 100: every cash flow left, discounted from settlement over w + k periods.
+
+    Convention: with one coupon left, Excel's PRICE uses simple interest over w of a period.
+    """
+    # final period: simple interest on the last coupon and the face
+    if coupons_left == 1:
+        return (100 + coupon) / (1 + w * period_yield)
+    dirty = 0.0
+    for k in range(coupons_left):
+        # the last cash flow also returns the face
+        cash_flow = coupon + 100 if k == coupons_left - 1 else coupon
+        dirty += cash_flow / (1 + period_yield) ** (w + k)
+    return dirty
+
+
+def price(settlement: date, maturity: date, coupon_pct: float, yield_pct: float,
+          frequency: int = 2, basis: str = "30/360") -> float:
+    """Clean price per 100 of face, coupon and yield in percent a year: dirty less accrued.
+
+    Excel: =PRICE(settlement, maturity, coupon_pct/100, yield_pct/100, 100, frequency, basis)
+    """
+    # coupons left, and the part of a period to the next coupon
+    coupons_left, w = periods_to_next_coupon(settlement, maturity, frequency, basis)
+    # the yield for one period, and one coupon, per 100 of face
     period_yield = yield_pct / 100 / frequency
     coupon = coupon_pct / frequency
-    if coupons_left == 1:
-        # final period: simple interest on the last coupon and the face
-        dirty = (100 + coupon) / (1 + w * period_yield)
-    else:
-        dirty = 0.0
-        for k in range(coupons_left):
-            # the last cash flow also returns the face
-            cash_flow = coupon + 100 if k == coupons_left - 1 else coupon
-            dirty += cash_flow / (1 + period_yield) ** (w + k)
+    dirty = discount_cash_flows(coupon, coupons_left, w, period_yield)
     # the quote is clean: take off the accrued interest
     return dirty - accrued_interest(settlement, maturity, coupon_pct, frequency, basis)
 
 
-def dirty_price(settlement: date, maturity: date, coupon_pct: float, yield_pct: float, frequency: int = 2,
-                basis: str = "30/360") -> float:
+def dirty_price(settlement: date, maturity: date, coupon_pct: float, yield_pct: float,
+                frequency: int = 2, basis: str = "30/360") -> float:
     """Dirty (full, invoice) price per 100 of face: the clean price plus accrued interest.
 
     Units and convention as price(). Excel: =PRICE(...) + the accrued formula.
@@ -358,48 +391,72 @@ def dirty_price(settlement: date, maturity: date, coupon_pct: float, yield_pct: 
             + accrued_interest(settlement, maturity, coupon_pct, frequency, basis))
 
 
-def yield_to_maturity(settlement: date, maturity: date, coupon_pct: float, clean_price: float,
-                      frequency: int = 2, basis: str = "30/360") -> float:
-    """Yield in percent from a clean price on any settlement date, by bisection, as Excel's YIELD x 100.
+def days_to_maturity(settlement: date, maturity: date, basis: str = "30/360") -> int:
+    """DSR, the days from settlement to maturity, counted on the bond's basis."""
+    # 30/360 counts every month as 30 days
+    if basis == "30/360":
+        return days_30_360(settlement, maturity)
+    # ACT/ACT counts calendar days
+    return (maturity - settlement).days
 
-    Units: coupon_pct in percent a year, clean_price per 100 of face; the result is in percent a year.
-    Convention: the yield at which price() equals clean_price. The search runs between -5 and 100
-    percent and stops when the bracket is narrower than 1e-10 percent.
-    Raises ValueError if the price is outside the prices at those two yields.
-    Final coupon period: Excel's YIELD uses a formula instead of a search, with DSR, the days from
-    settlement to maturity, counted by days_30_360 under 30/360 (actual days under ACT/ACT):
-    yield = ((100 + CF) - dirty) / dirty x frequency x E / DSR. Under 30/360 DSR can differ from the
-    E - A that PRICE uses, so in those cases YIELD does not return the yield PRICE was given.
-    Excel: =YIELD(settlement, maturity, coupon_pct/100, clean_price, 100, frequency, basis)*100
+
+def final_period_yield(settlement: date, maturity: date, coupon_pct: float, clean_price: float,
+                       frequency: int = 2, basis: str = "30/360") -> float:
+    """Yield in percent with one coupon left, by Excel's YIELD formula instead of a search.
+
+    Convention: the simple return over DSR days to maturity, made annual; DSR may not be E - A.
     """
-    # final coupon period: Excel's formula (coupon_dates and coupon_period_days check the inputs)
-    if len(coupon_dates(settlement, maturity, frequency)) - 1 == 1:
-        days_accrued, days_in_period, _ = coupon_period_days(settlement, maturity, frequency, basis)
-        if basis == "30/360":
-            days_to_maturity = days_30_360(settlement, maturity)
-        else:
-            days_to_maturity = (maturity - settlement).days
-        coupon = coupon_pct / frequency
-        # the dirty price paid, and what comes back at maturity
-        paid = clean_price + coupon * days_accrued / days_in_period
-        received = 100 + coupon
-        # the simple return over the days left, made annual, in percent
-        return (received - paid) / paid * frequency * days_in_period / days_to_maturity * 100
-    # the bracket: price falls as yield rises, so the low yield gives the high price
-    low_pct, high_pct = -5.0, 100.0
+    # A and E for this settlement, and one coupon
+    days_accrued, days_in_period, _ = coupon_period_days(settlement, maturity, frequency, basis)
+    coupon = coupon_pct / frequency
+    # the dirty price paid, and what comes back at maturity
+    paid = clean_price + coupon * days_accrued / days_in_period
+    received = 100 + coupon
+    # the simple return over the DSR days left, made annual, in percent
+    dsr = days_to_maturity(settlement, maturity, basis)
+    return (received - paid) / paid * frequency * days_in_period / dsr * 100
+
+
+def check_clean_price_in_bracket(settlement: date, maturity: date, coupon_pct: float,
+                                 clean_price: float, frequency: int, basis: str,
+                                 low_pct: float, high_pct: float) -> None:
+    """Raise ValueError if no yield from low_pct to high_pct percent gives this clean price."""
+    # price falls as yield rises, so the low yield gives the high price
     highest_price = price(settlement, maturity, coupon_pct, low_pct, frequency, basis)
     lowest_price = price(settlement, maturity, coupon_pct, high_pct, frequency, basis)
     if not lowest_price <= clean_price <= highest_price:
-        raise ValueError(f"price {clean_price} is outside {lowest_price:.6f} to {highest_price:.6f}, "
-                         f"the prices at yields of {high_pct} and {low_pct} percent")
-    # halve the bracket until it is narrow enough
+        message = (f"price {clean_price} is outside {lowest_price:.6f} to {highest_price:.6f}, "
+                   f"the prices at yields of {high_pct} and {low_pct} percent")
+        raise ValueError(message)
+
+
+def bisect_yield_from_clean_price(settlement: date, maturity: date, coupon_pct: float,
+                                  clean_price: float, frequency: int, basis: str,
+                                  low_pct: float, high_pct: float) -> float:
+    """Halve a bracket of yields, in percent, until it is under 1e-10 percent wide."""
     while high_pct - low_pct > 1e-10:
+        # price the middle of the bracket
         mid_pct = (low_pct + high_pct) / 2
-        if price(settlement, maturity, coupon_pct, mid_pct, frequency, basis) > clean_price:
-            # price too high at mid, so the yield is above mid
+        mid_price = price(settlement, maturity, coupon_pct, mid_pct, frequency, basis)
+        # too high a price at the middle: the yield is above it, so keep the upper half
+        if mid_price > clean_price:
             low_pct = mid_pct
         else:
-            # price too low (or equal) at mid, so the yield is at or below mid
             high_pct = mid_pct
-    # the middle of the final bracket
     return (low_pct + high_pct) / 2
+
+
+def yield_to_maturity(settlement: date, maturity: date, coupon_pct: float, clean_price: float,
+                      frequency: int = 2, basis: str = "30/360") -> float:
+    """Yield in percent a year from a clean price per 100 of face, as Excel's YIELD x 100.
+
+    Excel: =YIELD(settlement, maturity, coupon_pct/100, clean_price, 100, frequency, basis)*100
+    """
+    # one coupon left: Excel's YIELD uses a formula, not a search
+    if len(coupon_dates(settlement, maturity, frequency)) - 1 == 1:
+        return final_period_yield(settlement, maturity, coupon_pct, clean_price, frequency, basis)
+    # refuse a price no yield from -5 to 100 percent explains, then search that bracket
+    check_clean_price_in_bracket(settlement, maturity, coupon_pct, clean_price, frequency, basis,
+                                 -5.0, 100.0)
+    return bisect_yield_from_clean_price(settlement, maturity, coupon_pct, clean_price,
+                                         frequency, basis, -5.0, 100.0)

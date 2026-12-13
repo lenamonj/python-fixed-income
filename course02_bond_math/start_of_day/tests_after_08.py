@@ -183,49 +183,67 @@ BASIS = {"0": "30/360", "1": "ACT/ACT"}  # Excel's basis number to bondmath's na
 
 
 def bond_inputs(row: dict) -> tuple:
-    """settlement, maturity, coupon_pct, yield_pct, frequency, basis from a reference row, in bondmath's units."""
-    return (date.fromisoformat(row["settlement"]), date.fromisoformat(row["maturity"]),
-            float(row["coupon_pct"]), float(row["yield_pct"]), int(row["frequency"]), BASIS[row["basis"]])
+    """settlement, maturity, coupon_pct, yield_pct, frequency, basis from a reference row."""
+    # the two dates
+    settlement = date.fromisoformat(row["settlement"])
+    maturity = date.fromisoformat(row["maturity"])
+    # coupon and yield in percent a year
+    coupon_pct, yield_pct = float(row["coupon_pct"]), float(row["yield_pct"])
+    # payments a year, and the basis as bondmath names it
+    return settlement, maturity, coupon_pct, yield_pct, int(row["frequency"]), BASIS[row["basis"]]
+
+
+# (start, end, expected days, the Excel function that confirms the count)
+RULE_CASES = [
+    (date(2026, 8, 16), date(2026, 9, 30), 44, "COUPDAYBS"),    # no rule
+    (date(2027, 2, 28), date(2027, 3, 1), 1, "COUPDAYBS"),      # rule 1
+    (date(2027, 2, 28), date(2028, 2, 29), 360, "YEARFRAC"),    # rule 2
+    (date(2026, 8, 31), date(2026, 9, 30), 30, "COUPDAYBS"),    # rule 3
+    (date(2026, 7, 30), date(2026, 10, 31), 90, "COUPDAYBS"),   # rule 4
+    (date(2026, 10, 15), date(2026, 10, 31), 16, "COUPDAYBS"),  # a 31st end after a 15th stays 31
+    (date(2027, 2, 28), date(2027, 3, 31), 31, "COUPDAYBS"),    # rule 1; the 31st end stays 31
+    (date(2026, 11, 15), date(2027, 2, 28), 103, "COUPDAYBS"),  # a 28 February end is unchanged
+]
+
+
+def reference_coupdaybs(start: date, end: date) -> int:
+    """COUPDAYBS from the 30/360 reference row with previous coupon start and settlement end."""
+    for row in REFERENCE:
+        # the same two dates, on basis 0
+        same_dates = row["couppcd"] == start.isoformat() and row["settlement"] == end.isoformat()
+        if row["basis"] == "0" and same_dates:
+            return int(row["coupdaybs"])
+    raise AssertionError(f"no reference row with previous coupon {start} and settlement {end}")
 
 
 def test_days_30_360_rule_cases():
-    # (start, end, expected days, the Excel function that confirms the value)
-    cases = [
-        (date(2026, 8, 16), date(2026, 9, 30), 44, "COUPDAYBS"),    # no rule applies
-        (date(2027, 2, 28), date(2027, 3, 1), 1, "COUPDAYBS"),      # rule 1: last day of February counts as 30
-        (date(2027, 2, 28), date(2028, 2, 29), 360, "YEARFRAC"),    # rule 2: both on the last day of February
-        (date(2026, 8, 31), date(2026, 9, 30), 30, "COUPDAYBS"),    # rule 3: a 31st start counts as 30
-        (date(2026, 7, 30), date(2026, 10, 31), 90, "COUPDAYBS"),   # rule 4: a 31st end after a 30th start
-        (date(2026, 10, 15), date(2026, 10, 31), 16, "COUPDAYBS"),  # a 31st end after a 15th start stays 31
-        (date(2027, 2, 28), date(2027, 3, 31), 31, "COUPDAYBS"),    # rule 1, and the 31st end stays 31
-        (date(2026, 11, 15), date(2027, 2, 28), 103, "COUPDAYBS"),  # an end on 28 February is not changed
-    ]
-    for start, end, expected, source in cases:
+    for start, end, expected, source in RULE_CASES:
         assert bondmath.days_30_360(start, end) == expected, (start, end)
+        # a COUPDAYBS case must match its reference row, so the table cannot drift from Excel
         if source == "COUPDAYBS":
-            # the same pair of dates appears in the reference file as previous coupon and settlement
-            matches = [row for row in REFERENCE if row["basis"] == "0" and row["couppcd"] == start.isoformat()
-                       and row["settlement"] == end.isoformat()]
-            assert matches, f"no reference row with previous coupon {start} and settlement {end}"
-            assert int(matches[0]["coupdaybs"]) == expected
-        # the YEARFRAC value, YEARFRAC(start, end, 0) x 360 = 360, was checked in Excel by the reference tool
+            assert reference_coupdaybs(start, end) == expected
+        # YEARFRAC(start, end, 0) x 360 = 360 was checked in Excel by the reference tool
+
+
+def excel_period_days(row: dict) -> tuple[int, int, int]:
+    """(A, E, DSC) for a reference row, as Excel's PRICE uses them."""
+    days_accrued = int(row["coupdaybs"])
+    # 30/360: E is COUPDAYS, and DSC = E - A
+    if row["basis"] == "0":
+        days_in_period = int(row["coupdays"])
+        return days_accrued, days_in_period, days_in_period - days_accrued
+    # ACT/ACT: E is the period's actual length (COUPDAYS can differ), and DSC is COUPDAYSNC
+    period_start = date.fromisoformat(row["couppcd"])
+    period_end = date.fromisoformat(row["coupncd"])
+    return days_accrued, (period_end - period_start).days, int(row["coupdaysnc"])
 
 
 def test_coupon_period_days_match_excel():
     for row in REFERENCE:
         settlement, maturity, _, _, frequency, basis = bond_inputs(row)
-        days_accrued, days_in_period, days_to_next = bondmath.coupon_period_days(settlement, maturity, frequency, basis)
-        # A is COUPDAYBS under both bases
-        assert days_accrued == int(row["coupdaybs"]), row["case_id"]
-        if basis == "30/360":
-            # E is COUPDAYS, and PRICE uses DSC = E - A
-            assert days_in_period == int(row["coupdays"]), row["case_id"]
-            assert days_to_next == int(row["coupdays"]) - int(row["coupdaybs"]), row["case_id"]
-        else:
-            # E is the actual length of the period, which PRICE uses (Excel's COUPDAYS with basis 1 can differ)
-            period_start, period_end = date.fromisoformat(row["couppcd"]), date.fromisoformat(row["coupncd"])
-            assert days_in_period == (period_end - period_start).days, row["case_id"]
-            assert days_to_next == int(row["coupdaysnc"]), row["case_id"]
+        # bondmath's A, E and DSC against Excel's
+        result = bondmath.coupon_period_days(settlement, maturity, frequency, basis)
+        assert result == excel_period_days(row), row["case_id"]
 
 
 def test_accrued_matches_excel():
@@ -245,7 +263,8 @@ def test_dirty_is_clean_plus_accrued():
     for row in REFERENCE:
         result = bondmath.dirty_price(*bond_inputs(row))
         # Excel's PRICE plus Excel's accrued formula
-        assert result == pytest.approx(float(row["price"]) + float(row["accrued"]), abs=1e-6), row["case_id"]
+        expected = float(row["price"]) + float(row["accrued"])
+        assert result == pytest.approx(expected, abs=1e-6), row["case_id"]
 
 
 def test_price_on_coupon_date_equals_week1():
@@ -256,8 +275,8 @@ def test_price_on_coupon_date_equals_week1():
         # on a coupon date the bond has a whole number of periods left
         years = int(row["coupnum"]) / frequency
         week1_price = bondmath.price_from_yield(coupon_pct, yield_pct, years, frequency)
-        assert bondmath.price(settlement, maturity, coupon_pct, yield_pct, frequency, basis) == pytest.approx(
-            week1_price, abs=1e-9), row["case_id"]
+        result = bondmath.price(settlement, maturity, coupon_pct, yield_pct, frequency, basis)
+        assert result == pytest.approx(week1_price, abs=1e-9), row["case_id"]
 
 
 def test_final_period_matches_excel():
@@ -273,5 +292,8 @@ def test_yield_to_maturity_matches_excel():
     for row in REFERENCE:
         settlement, maturity, coupon_pct, _, frequency, basis = bond_inputs(row)
         # solve the yield from Excel's price, and compare with Excel's YIELD of that price
-        result = bondmath.yield_to_maturity(settlement, maturity, coupon_pct, float(row["price"]), frequency, basis)
-        assert result == pytest.approx(float(row["yield_pct_from_price"]), abs=1e-6), row["case_id"]
+        excel_price = float(row["price"])
+        result = bondmath.yield_to_maturity(settlement, maturity, coupon_pct, excel_price,
+                                            frequency, basis)
+        expected = float(row["yield_pct_from_price"])
+        assert result == pytest.approx(expected, abs=1e-6), row["case_id"]
