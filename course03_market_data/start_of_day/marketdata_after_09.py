@@ -15,47 +15,47 @@ from pathlib import Path  # file paths
 
 
 def get_secret(name: str, env_file: str | Path) -> str:
-    """Return a secret such as an API key, looked up in three places in a fixed order.
-
-    Units: none; the secret is text. Convention: the first place that holds a non-empty value wins:
-    1. the environment variable `name`;
-    2. Colab's Secrets panel (google.colab.userdata), only when running in Colab;
-    3. the .env file at `env_file`, read with dotenv.dotenv_values, which does not change os.environ.
-    The value is returned and never printed. Raises RuntimeError naming the secret and the three places
-    looked, never a value and never the full path of the file.
-    """
+    """Return a secret (an API key) from the environment, Colab's Secrets panel or env_file, in that
+    order. Raises RuntimeError naming the places looked, never a value or a full path."""
     # 1. the environment: a variable set in PowerShell, or by the program that started Python
     value = os.environ.get(name)
-    if value:
-        return value
+    # 2. Colab's Secrets panel, then 3. the .env file, each asked only while nothing is found
+    if not value:
+        value = _secret_from_colab(name)
+    if not value:
+        value = _secret_from_env_file(name, env_file)
+    if not value:
+        raise RuntimeError(_not_found_message(name, env_file))
+    return value
 
-    # 2. Colab's Secrets panel: the import works only inside Colab
+
+def _secret_from_colab(name: str) -> str | None:
+    """Place 2: Colab's Secrets panel; None outside Colab, or for a secret missing or locked."""
+    # the import works only inside Colab: anywhere else there is no panel to ask
     try:
         from google.colab import userdata
     except ImportError:
-        userdata = None
-    if userdata is not None:
-        try:
-            value = userdata.get(name)
-        # a secret that is not there, or one the notebook has not been given access to
-        except (userdata.SecretNotFoundError, userdata.NotebookAccessError):
-            value = None
-        if value:
-            return value
+        return None
+    try:
+        return userdata.get(name)
+    except (userdata.SecretNotFoundError, userdata.NotebookAccessError):
+        return None
 
-    # 3. the .env file, imported here so Colab never needs python-dotenv
+
+def _secret_from_env_file(name: str, env_file: str | Path) -> str | None:
+    """Place 3: the value on the line `name=...` of the .env file at env_file, or None."""
     env_path = Path(env_file)
-    if env_path.is_file():
-        from dotenv import dotenv_values
-        value = dotenv_values(env_path).get(name)
-        if value:
-            return value
+    if not env_path.is_file():
+        return None
+    # imported here, so Colab never needs python-dotenv; dotenv_values leaves os.environ alone
+    from dotenv import dotenv_values
+    return dotenv_values(env_path).get(name)
 
-    # nothing found: say where we looked, with the file's name only (a full path shows a user name)
-    raise RuntimeError(
-        f"Secret {name} not found. Looked in: the environment variable {name}, "
-        f"Colab's Secrets panel, and the file {env_path.name} given as env_file."
-    )
+
+def _not_found_message(name: str, env_file: str | Path) -> str:
+    """The error text: the secret's name and the places looked, never a value or a full path."""
+    return (f"Secret {name} not found. Looked in: the environment variable {name}, "
+            f"Colab's Secrets panel, and the file {Path(env_file).name} given as env_file.")
 
 
 import pandas as pd  # dated series, from day 2
