@@ -277,37 +277,44 @@ def test_change_bp_hand_series():
     dates = pd.to_datetime(["2026-09-03", "2026-09-04", "2026-09-08"])
     yields = pd.Series([4.00, 4.10, 4.05], index=dates)
     changes = md.change_bp(yields)
-    # 4.00 to 4.10 is 10 bp; the Tuesday after Labor Day is a change from Friday
+    # the first change has no row before it
     assert math.isnan(changes.iloc[0])
+    # 4.00 to 4.10 is 10 bp; the Tuesday after Labor Day is a change from Friday
     assert changes.iloc[1] == pytest.approx(10.0, abs=1e-9)
     assert changes.loc["2026-09-08"] == pytest.approx(-5.0, abs=1e-9)
+    # two rows back from Tuesday is Thursday: 4.00 to 4.05
     assert md.change_bp(yields, periods=2).iloc[2] == pytest.approx(5.0, abs=1e-9)
 
 
 def test_change_bp_spread_units():
-    spreads = pd.Series([98.8, 101.3], index=pd.to_datetime(["2026-09-29", "2026-09-30"]))
+    dates = pd.to_datetime(["2026-09-29", "2026-09-30"])
+    spreads = pd.Series([98.8, 101.3], index=dates)
     # a spread is already in bp, so nothing is multiplied
     assert md.change_bp(spreads, percent_units=False).iloc[1] == pytest.approx(2.5, abs=1e-9)
 
 
 def test_return_pct_hand_series():
-    prices = pd.Series([100.0, 101.0, 99.99], index=pd.to_datetime(["2026-09-28", "2026-09-29", "2026-09-30"]))
+    dates = pd.to_datetime(["2026-09-28", "2026-09-29", "2026-09-30"])
+    prices = pd.Series([100.0, 101.0, 99.99], index=dates)
     returns = md.return_pct(prices)
+    # up 1 percent, then down 1 percent of the new, higher price
     assert returns.iloc[1] == pytest.approx(1.0, abs=1e-12)
     assert returns.iloc[2] == pytest.approx(-1.0, abs=1e-12)
 
 
 def read_reference() -> pd.DataFrame:
     """The Excel reference rows in this folder: one per 2026 market date, every value computed by Excel."""
-    return pd.read_csv(HERE / "course3_excel_reference.csv", parse_dates=["date"], index_col="date",
-                       float_precision="round_trip")
+    return pd.read_csv(HERE / "course3_excel_reference.csv", parse_dates=["date"],
+                       index_col="date", float_precision="round_trip")
 
 
 def test_change_since_uses_as_of_values():
     ten = read_treasury()["10 Yr"]
     # since Labor Day 2026-09-07 (no row) means since Friday 2026-09-04
     expected = (ten.loc["2026-09-30"] - ten.loc["2026-09-04"]) * 100
-    assert md.change_since_bp(ten, "2026-09-30", "2026-09-07") == pytest.approx(expected, abs=1e-9)
+    since_holiday = md.change_since_bp(ten, "2026-09-30", "2026-09-07")
+    assert since_holiday == pytest.approx(expected, abs=1e-9)
+    # a start after the end is refused
     with pytest.raises(ValueError):
         md.change_since_bp(ten, "2026-09-07", "2026-09-30")
 
@@ -321,7 +328,8 @@ def test_change_bp_matches_excel_reference():
         assert changes.loc[day] == pytest.approx(row["chg_10y_bp"], abs=1e-9), day
         # the one-month as-of change: =(D_t-XLOOKUP(EDATE(A_t,-1),...,-1))*100
         month_back = day - pd.DateOffset(months=1)
-        assert md.change_since_bp(ten, day, month_back) == pytest.approx(row["chg1m_10y_bp"], abs=1e-9), day
+        month_change = md.change_since_bp(ten, day, month_back)
+        assert month_change == pytest.approx(row["chg1m_10y_bp"], abs=1e-9), day
 
 
 def ten_year_changes() -> pd.Series:
@@ -354,8 +362,8 @@ def test_vol_annualise_factor():
 
 
 def assert_no_lookahead(func, series, cut_dates):
-    """Check that func uses no future data: its output up to each cut date is the same whether the series
-    stops at that date or runs on past it (exact equality, no tolerance)."""
+    """Check that func uses no future data: its output up to each cut date is the same
+    whether the series stops at that date or runs on past it (exact equality, no tolerance)."""
     full = func(series)
     for cut in cut_dates:
         cut = pd.Timestamp(cut)
@@ -364,7 +372,7 @@ def assert_no_lookahead(func, series, cut_dates):
         pd.testing.assert_series_equal(full.loc[:cut], cut_result, check_exact=True)
 
 
-# dates to cut the series at in the no-lookahead tests: a holiday week, a month end, and the file's last week
+# the no-lookahead tests' cut dates: a holiday week, a month end, and the file's last week
 CUT_DATES = ["2025-04-17", "2026-06-30", "2026-09-30"]
 
 

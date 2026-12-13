@@ -390,20 +390,24 @@ def cached_fred_series(series_id: str, api_key: str, cache_dir: Path, start: str
     return series
 
 
+def _check_periods(periods: int) -> None:
+    """Stop unless `periods`, the number of rows back, is at least 1 (a helper)."""
+    # a change from zero rows back, or from a later row, is not a change
+    if periods < 1:
+        raise ValueError(f"periods must be at least 1, not {periods}")
+
+
 def change_bp(series: pd.Series, periods: int = 1, percent_units: bool = True) -> pd.Series:
     """Change over `periods` observations, in basis points.
 
-    Units: the result is in bp. percent_units=True for a series in percent (a yield): (x_t - x_{t-k}) x 100.
-    percent_units=False for a series already in bp (a spread): x_t - x_{t-k}.
-    Convention: k rows back, whatever the calendar gap (the Tuesday after a Monday holiday is a change from
-    Friday). The first `periods` values are NaN. Never a percent change of a yield or spread level.
-    Excel: =(B3-B2)*100 for a yield in percent.
-    Raises ValueError if periods is below 1, the series has missing values, or its index is not unique
-    ascending dates.
+    Units: bp out. percent_units=True for a yield in percent: (x_t - x_{t-k}) x 100;
+    False for a spread already in bp: x_t - x_{t-k}. Never a percent change of a level.
+    Convention: k rows back, whatever the calendar gap (the Tuesday after a Monday holiday
+    is a change from Friday). The first `periods` values are NaN. Excel: =(B3-B2)*100.
+    Raises ValueError for periods below 1, missing values, or dates not unique and ascending.
     """
     _check_series(series, "series")
-    if periods < 1:
-        raise ValueError(f"periods must be at least 1, not {periods}")
+    _check_periods(periods)
     # the difference from k rows back
     difference = series - series.shift(periods)
     # percent to basis points: 1 percent is 100 bp
@@ -413,29 +417,37 @@ def change_bp(series: pd.Series, periods: int = 1, percent_units: bool = True) -
 def return_pct(series: pd.Series, periods: int = 1) -> pd.Series:
     """Simple return over `periods` observations, in percent, for a price series.
 
-    Units: prices in, percent out. Convention: (P_t / P_{t-k} - 1) x 100, k rows back; no log returns.
-    The first `periods` values are NaN. Excel: =(C3/C2-1)*100
-    Raises ValueError if periods is below 1, the series has missing values, or its index is not unique
-    ascending dates.
+    Units: prices in, percent out. Convention: (P_t / P_{t-k} - 1) x 100, k rows back;
+    no log returns. The first `periods` values are NaN. Excel: =(C3/C2-1)*100
+    Raises ValueError for periods below 1, missing values, or dates not unique and ascending.
     """
     _check_series(series, "series")
-    if periods < 1:
-        raise ValueError(f"periods must be at least 1, not {periods}")
-    # price now over price k rows back, less one, in percent
-    return (series / series.shift(periods) - 1) * 100
+    _check_periods(periods)
+    # the price now over the price k rows back
+    ratio = series / series.shift(periods)
+    # less one, in percent
+    return (ratio - 1) * 100
+
+
+def _check_since(as_of, since) -> None:
+    """Stop if the start date `since` falls after the end date `as_of` (a helper)."""
+    as_of = pd.Timestamp(as_of)
+    since = pd.Timestamp(since)
+    # a change runs forward in time, from since to as_of
+    if since > as_of:
+        raise ValueError(f"since ({since.date()}) must not be after as_of ({as_of.date()})")
 
 
 def change_since_bp(series: pd.Series, as_of, since, percent_units: bool = True) -> float:
     """Change from the as-of value at `since` to the as-of value at `as_of`, in basis points.
 
-    Units: the result is in bp; percent_units as change_bp. Convention: each end is the last observation
-    on or before its date (value_as_of), so a `since` on a holiday or weekend uses the market day before it.
+    Units: bp out; percent_units as change_bp. Convention: each end is the last observation
+    on or before its date (value_as_of), so a `since` on a holiday uses the market day before.
     One week back is as_of - 7 days; one month back is as_of - pd.DateOffset(months=1).
     Excel: =(XLOOKUP(as_of,A:A,B:B,,-1)-XLOOKUP(since,A:A,B:B,,-1))*100
     Raises ValueError if since is after as_of or before the first observation.
     """
-    if pd.Timestamp(since) > pd.Timestamp(as_of):
-        raise ValueError(f"since ({pd.Timestamp(since).date()}) must not be after as_of ({pd.Timestamp(as_of).date()})")
+    _check_since(as_of, since)
     # the as-of value at each end
     _, value_now = value_as_of(series, as_of)
     _, value_then = value_as_of(series, since)
@@ -444,31 +456,31 @@ def change_since_bp(series: pd.Series, as_of, since, percent_units: bool = True)
 
 
 import math  # the annualising factor, from day 7
-
 # the course's annualising convention for daily figures; other desks use other factors
 TRADING_DAYS_PER_YEAR = 252
 
 
-def rolling_vol_bp(changes_bp: pd.Series, window: int = 63, annualise: bool = False) -> pd.Series:
-    """Rolling volatility of daily changes in bp: the sample standard deviation over a trailing window.
-
-    Units: changes in bp in, bp out (per day; per year when annualise=True).
-    Convention: the window ending on date t holds t and the window - 1 rows before it (rows, not calendar
-    days); min_periods = window, so the first window - 1 values are NaN; sample standard deviation (ddof=1,
-    Excel STDEV.S). annualise=True multiplies by sqrt(252), a convention.
-    Excel: =STDEV.S(F2:F64) filled down, and =STDEV.S(F2:F64)*SQRT(252)
-    Raises ValueError if window is below 2, the changes have missing values (the first change is NaN, so pass
-    change_bp(...).dropna()), or the index is not unique ascending dates.
-    """
-    _check_series(changes_bp, "changes_bp")
+def _check_window(window: int) -> None:
+    """Stop unless the window holds at least 2 rows (a helper)."""
+    # one value has no spread around its mean: Excel's =STDEV.S(A1) gives #DIV/0!
     if window < 2:
         raise ValueError(f"window must be at least 2 rows, not {window}")
+
+
+def rolling_vol_bp(changes_bp: pd.Series, window: int = 63, annualise: bool = False) -> pd.Series:
+    """Volatility of daily changes in bp: their sample standard deviation over a trailing window.
+
+    Units: bp in, bp out, per day (per year when annualise=True: times sqrt(252), a convention).
+    Convention: the window ending on t holds t and the window - 1 rows before it; full windows
+    only, so the first window - 1 values are NaN; ddof=1. Excel: =STDEV.S(F2:F64) filled down.
+    Raises ValueError for a window below 2, missing values, or dates not unique and ascending.
+    """
+    _check_series(changes_bp, "changes_bp")
+    _check_window(window)
     # trailing window of `window` rows, full windows only, sample standard deviation
     vol = changes_bp.rolling(window, min_periods=window).std(ddof=1)
-    # per year only when asked for
-    if annualise:
-        vol = vol * math.sqrt(TRADING_DAYS_PER_YEAR)
-    return vol
+    # per year only when asked for: times the square root of 252
+    return vol * math.sqrt(TRADING_DAYS_PER_YEAR) if annualise else vol
 
 
 def rolling_zscore(series: pd.Series, window: int = 252) -> pd.Series:
