@@ -336,8 +336,7 @@ LICENSED_PREFIXES = ("BAML", "BAA", "AAA", "DBAA", "DAAA")
 def write_cache(series: pd.Series, cache_dir: Path) -> Path:
     """Write a series to cache_dir / "<series name>.csv" and return the path.
 
-    Units: unchanged. Every float is written with all its digits (no float_format); NaN rows stay,
-    empty. Raises ValueError if the series has no name or its dates are not unique and ascending.
+    Units: unchanged; every float keeps all its digits. Raises ValueError for no name or bad dates.
     """
     # stop on bad dates or a missing name before anything is written
     _check_index(series.index, "series")
@@ -367,6 +366,7 @@ def read_cache(series_id: str, cache_dir: Path) -> pd.Series:
 
 def _written_today(path: Path) -> bool:
     """True if the file exists and was last written today, by the computer's own date."""
+    # a file that is not there is never fresh
     if not path.is_file():
         return False
     # st_mtime is when the file was last written, in seconds; fromtimestamp makes it a date
