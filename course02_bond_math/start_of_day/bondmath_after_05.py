@@ -98,6 +98,14 @@ def price_from_yield(coupon_pct: float, yield_pct: float, years: float, frequenc
     return price
 
 
+def growth_in_one_year(yield_pct: float, frequency: int) -> float:
+    """What 1 grows to in one year at yield_pct percent a year, compounded `frequency` times."""
+    # stop on a frequency the course does not use
+    check_frequency(frequency)
+    # one period's rate as a decimal, compounded once for each period of the year
+    return (1 + yield_pct / 100 / frequency) ** frequency
+
+
 def convert_yield(yield_pct: float, from_frequency: int, to_frequency: int) -> float:
     """The same yield restated at another compounding frequency.
 
@@ -105,16 +113,42 @@ def convert_yield(yield_pct: float, from_frequency: int, to_frequency: int) -> f
     Convention: both rates grow 100 to the same amount in one year.
     Excel: convert_yield(y, f, 1) is =EFFECT(y/100, f)*100, and convert_yield(y, 1, f) is =NOMINAL(y/100, f)*100.
     """
-    # stop on a frequency the course does not use
-    for frequency in (from_frequency, to_frequency):
-        if frequency not in (1, 2, 4):
-            raise ValueError(f"frequency must be 1, 2, or 4, not {frequency}")
-    # how much 1 grows to in one year at the original frequency
-    growth_one_year = (1 + yield_pct / 100 / from_frequency) ** from_frequency
-    # the rate per period at the new frequency that gives the same growth
+    # step 1: how much 1 grows to in one year at the frequency you have
+    growth_one_year = growth_in_one_year(yield_pct, from_frequency)
+    # stop on a frequency you want that the course does not use
+    check_frequency(to_frequency)
+    # step 2: the rate per period at the frequency you want that gives the same growth
     period_rate = growth_one_year ** (1 / to_frequency) - 1
     # back to an annual rate in percent
     return period_rate * to_frequency * 100
+
+
+def check_price_in_bracket(coupon_pct: float, price: float, years: float, frequency: int,
+                           low_pct: float, high_pct: float) -> None:
+    """Raise ValueError if no yield from low_pct to high_pct percent gives this price."""
+    # price falls as yield rises, so the low yield gives the high price
+    highest_price = price_from_yield(coupon_pct, low_pct, years, frequency)
+    lowest_price = price_from_yield(coupon_pct, high_pct, years, frequency)
+    # a chained comparison: true only when the price sits between the two
+    if not lowest_price <= price <= highest_price:
+        raise ValueError(f"price {price} is outside {lowest_price:.6f} to {highest_price:.6f}, "
+                         f"the prices at yields of {high_pct} and {low_pct} percent")
+
+
+def bisect_yield(coupon_pct: float, price: float, years: float, frequency: int,
+                 low_pct: float, high_pct: float) -> float:
+    """Halve a bracket of yields, in percent, until it is under 1e-10 percent wide."""
+    while high_pct - low_pct > 1e-10:
+        # price the middle of the bracket
+        mid_pct = (low_pct + high_pct) / 2
+        mid_price = price_from_yield(coupon_pct, mid_pct, years, frequency)
+        # too high a price at the middle: the yield is above it, so keep the upper half
+        if mid_price > price:
+            low_pct = mid_pct
+        else:
+            high_pct = mid_pct
+    # the middle of the final bracket
+    return (low_pct + high_pct) / 2
 
 
 def yield_from_price(coupon_pct: float, price: float, years: float, frequency: int = 2) -> float:
@@ -126,21 +160,9 @@ def yield_from_price(coupon_pct: float, price: float, years: float, frequency: i
     Raises ValueError if the price is outside the prices at those two yields.
     Excel: =RATE(frequency*years, coupon_pct/frequency, -price, 100)*frequency, then x 100.
     """
-    # the bracket: price falls as yield rises, so the low yield gives the high price
+    # the bracket, wide enough for any bond in the course
     low_pct, high_pct = -5.0, 100.0
-    highest_price = price_from_yield(coupon_pct, low_pct, years, frequency)
-    lowest_price = price_from_yield(coupon_pct, high_pct, years, frequency)
-    if not lowest_price <= price <= highest_price:
-        raise ValueError(f"price {price} is outside {lowest_price:.6f} to {highest_price:.6f}, "
-                         f"the prices at yields of {high_pct} and {low_pct} percent")
-    # halve the bracket until it is narrow enough
-    while high_pct - low_pct > 1e-10:
-        mid_pct = (low_pct + high_pct) / 2
-        if price_from_yield(coupon_pct, mid_pct, years, frequency) > price:
-            # price too high at mid, so the yield is above mid
-            low_pct = mid_pct
-        else:
-            # price too low (or equal) at mid, so the yield is at or below mid
-            high_pct = mid_pct
-    # the middle of the final bracket
-    return (low_pct + high_pct) / 2
+    # refuse a price that no yield in the bracket explains
+    check_price_in_bracket(coupon_pct, price, years, frequency, low_pct, high_pct)
+    # search the bracket for the yield
+    return bisect_yield(coupon_pct, price, years, frequency, low_pct, high_pct)
