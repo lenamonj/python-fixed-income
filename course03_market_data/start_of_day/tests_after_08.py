@@ -390,8 +390,10 @@ def test_zscore_matches_excel_standardize():
     reference = read_reference()
     for name, series in ten_year_and_2s10s().items():
         z = md.rolling_zscore(series, window=252)
+        # every 2026 row against Excel's STANDARDIZE, inside the course's 1e-9
         for day, row in reference.iterrows():
-            assert z.loc[day] == pytest.approx(row[f"zscore252_{name}"], abs=1e-9), (name, day)
+            excel = row[f"zscore252_{name}"]
+            assert z.loc[day] == pytest.approx(excel, abs=1e-9), (name, day)
 
 
 def test_zscore_nan_when_flat():
@@ -404,6 +406,7 @@ def test_zscore_nan_when_flat():
 
 
 def test_zscore_no_lookahead():
+    # notebook 07's check: the z-scores up to each cut date never change when later rows arrive
     for series in ten_year_and_2s10s().values():
         assert_no_lookahead(lambda s: md.rolling_zscore(s, window=252), series, CUT_DATES)
 
@@ -414,7 +417,8 @@ def test_percentile_matches_excel_countif():
         rank = md.rolling_percentile_rank(series, window=252)
         for day, row in reference.iterrows():
             # Excel: =COUNTIF(window,"<="&x)/COUNT(window)*100, a ratio of whole numbers
-            assert rank.loc[day] == pytest.approx(row[f"pctrank252_{name}"], abs=1e-12), (name, day)
+            excel = row[f"pctrank252_{name}"]
+            assert rank.loc[day] == pytest.approx(excel, abs=1e-12), (name, day)
 
 
 def test_percentile_ties_count_as_at_or_below():
@@ -426,9 +430,11 @@ def test_percentile_ties_count_as_at_or_below():
     # two slopes of 32 bp with binary noise of opposite sign are still a tie: all three at or below
     noisy = pd.Series([(4.12 - 3.80) * 100, 31.0, (4.13 - 3.81) * 100], index=dates[:3])
     assert noisy.iloc[0] > 32 > noisy.iloc[2]
-    assert md.rolling_percentile_rank(noisy, window=3).iloc[-1] == pytest.approx(100.0, abs=1e-12)
+    noisy_rank = md.rolling_percentile_rank(noisy, window=3)
+    assert noisy_rank.iloc[-1] == pytest.approx(100.0, abs=1e-12)
 
 
 def test_percentile_no_lookahead():
+    # the same check for the rank, on both series
     for series in ten_year_and_2s10s().values():
         assert_no_lookahead(lambda s: md.rolling_percentile_rank(s, window=252), series, CUT_DATES)

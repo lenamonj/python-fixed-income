@@ -390,8 +390,10 @@ def test_zscore_matches_excel_standardize():
     reference = read_reference()
     for name, series in ten_year_and_2s10s().items():
         z = md.rolling_zscore(series, window=252)
+        # every 2026 row against Excel's STANDARDIZE, inside the course's 1e-9
         for day, row in reference.iterrows():
-            assert z.loc[day] == pytest.approx(row[f"zscore252_{name}"], abs=1e-9), (name, day)
+            excel = row[f"zscore252_{name}"]
+            assert z.loc[day] == pytest.approx(excel, abs=1e-9), (name, day)
 
 
 def test_zscore_nan_when_flat():
@@ -404,6 +406,7 @@ def test_zscore_nan_when_flat():
 
 
 def test_zscore_no_lookahead():
+    # notebook 07's check: the z-scores up to each cut date never change when later rows arrive
     for series in ten_year_and_2s10s().values():
         assert_no_lookahead(lambda s: md.rolling_zscore(s, window=252), series, CUT_DATES)
 
@@ -414,7 +417,8 @@ def test_percentile_matches_excel_countif():
         rank = md.rolling_percentile_rank(series, window=252)
         for day, row in reference.iterrows():
             # Excel: =COUNTIF(window,"<="&x)/COUNT(window)*100, a ratio of whole numbers
-            assert rank.loc[day] == pytest.approx(row[f"pctrank252_{name}"], abs=1e-12), (name, day)
+            excel = row[f"pctrank252_{name}"]
+            assert rank.loc[day] == pytest.approx(excel, abs=1e-12), (name, day)
 
 
 def test_percentile_ties_count_as_at_or_below():
@@ -426,16 +430,20 @@ def test_percentile_ties_count_as_at_or_below():
     # two slopes of 32 bp with binary noise of opposite sign are still a tie: all three at or below
     noisy = pd.Series([(4.12 - 3.80) * 100, 31.0, (4.13 - 3.81) * 100], index=dates[:3])
     assert noisy.iloc[0] > 32 > noisy.iloc[2]
-    assert md.rolling_percentile_rank(noisy, window=3).iloc[-1] == pytest.approx(100.0, abs=1e-12)
+    noisy_rank = md.rolling_percentile_rank(noisy, window=3)
+    assert noisy_rank.iloc[-1] == pytest.approx(100.0, abs=1e-12)
 
 
 def test_percentile_no_lookahead():
+    # the same check for the rank, on both series
     for series in ten_year_and_2s10s().values():
         assert_no_lookahead(lambda s: md.rolling_percentile_rank(s, window=252), series, CUT_DATES)
 
 
 def test_slope_sign():
-    curve = pd.DataFrame({"2 Yr": [4.88, 5.10], "10 Yr": [5.29, 5.00]}, index=pd.to_datetime(["2026-09-30", "2026-10-01"]))
+    # two made-up dates: the 10 Yr above the 2 Yr, then below it
+    dates = pd.to_datetime(["2026-09-30", "2026-10-01"])
+    curve = pd.DataFrame({"2 Yr": [4.88, 5.10], "10 Yr": [5.29, 5.00]}, index=dates)
     slope = md.slope_bp(curve, "2 Yr", "10 Yr")
     # positive when the longer yield is higher, negative when it is lower
     assert slope.iloc[0] == pytest.approx(41.0, abs=1e-9)
@@ -443,17 +451,20 @@ def test_slope_sign():
 
 
 def test_butterfly_hand_value():
-    curve = pd.DataFrame({"2 Yr": [4.88], "5 Yr": [5.09], "10 Yr": [5.29]}, index=pd.to_datetime(["2026-09-30"]))
-    # (2 x 5.09 - 4.88 - 5.29) x 100 = 1 bp
-    assert md.butterfly_bp(curve, "2 Yr", "5 Yr", "10 Yr").iloc[0] == pytest.approx(1.0, abs=1e-9)
+    # one made-up date, worked by hand: (2 x 5.09 - 4.88 - 5.29) x 100 = 1 bp
+    dates = pd.to_datetime(["2026-09-30"])
+    curve = pd.DataFrame({"2 Yr": [4.88], "5 Yr": [5.09], "10 Yr": [5.29]}, index=dates)
+    fly = md.butterfly_bp(curve, "2 Yr", "5 Yr", "10 Yr")
+    assert fly.iloc[0] == pytest.approx(1.0, abs=1e-9)
 
 
 def test_butterfly_matches_excel_reference():
+    # Excel's reference sheet: 190 rows of 2026, and the Treasury file on the same dates
     reference = read_reference()
     curve = read_treasury().loc[reference.index]
     fly = md.butterfly_bp(curve, "2 Yr", "5 Yr", "10 Yr")
     slope = md.slope_bp(curve, "2 Yr", "10 Yr")
-    # Excel: =(2*C_t-B_t-D_t)*100 and =(D_t-B_t)*100
+    # Excel: =(2*C_t-B_t-D_t)*100 and =(D_t-B_t)*100, equal on every row within 1e-9 bp
     assert ((fly - reference["fly_2s5s10s_bp"]).abs() <= 1e-9).all()
     assert ((slope - reference["slope_2s10s_bp"]).abs() <= 1e-9).all()
 
@@ -463,12 +474,15 @@ def test_fly_weights_neutral():
     dv01_short, dv01_belly, dv01_long = 0.0186, 0.0436, 0.0778
     w_short, w_belly, w_long = md.fly_weights(dv01_short, dv01_belly, dv01_long)
     assert w_belly == 1.0
-    # belly on one side, both wings on the other: the DV01s net to zero, half on each wing
-    assert w_belly * dv01_belly - w_short * dv01_short - w_long * dv01_long == pytest.approx(0.0, abs=1e-15)
+    # belly on one side, both wings on the other: the DV01s net to zero
+    net = w_belly * dv01_belly - w_short * dv01_short - w_long * dv01_long
+    assert net == pytest.approx(0.0, abs=1e-15)
+    # half the belly's DV01 on each wing
     assert w_short * dv01_short == pytest.approx(w_long * dv01_long, abs=1e-15)
 
 
 def test_fly_weights_reject_nonpositive():
+    # a belly DV01 of zero, then a negative short-wing DV01: both refused
     with pytest.raises(ValueError):
         md.fly_weights(0.0186, 0.0, 0.0778)
     with pytest.raises(ValueError):
@@ -478,27 +492,36 @@ def test_fly_weights_reject_nonpositive():
 def ten_year_frame() -> tuple[pd.DataFrame, dict[str, str]]:
     """The 10 Yr in percent and 2s10s in bp side by side, with their units."""
     curve = read_treasury()
-    data = pd.DataFrame({"10 Yr": curve["10 Yr"], "2s10s": md.slope_bp(curve, "2 Yr", "10 Yr")})
+    slope = md.slope_bp(curve, "2 Yr", "10 Yr")
+    data = pd.DataFrame({"10 Yr": curve["10 Yr"], "2s10s": slope})
     return data, {"10 Yr": "pct", "2s10s": "bp"}
+
+
+# (row, our column, Excel's column, tolerance) for each value Excel's reference row holds
+REFERENCE_CHECKS = [
+    ("10 Yr", "chg_1d_bp", "chg_10y_bp", 1e-9),
+    ("10 Yr", "chg_1m_bp", "chg1m_10y_bp", 1e-9),
+    ("10 Yr", "zscore", "zscore252_10y", 1e-9),
+    ("10 Yr", "pct_rank", "pctrank252_10y", 1e-12),
+    ("2s10s", "level", "slope_2s10s_bp", 1e-9),
+    ("2s10s", "zscore", "zscore252_2s10s", 1e-9),
+    ("2s10s", "pct_rank", "pctrank252_2s10s", 1e-12),
+]
 
 
 def test_summary_table_known_date():
     data, units = ten_year_frame()
     reference = read_reference().loc["2026-10-02"]
     table = md.summary_table(data, "2026-10-02", units)
-    ten, slope = table.loc["10 Yr"], table.loc["2s10s"]
-    assert ten["unit"] == "pct" and slope["unit"] == "bp"
-    assert ten["level"] == 5.28
-    assert ten["chg_1d_bp"] == pytest.approx(reference["chg_10y_bp"], abs=1e-9)
-    assert ten["chg_1m_bp"] == pytest.approx(reference["chg1m_10y_bp"], abs=1e-9)
+    assert list(table["unit"]) == ["pct", "bp"]
+    assert table.loc["10 Yr", "level"] == 5.28
     # one week back from Friday 2026-10-02 is Friday 2026-09-25
-    expected_week = (data.loc["2026-10-02", "10 Yr"] - data.loc["2026-09-25", "10 Yr"]) * 100
-    assert ten["chg_1w_bp"] == pytest.approx(expected_week, abs=1e-9)
-    assert ten["zscore"] == pytest.approx(reference["zscore252_10y"], abs=1e-9)
-    assert ten["pct_rank"] == pytest.approx(reference["pctrank252_10y"], abs=1e-12)
-    assert slope["level"] == pytest.approx(reference["slope_2s10s_bp"], abs=1e-9)
-    assert slope["zscore"] == pytest.approx(reference["zscore252_2s10s"], abs=1e-9)
-    assert slope["pct_rank"] == pytest.approx(reference["pctrank252_2s10s"], abs=1e-12)
+    ten = data["10 Yr"]
+    expected_week = (ten.loc["2026-10-02"] - ten.loc["2026-09-25"]) * 100
+    assert table.loc["10 Yr", "chg_1w_bp"] == pytest.approx(expected_week, abs=1e-9)
+    # every other value against Excel's reference row
+    for row, ours, excel, tolerance in REFERENCE_CHECKS:
+        assert table.loc[row, ours] == pytest.approx(reference[excel], abs=tolerance)
 
 
 def test_summary_table_no_lookahead():

@@ -484,42 +484,42 @@ def rolling_vol_bp(changes_bp: pd.Series, window: int = 63, annualise: bool = Fa
 
 
 def rolling_zscore(series: pd.Series, window: int = 252) -> pd.Series:
-    """Where each value sits in its own trailing window, in standard deviations from the window's mean.
+    """Where each value sits in its trailing window, in standard deviations from the window's mean.
 
-    Units: none (a number of standard deviations). Convention: z_t = (x_t - mean) / sample standard deviation,
-    both over the trailing window that includes x_t (window rows, min_periods = window, ddof=1). NaN where the
-    window's standard deviation is 0 (a flat, stale stretch). Describes position only; it is not a signal.
-    Excel: =STANDARDIZE(B253,AVERAGE(B2:B253),STDEV.S(B2:B253)) filled down
-    Raises ValueError if window is below 2, the series has missing values, or its index is not unique
-    ascending dates.
+    Units: none. Convention: (x_t - mean) / sample standard deviation (ddof=1), both over the
+    trailing window that includes x_t; full windows only; NaN where the window is flat.
+    Excel: =STANDARDIZE(B253,AVERAGE(B2:B253),STDEV.S(B2:B253)) filled down. Not a signal.
+    Raises ValueError for a window below 2, missing values, or dates not unique and ascending.
     """
     _check_series(series, "series")
-    if window < 2:
-        raise ValueError(f"window must be at least 2 rows, not {window}")
+    _check_window(window)
     # the trailing window's mean and sample standard deviation, today included
     mean = series.rolling(window, min_periods=window).mean()
     std = series.rolling(window, min_periods=window).std(ddof=1)
-    # a flat window has no spread to measure against
-    std = std.where(std != 0)
-    return (series - mean) / std
+    # a flat window has no spread to measure against: NaN, never a division by zero
+    return (series - mean) / std.where(std != 0)
+
+
+def _at_15_digits(series: pd.Series) -> pd.Series:
+    """Each value at 15 significant digits, as Excel's COUNTIF compares numbers (a helper)."""
+    # in binary arithmetic (4.13 - 3.81) x 100 is 31.999999999999986
+    # and (4.12 - 3.80) x 100 is 32.00000000000003;
+    # at 15 significant digits both are 32.0, a tie, as COUNTIF counts them
+    return series.map(lambda value: float(f"{value:.15g}"))
 
 
 def rolling_percentile_rank(series: pd.Series, window: int = 252) -> pd.Series:
     """The share of the trailing window at or below each value, in percent.
 
-    Units: percent, above 0 up to 100. Convention: 100 x (number of window values at or below x_t) / window,
-    over the trailing window that includes x_t (min_periods = window). Ties count as at or below.
-    Values are compared at 15 significant digits, as Excel's COUNTIF compares them: in binary arithmetic
-    (4.13 - 3.81) x 100 is 31.999999999999986 and (4.12 - 3.80) x 100 is 32.00000000000003, and the two count
-    as a tie at 32 bp.
-    Excel: =COUNTIF(B2:B253,"<="&B253)/COUNT(B2:B253)*100 filled down.
-    Raises ValueError if window is below 2, the series has missing values, or its index is not unique
-    ascending dates.
+    Units: percent, above 0 up to 100. Convention: 100 x (window values at or below x_t)
+    / window, over the trailing window that includes x_t; full windows only; ties count.
+    Values are compared at 15 significant digits, as Excel's COUNTIF compares them.
+    Excel: =COUNTIF(B2:B253,"<="&B253)/COUNT(B2:B253)*100 filled down. PERCENTRANK.INC differs.
+    Raises ValueError for a window below 2, missing values, or dates not unique and ascending.
     """
     _check_series(series, "series")
-    if window < 2:
-        raise ValueError(f"window must be at least 2 rows, not {window}")
-    # 15 significant digits, so arithmetic noise in the last binary digit does not break a tie
-    rounded = series.map(lambda value: float(f"{value:.15g}"))
-    # method="max" gives each value the count of window values at or below it; pct=True divides by the count
+    _check_window(window)
+    # 15 significant digits, so noise in the last binary digit does not break a tie
+    rounded = _at_15_digits(series)
+    # method="max" gives each value the count at or below it; pct=True divides by the window
     return rounded.rolling(window, min_periods=window).rank(pct=True, method="max") * 100

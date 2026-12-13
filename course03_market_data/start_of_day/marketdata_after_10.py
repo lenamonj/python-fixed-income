@@ -484,44 +484,44 @@ def rolling_vol_bp(changes_bp: pd.Series, window: int = 63, annualise: bool = Fa
 
 
 def rolling_zscore(series: pd.Series, window: int = 252) -> pd.Series:
-    """Where each value sits in its own trailing window, in standard deviations from the window's mean.
+    """Where each value sits in its trailing window, in standard deviations from the window's mean.
 
-    Units: none (a number of standard deviations). Convention: z_t = (x_t - mean) / sample standard deviation,
-    both over the trailing window that includes x_t (window rows, min_periods = window, ddof=1). NaN where the
-    window's standard deviation is 0 (a flat, stale stretch). Describes position only; it is not a signal.
-    Excel: =STANDARDIZE(B253,AVERAGE(B2:B253),STDEV.S(B2:B253)) filled down
-    Raises ValueError if window is below 2, the series has missing values, or its index is not unique
-    ascending dates.
+    Units: none. Convention: (x_t - mean) / sample standard deviation (ddof=1), both over the
+    trailing window that includes x_t; full windows only; NaN where the window is flat.
+    Excel: =STANDARDIZE(B253,AVERAGE(B2:B253),STDEV.S(B2:B253)) filled down. Not a signal.
+    Raises ValueError for a window below 2, missing values, or dates not unique and ascending.
     """
     _check_series(series, "series")
-    if window < 2:
-        raise ValueError(f"window must be at least 2 rows, not {window}")
+    _check_window(window)
     # the trailing window's mean and sample standard deviation, today included
     mean = series.rolling(window, min_periods=window).mean()
     std = series.rolling(window, min_periods=window).std(ddof=1)
-    # a flat window has no spread to measure against
-    std = std.where(std != 0)
-    return (series - mean) / std
+    # a flat window has no spread to measure against: NaN, never a division by zero
+    return (series - mean) / std.where(std != 0)
+
+
+def _at_15_digits(series: pd.Series) -> pd.Series:
+    """Each value at 15 significant digits, as Excel's COUNTIF compares numbers (a helper)."""
+    # in binary arithmetic (4.13 - 3.81) x 100 is 31.999999999999986
+    # and (4.12 - 3.80) x 100 is 32.00000000000003;
+    # at 15 significant digits both are 32.0, a tie, as COUNTIF counts them
+    return series.map(lambda value: float(f"{value:.15g}"))
 
 
 def rolling_percentile_rank(series: pd.Series, window: int = 252) -> pd.Series:
     """The share of the trailing window at or below each value, in percent.
 
-    Units: percent, above 0 up to 100. Convention: 100 x (number of window values at or below x_t) / window,
-    over the trailing window that includes x_t (min_periods = window). Ties count as at or below.
-    Values are compared at 15 significant digits, as Excel's COUNTIF compares them: in binary arithmetic
-    (4.13 - 3.81) x 100 is 31.999999999999986 and (4.12 - 3.80) x 100 is 32.00000000000003, and the two count
-    as a tie at 32 bp.
-    Excel: =COUNTIF(B2:B253,"<="&B253)/COUNT(B2:B253)*100 filled down.
-    Raises ValueError if window is below 2, the series has missing values, or its index is not unique
-    ascending dates.
+    Units: percent, above 0 up to 100. Convention: 100 x (window values at or below x_t)
+    / window, over the trailing window that includes x_t; full windows only; ties count.
+    Values are compared at 15 significant digits, as Excel's COUNTIF compares them.
+    Excel: =COUNTIF(B2:B253,"<="&B253)/COUNT(B2:B253)*100 filled down. PERCENTRANK.INC differs.
+    Raises ValueError for a window below 2, missing values, or dates not unique and ascending.
     """
     _check_series(series, "series")
-    if window < 2:
-        raise ValueError(f"window must be at least 2 rows, not {window}")
-    # 15 significant digits, so arithmetic noise in the last binary digit does not break a tie
-    rounded = series.map(lambda value: float(f"{value:.15g}"))
-    # method="max" gives each value the count of window values at or below it; pct=True divides by the count
+    _check_window(window)
+    # 15 significant digits, so noise in the last binary digit does not break a tie
+    rounded = _at_15_digits(series)
+    # method="max" gives each value the count at or below it; pct=True divides by the window
     return rounded.rolling(window, min_periods=window).rank(pct=True, method="max") * 100
 
 
@@ -558,6 +558,15 @@ def butterfly_bp(curve: pd.DataFrame, short: str, belly: str, long: str) -> pd.S
     return ((2 * curve[belly] - curve[short] - curve[long]) * 100).rename(f"{short} {belly} {long} fly, bp")
 
 
+def _check_dv01s(dv01_short: float, dv01_belly: float, dv01_long: float) -> None:
+    """Raise ValueError for a DV01 that is not positive: it cannot be balanced (a helper)."""
+    # each DV01 with its argument name, so the message says which one failed
+    named = (("dv01_short", dv01_short), ("dv01_belly", dv01_belly), ("dv01_long", dv01_long))
+    for label, dv01 in named:
+        if dv01 <= 0:
+            raise ValueError(f"{label} must be positive, not {dv01}")
+
+
 def fly_weights(dv01_short: float, dv01_belly: float, dv01_long: float) -> tuple[float, float, float]:
     """Face amounts for a DV01-neutral butterfly, per 1 of belly face.
 
@@ -568,50 +577,59 @@ def fly_weights(dv01_short: float, dv01_belly: float, dv01_long: float) -> tuple
     Returns (w_short, 1.0, w_long). Raises ValueError if a DV01 is not positive.
     """
     # a DV01 of zero or less cannot be balanced
-    for label, dv01 in (("dv01_short", dv01_short), ("dv01_belly", dv01_belly), ("dv01_long", dv01_long)):
-        if dv01 <= 0:
-            raise ValueError(f"{label} must be positive, not {dv01}")
+    _check_dv01s(dv01_short, dv01_belly, dv01_long)
     # half the belly's DV01 on each wing
     w_short = 0.5 * dv01_belly / dv01_short
     w_long = 0.5 * dv01_belly / dv01_long
     return w_short, 1.0, w_long
 
 
-def summary_table(data: pd.DataFrame, as_of, units: dict[str, str], window: int = 252) -> pd.DataFrame:
-    """One row per column of `data`: the level and every measure as of one date, from rows on or before it.
+def _check_unit(units: dict[str, str], column: str) -> str:
+    """The unit of `column`: "pct" for a series in percent, "bp" for one in bp (a helper)."""
+    unit = units.get(column)
+    # any other unit, or none, would leave the changes in the wrong scale
+    if unit not in ("pct", "bp"):
+        raise ValueError(f"units[{column!r}] must be 'pct' or 'bp', not {unit!r}")
+    return unit
 
-    Units: units[column] is "pct" for a series in percent (a yield) or "bp" for a series in bp (a spread,
-    slope, or fly). level is in that unit; chg_1d_bp, chg_1w_bp, chg_1m_bp are in bp; zscore has no unit;
-    pct_rank is in percent.
-    Convention: each column's missing values are dropped and only rows on or before as_of are used, so a later
-    row can never change the table. level is the as-of value; chg_1d_bp is the change from the previous
-    observation; chg_1w_bp and chg_1m_bp are change_since_bp from as_of - 7 days and as_of - 1 month;
-    zscore and pct_rank are rolling_zscore and rolling_percentile_rank over `window` rows, today included.
-    Raises ValueError if a column has no unit or a unit other than "pct" or "bp", or the index is not unique
-    ascending dates.
+
+def _moves_bp(series: pd.Series, as_of: pd.Timestamp, percent_units: bool) -> tuple:
+    """The moves over one row, one week and one month to as_of, in bp (a helper)."""
+    one_day = change_bp(series, 1, percent_units).iloc[-1]
+    # one week and one month back on the calendar; each end is an as-of value
+    week_ago = as_of - pd.Timedelta(days=7)
+    month_ago = as_of - pd.DateOffset(months=1)
+    one_week = change_since_bp(series, as_of, week_ago, percent_units)
+    one_month = change_since_bp(series, as_of, month_ago, percent_units)
+    return one_day, one_week, one_month
+
+
+def _summary_row(series: pd.Series, as_of, unit: str, window: int) -> dict:
+    """One series' level, moves, z-score and rank as of one date (a helper)."""
+    as_of = pd.Timestamp(as_of)
+    # only what was known on the as-of date, missing values dropped
+    known = series.loc[:as_of].dropna()
+    _, level = value_as_of(known, as_of)
+    one_day, one_week, one_month = _moves_bp(known, as_of, unit == "pct")
+    # where today sits among its last `window` rows, today included
+    zscore = rolling_zscore(known, window).iloc[-1]
+    pct_rank = rolling_percentile_rank(known, window).iloc[-1]
+    return {"unit": unit, "level": level, "chg_1d_bp": one_day, "chg_1w_bp": one_week,
+            "chg_1m_bp": one_month, "zscore": zscore, "pct_rank": pct_rank}
+
+
+def summary_table(data: pd.DataFrame, as_of, units: dict[str, str], window: int = 252) -> pd.DataFrame:
+    """One row per column of `data`: the level and every measure as of one date.
+
+    Units: "pct" for a yield, "bp" for a spread, slope or fly; the three changes come out in bp.
+    Convention: only rows on or before as_of are read, so a later row never changes the table.
+    Raises ValueError for a unit other than "pct" or "bp", or dates not unique and ascending.
     """
     _check_index(data.index, "data")
-    as_of = pd.Timestamp(as_of)
-    rows = {}
+    rows = []
     for column in data.columns:
-        # the unit decides whether changes are multiplied by 100
-        unit = units.get(column)
-        if unit not in ("pct", "bp"):
-            raise ValueError(f"units[{column!r}] must be 'pct' or 'bp', not {unit!r}")
-        percent_units = unit == "pct"
-        # only what was known on the as-of date, missing values dropped
-        series = data[column].loc[:as_of].dropna()
-        _, level = value_as_of(series, as_of)
-        rows[column] = {
-            "unit": unit,
-            "level": level,
-            "chg_1d_bp": change_bp(series, 1, percent_units).iloc[-1],
-            "chg_1w_bp": change_since_bp(series, as_of, as_of - pd.Timedelta(days=7), percent_units),
-            "chg_1m_bp": change_since_bp(series, as_of, as_of - pd.DateOffset(months=1), percent_units),
-            "zscore": rolling_zscore(series, window).iloc[-1],
-            "pct_rank": rolling_percentile_rank(series, window).iloc[-1],
-        }
-    # one row per series
-    table = pd.DataFrame.from_dict(rows, orient="index")
-    table.index.name = "series"
-    return table
+        # the unit decides whether the changes are multiplied by 100
+        unit = _check_unit(units, column)
+        rows.append(_summary_row(data[column], as_of, unit, window))
+    # one row per series, the series' names as the index
+    return pd.DataFrame(rows, index=pd.Index(data.columns, name="series"))
