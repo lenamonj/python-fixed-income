@@ -462,56 +462,63 @@ def yield_to_maturity(settlement: date, maturity: date, coupon_pct: float, clean
                                          frequency, basis, -5.0, 100.0)
 
 
-def macaulay_duration(settlement: date, maturity: date, coupon_pct: float, yield_pct: float, frequency: int = 2,
-                      basis: str = "30/360") -> float:
-    """Macaulay duration in years: the present-value weighted average time of the cash flows.
-
-    Units: coupon_pct and yield_pct in percent a year; the result is in years.
-    Convention: t_k = (w + k) / frequency years, PV_k = CF_k / (1 + y/f) ** (w + k), and
-    duration = sum of t_k x PV_k / sum of PV_k. In the final period this is DSC / E / frequency.
-    Excel: =DURATION(settlement, maturity, coupon_pct/100, yield_pct/100, frequency, basis)
-    """
-    # the coupon dates and day counts (these check frequency, basis, and dates)
-    dates = coupon_dates(settlement, maturity, frequency)
-    _, days_in_period, days_to_next = coupon_period_days(settlement, maturity, frequency, basis)
-    coupons_left = len(dates) - 1
-    w = days_to_next / days_in_period
-    period_yield = yield_pct / 100 / frequency
-    coupon = coupon_pct / frequency
+def weighted_cash_flow_times(coupon: float, coupons_left: int, w: float, period_yield: float,
+                             frequency: int) -> tuple[float, float]:
+    """(sum of PV_k, sum of t_k x PV_k) over the cash flows left, per 100 of face."""
     total_pv, weighted_time = 0.0, 0.0
     for k in range(coupons_left):
-        # each cash flow, its time in years, and its present value
+        # the last cash flow also returns the face
         cash_flow = coupon + 100 if k == coupons_left - 1 else coupon
+        # its time in years, and its present value w + k periods away
         time_years = (w + k) / frequency
         pv = cash_flow / (1 + period_yield) ** (w + k)
+        # add up the values, and each time weighted by its value
         total_pv += pv
         weighted_time += time_years * pv
-    # the weighted average time
-    return weighted_time / total_pv
+    return total_pv, weighted_time
 
 
-def modified_duration(settlement: date, maturity: date, coupon_pct: float, yield_pct: float, frequency: int = 2,
-                      basis: str = "30/360") -> float:
-    """Modified duration in years: the percent price change for a 1-point (100 bp) change in yield.
+def macaulay_duration(settlement: date, maturity: date, coupon_pct: float, yield_pct: float,
+                      frequency: int = 2, basis: str = "30/360") -> float:
+    """Macaulay duration in years, coupon and yield in percent a year: the PV-weighted mean time.
 
-    Units: coupon_pct and yield_pct in percent a year; the result is in years.
+    Convention: t_k = (w + k) / frequency years; with one coupon left it is DSC / E / frequency.
+    Excel: =DURATION(settlement, maturity, coupon_pct/100, yield_pct/100, frequency, basis)
+    """
+    # coupons left, and the part of a period to the next coupon (notebook 08)
+    coupons_left, w = periods_to_next_coupon(settlement, maturity, frequency, basis)
+    # the yield for one period, and one coupon, per 100 of face
+    period_yield = yield_pct / 100 / frequency
+    coupon = coupon_pct / frequency
+    # the present values, and the times weighted by them; their ratio is the average time
+    pv_sum, time_sum = weighted_cash_flow_times(coupon, coupons_left, w, period_yield, frequency)
+    return time_sum / pv_sum
+
+
+def modified_duration(settlement: date, maturity: date, coupon_pct: float, yield_pct: float,
+                      frequency: int = 2, basis: str = "30/360") -> float:
+    """Modified duration in years: the percent price change for a 100 bp change in yield.
+
     Convention: Macaulay duration / (1 + y / frequency), with y = yield_pct / 100.
     Excel: =MDURATION(settlement, maturity, coupon_pct/100, yield_pct/100, frequency, basis)
     """
-    # divide Macaulay duration by one plus the period yield
+    # Macaulay duration, in years
+    macaulay = macaulay_duration(settlement, maturity, coupon_pct, yield_pct, frequency, basis)
+    # divide it by one plus the period yield
     period_yield = yield_pct / 100 / frequency
-    return macaulay_duration(settlement, maturity, coupon_pct, yield_pct, frequency, basis) / (1 + period_yield)
+    return macaulay / (1 + period_yield)
 
 
-def dv01(settlement: date, maturity: date, coupon_pct: float, yield_pct: float, frequency: int = 2,
-         basis: str = "30/360") -> float:
-    """DV01: price points per 100 of face for a 1 basis point fall in yield, positive for a long position.
+def dv01(settlement: date, maturity: date, coupon_pct: float, yield_pct: float,
+         frequency: int = 2, basis: str = "30/360") -> float:
+    """DV01 in price points per 100 of face: the gain on a long for a 1 bp fall in yield.
 
-    Units: coupon_pct and yield_pct in percent a year; the result is in price points per 100 of face per bp.
-    Convention: modified duration x dirty price x 0.0001. Position DV01 in dollars = dv01 x par / 100.
+    Convention: modified duration x dirty price x 0.0001; a position's dollars = dv01 x par / 100.
     Excel: =MDURATION(...)*(PRICE(...)+accrued)/10000
     """
-    # modified duration times the dirty price, for one basis point (0.0001 as a decimal)
-    duration_years = modified_duration(settlement, maturity, coupon_pct, yield_pct, frequency, basis)
+    # modified duration in years, and the dirty price per 100 of face
+    duration_years = modified_duration(settlement, maturity, coupon_pct, yield_pct,
+                                       frequency, basis)
     full_price = dirty_price(settlement, maturity, coupon_pct, yield_pct, frequency, basis)
+    # one basis point is 0.0001 as a decimal
     return duration_years * full_price * 0.0001

@@ -300,21 +300,24 @@ def test_yield_to_maturity_matches_excel():
 
 
 def test_macaulay_matches_excel_duration():
+    # every reference row against Excel's DURATION, to 1e-6 years
     for row in REFERENCE:
         result = bondmath.macaulay_duration(*bond_inputs(row))
         assert result == pytest.approx(float(row["duration"]), abs=1e-6), row["case_id"]
 
 
 def test_modified_matches_excel_mduration():
+    # every reference row against Excel's MDURATION, to 1e-6 years
     for row in REFERENCE:
         result = bondmath.modified_duration(*bond_inputs(row))
         assert result == pytest.approx(float(row["mduration"]), abs=1e-6), row["case_id"]
 
 
 def test_dv01_matches_excel_formula():
+    # every reference row against Excel's MDURATION x (PRICE + accrued) / 10000
     for row in REFERENCE:
         result = bondmath.dv01(*bond_inputs(row))
-        # Excel: MDURATION x (PRICE + accrued) / 10000
+        # tighter than the durations: 1e-8 price points per 100 of face
         assert result == pytest.approx(float(row["dv01"]), abs=1e-8), row["case_id"]
 
 
