@@ -269,7 +269,7 @@ def test_landing_page_says_what_the_repo_holds():
     readme = (REPO / "README.md").read_text(encoding="utf-8")
     # the pictures count the repo for themselves: the words typed beside them, and their alt text, must say the same
     for words in (f'{facts["notebooks"]} notebooks', f'{facts["excel"]} Excel comparisons', f'{facts["weeks"]} weeks',
-                  f'All {facts["excel"]} comparisons', f'{facts["courses"]} courses and a bonus'):
+                  f'All {facts["excel"]} comparisons', f'{facts["courses"]} courses and two bonuses'):
         assert words in readme, words
     for name in ("hero", "numbers", "step1", "step2", "step3", "inside", "next"):
         assert f'src="assets/readme/landing/{name}.png"' in readme and (landing.OUT / f"{name}.png").exists(), name
@@ -287,7 +287,7 @@ def test_landing_page_says_what_the_repo_holds():
 def test_every_course_page_opens_with_its_own_cover():
     from workbook import landing
     listed = landing.courses()
-    assert len(listed) == 13
+    assert len(listed) == 14
     for course in listed:
         readme = (REPO / course["folder"] / "README.md").read_text(encoding="utf-8")
         # the cover is a link back to the series, and its alt text says the course's own title and length

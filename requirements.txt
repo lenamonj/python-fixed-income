@@ -1,11 +1,13 @@
-# Everything every course of Python for Fixed Income needs, pinned. One install covers Courses 1 to 10, Course 5B, and the Bonus course.
+# Everything every course of Python for Fixed Income needs, pinned. One install covers Courses 1 to 10, Course 5B, and both bonus courses.
 # Each course folder keeps its own requirements.txt (the subset that course needs) for the notebooks' Colab install cells.
 arch==8.0.0
 beautifulsoup4==4.15.0
 catboost==1.2.10
 faiss-cpu==1.15.1
+Faker==40.69.0
 fastapi==0.143.0
 gradio==6.30.0
+holidays==0.110
 httpx==0.28.1
 huggingface-hub==1.33.0
 imbalanced-learn==0.14.2
@@ -19,6 +21,7 @@ matplotlib==3.11.2
 mcp==2.3.0
 nbformat==5.11.1
 nltk==3.10.3
+num2words==0.5.14
 numpy==2.5.3
 openai-agents==0.23.1
 openai==3.26.0
@@ -26,12 +29,16 @@ openpyxl==3.1.5
 optuna==5.0.0
 pandas==3.0.6
 plotly==7.1.0
+psutil==7.2.2
 pydantic==2.13.5
 pypdf==6.19.0
 pypdfium2==5.14.0
 pytest==9.1.1
 python-dotenv==1.2.4
+python-pptx==1.0.2
+pyttsx3==2.99
 pyyaml==6.0.3
+qrcode[pil]==8.2
 rank-bm25==0.2.2
 requests==2.34.2
 scikit-learn==1.9.1
@@ -45,4 +52,5 @@ tensorflow==2.21.0
 torch==2.14.1
 transformers==5.19.0
 uvicorn==0.54.0
+wordcloud==1.9.6
 xgboost==3.4.1

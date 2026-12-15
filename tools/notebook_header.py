@@ -44,6 +44,7 @@ COURSE_NAME = "Python for Fixed Income"
 # course number: (course line on the banner, course in the alt text, prefix of the saved copy's file name)
 COURSES = {
     1: ("COURSE 1 · PYTHON FOUNDATIONS", "Course 1: Python Foundations", ""),
+    "1b": ("BONUS · PYTHON TRICKS FOR THE DESK", "Bonus: Python Tricks for the Desk", "course1b_"),
     2: ("COURSE 2 · BOND MATH", "Course 2: Bond Math", "course2_"),
     3: ("COURSE 3 · MARKET DATA AND TIME SERIES", "Course 3: Market Data and Time Series", "course3_"),
     4: ("COURSE 4 · MACHINE LEARNING", "Course 4: Machine Learning", "course4_"),
@@ -116,7 +117,7 @@ def bezier(p0, p1, p2, p3, steps: int = 60) -> list:
 def course_key(text: str) -> int | str:
     """The --course value: a course number (1 to 10), 5b, 5c, or the word bonus."""
     key = text.strip().lower()
-    return key if key in ("bonus", "5b", "5c") else int(key)
+    return key if key in ("bonus", "1b", "5b", "5c") else int(key)
 
 
 def draw_banner(week: int, day: int, title: str, course: int | str = 1, label: str | None = None) -> Image.Image:

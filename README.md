@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="assets/readme/landing/hero.png" width="830" alt="Python for Fixed Income, the series: 12 courses and a bonus, from zero. From your first line of code to your own AI agents. Every lesson is a fixed income problem. The courses sit on one curve in four stages: Foundations, Machine learning, Language models and agents, Build and ship. 183 notebooks, 35 weeks, free. Created by Jeff Lenamon.">
+<img src="assets/readme/landing/hero.png" width="830" alt="Python for Fixed Income, the series: 12 courses and two bonuses, from zero. From your first line of code to your own AI agents. Every lesson is a fixed income problem. The courses sit on one curve in four stages: Foundations, Machine learning, Language models and agents, Build and ship. 184 notebooks, 35 weeks, free. Created by Jeff Lenamon.">
 
 **[Start here](#start-here)** &nbsp;·&nbsp; **[The courses](#the-courses)** &nbsp;·&nbsp; **[How a day works](#how-a-day-works)** &nbsp;·&nbsp; **[Coming from Excel](#coming-from-excel)**
 
-<img src="assets/readme/landing/numbers.png" width="830" alt="183 notebooks, with worked solutions. 393 Excel comparisons, formula by formula. 35 weeks, one notebook a day. $0 to take, and no key needed to run.">
+<img src="assets/readme/landing/numbers.png" width="830" alt="184 notebooks, with worked solutions. 395 Excel comparisons, formula by formula. 35 weeks, one notebook a day. $0 to take, and no key needed to run.">
 
 [![Python 3.13](https://img.shields.io/badge/Python-3.13-17807F?style=for-the-badge&labelColor=0E1B2E&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Runs on Windows and Google Colab](https://img.shields.io/badge/Runs_on-Windows%20%7C%20Google%20Colab-17807F?style=for-the-badge&labelColor=0E1B2E)](#run-in-google-colab-with-nothing-to-install)
@@ -38,7 +38,7 @@ Three notebooks, in this order. If you choose Colab, there is nothing to install
 
 <!-- route:start -->
 <p align="center">
-<a href="course01_python_foundations/README.md"><img src="assets/readme/landing/route/course01_python_foundations.png" width="48.3132%" align="top" alt="Stage 1: Foundations. Course 1: Python Foundations"></a><a href="course02_bond_math/README.md"><img src="assets/readme/landing/route/course02_bond_math.png" width="25.5421%" align="top" alt="Course 2: Bond Math"></a><a href="course03_market_data/README.md"><img src="assets/readme/landing/route/course03_market_data.png" width="26.1445%" align="top" alt="Course 3: Market Data and Time Series"></a><br>
+<a href="course01_python_foundations/README.md"><img src="assets/readme/landing/route/course01_python_foundations.png" width="41.9277%" align="top" alt="Stage 1: Foundations. Course 1: Python Foundations"></a><a href="course01b_python_tricks/README.md"><img src="assets/readme/landing/route/course01b_python_tricks.png" width="19.2771%" align="top" alt="Bonus: Python Tricks for the Desk"></a><a href="course02_bond_math/README.md"><img src="assets/readme/landing/route/course02_bond_math.png" width="19.1566%" align="top" alt="Course 2: Bond Math"></a><a href="course03_market_data/README.md"><img src="assets/readme/landing/route/course03_market_data.png" width="19.6385%" align="top" alt="Course 3: Market Data and Time Series"></a><br>
 <a href="course04_machine_learning/README.md"><img src="assets/readme/landing/route/course04_machine_learning.png" width="38.0722%" align="top" alt="Stage 2: Machine learning. Course 4: Machine Learning"></a><a href="course05_advanced_ml/README.md"><img src="assets/readme/landing/route/course05_advanced_ml.png" width="15.4216%" align="top" alt="Course 5: Advanced Machine Learning"></a><a href="course05b_time_series/README.md"><img src="assets/readme/landing/route/course05b_time_series.png" width="15.3012%" align="top" alt="Course 5B: Time Series Models"></a><a href="course05c_risk_models/README.md"><img src="assets/readme/landing/route/course05c_risk_models.png" width="15.4216%" align="top" alt="Course 5C: Risk Models"></a><a href="course06_neural_networks/README.md"><img src="assets/readme/landing/route/course06_neural_networks.png" width="15.7831%" align="top" alt="Course 6: Neural Networks"></a><br>
 <a href="course07_nlp_and_llms/README.md"><img src="assets/readme/landing/route/course07_nlp_and_llms.png" width="48.3132%" align="top" alt="Stage 3: Language models and agents. Course 7: NLP, RAG, and LLMs"></a><a href="course08_agentic_ai/README.md"><img src="assets/readme/landing/route/course08_agentic_ai.png" width="51.6867%" align="top" alt="Course 8: Implementing Agentic AI"></a><br>
 <a href="course09_deployment/README.md"><img src="assets/readme/landing/route/course09_deployment.png" width="48.3132%" align="top" alt="Stage 4: Build and ship. Course 9: Deployment"></a><a href="course10_rag/README.md"><img src="assets/readme/landing/route/course10_rag.png" width="25.5421%" align="top" alt="Course 10: Implementing RAG"></a><a href="course_bonus_coding_agent/README.md"><img src="assets/readme/landing/route/course_bonus_coding_agent.png" width="26.1445%" align="top" alt="Bonus: Build Your Own Coding Agent"></a>
@@ -48,6 +48,7 @@ Three notebooks, in this order. If you choose Colab, there is nothing to install
 | | Course | Weeks | What you build |
 |:---:|:---|:---:|:---|
 | **1** | [Python Foundations](course01_python_foundations/README.md) | 4 | A month-end review of a holdings extract: cleaned, checked against its control totals, compared with its benchmark, and written to Excel |
+| **Bonus** | [Python Tricks for the Desk](course01b_python_tricks/README.md) | 1 day | Sixteen desk jobs in a few lines each, from a QR code and a live Treasury curve to a CUSIP check digit and the Command Prompt's jobs |
 | **2** | [Bond Math](course02_bond_math/README.md) | 3 | Your own bond math module, tested against Excel, and a risk report on a whole book: duration, DV01, convexity, spread, and DTS |
 | **3** | [Market Data and Time Series](course03_market_data/README.md) | 3 | A daily market snapshot from a vendor extract you test, clean, and reconcile, written to HTML and Excel |
 | **4** | [Machine Learning](course04_machine_learning/README.md) | 3 | Three models compared on a public file of company statements, each tested on rows it never saw |
@@ -90,7 +91,7 @@ You keep everything you know. The difference is that code keeps the steps, not j
 | Build a pivot table | Group by a column and summarize | 1 |
 | Goal Seek a yield, or use `RATE` and `YIELD` | Write a loop that solves the yield from a price | 2 |
 
-**[All 393 comparisons, course by course](EXCEL.md)**
+**[All 395 comparisons, course by course](EXCEL.md)**
 
 ## Setup details
 

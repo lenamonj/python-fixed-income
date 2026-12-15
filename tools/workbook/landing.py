@@ -28,8 +28,9 @@ STYLE = f'<link rel="stylesheet" href="{(Path(__file__).with_name("landing.css")
 
 # stage, its short name for a cover's axis, the courses it holds there, then (label, short name, course folder) for each course
 STAGES = [
-    ("Foundations", "FOUNDATIONS", "COURSES 1 TO 3", [
+    ("Foundations", "FOUNDATIONS", "1 TO 3, AND BONUS", [
         ("Course 1", "Python Foundations", "course01_python_foundations"),
+        ("Bonus", "Python Tricks", "course01b_python_tricks"),
         ("Course 2", "Bond Math", "course02_bond_math"),
         ("Course 3", "Market Data", "course03_market_data")]),
     ("Machine learning", "MACHINE LEARNING", "COURSES 4 TO 6", [
@@ -46,6 +47,8 @@ STAGES = [
         ("Course 10", "Implementing RAG", "course10_rag"),
         ("Bonus", "Your Own Coding Agent", "course_bonus_coding_agent")]),
 ]
+# the two one-day bonuses: Python Tricks after Course 1, the coding agent at the end
+BONUSES = {"course01b_python_tricks", "course_bonus_coding_agent"}
 STEPS = [
     ("STEP 1", "Setup", "Colab in your browser, or Python and VS Code on Windows."),
     ("STEP 2", "Day 0: Start Here", "Python, a notebook, a library. Your first lines of code."),
@@ -63,8 +66,8 @@ INSIDE = [
 
 # ---------------------------------------------------------------- the numbers, counted from the repo
 def weeks_of(folder: str) -> int:
-    """A course's length in weeks. The Bonus is one day, so it counts as none."""
-    return 0 if folder.startswith("course_bonus") else len(list((REPO / folder).glob("week*")))
+    """A course's length in weeks. Each bonus is one day, so it counts as none."""
+    return 0 if folder in BONUSES else len(list((REPO / folder).glob("week*")))
 
 
 def notebooks_of(folder: str) -> int:
@@ -159,7 +162,7 @@ def cover(kind: str, plate: str, title: str, lines: tuple, meta: tuple, motif: s
 
 def hero(facts: dict) -> str:
     """The series' cover, at the top of the repo's README."""
-    return cover("THE SERIES", f'{facts["courses"]} COURSES AND A BONUS · FROM ZERO', c.SERIES, c.TAGLINE,
+    return cover("THE SERIES", f'{facts["courses"]} COURSES AND TWO BONUSES · FROM ZERO', c.SERIES, c.TAGLINE,
                  (f'{facts["notebooks"]} NOTEBOOKS', f'{facts["weeks"]} WEEKS', "FREE"), series_curve(548, 440, 410, 322))
 
 
@@ -210,7 +213,7 @@ def series_map(facts: dict) -> str:
                  f'<div class="cards">{cards}</div></div>')
     body = (f'<div class="series-map"><div class="head">THE SERIES · THE ROUTE</div>'
             f'<div class="head right">{facts["weeks"]} WEEKS · {facts["notebooks"]} NOTEBOOKS</div>{rows}</div>')
-    return land(c.figure(body, 1, "Twelve courses and a bonus in four stages, in the order they are taken.", flush=True))
+    return land(c.figure(body, 1, "Twelve courses and two bonuses in four stages, in the order they are taken.", flush=True))
 
 
 ROUTE_BLOCK = re.compile(r"(<!-- route:start -->\n).*?(<!-- route:end -->)", re.S)

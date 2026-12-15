@@ -37,6 +37,8 @@ NEW_STYLE = {"course10_capstone", "14_serving_the_retriever_and_what_it_costs", 
              "14_case_study_treasury_yields", "15_case_study_trade_blotter",
              "16_case_study_consumer_credit", "17_analyzing_text", "17_part2_analyzing_text",
              "18_case_study_statement_sentiment", "19_from_notebook_to_module", "course1_project",
+             # the second bonus, Python Tricks for the Desk, taken after Course 1
+             "01_python_tricks_for_the_desk",
              # Course 2 as redesigned
              "01_time_value_of_money", "02_cash_flows_and_price_from_yield",
              "03_the_price_yield_relationship", "04_yield_from_price", "05_case_study_a_new_issue_calendar",
@@ -53,7 +55,7 @@ NEW_STYLE = {"course10_capstone", "14_serving_the_retriever_and_what_it_costs", 
              "14_the_daily_market_snapshot", "course3_capstone",
              "08_z_scores_and_percentile_ranks"}
 # A course mid-pass joins notebook by notebook: each rebuilt notebook is held to the standard from its release
-IN_PASS = ["course05b_time_series", "course05c_risk_models", "course07_nlp_and_llms", "course08_agentic_ai", "course06_neural_networks", "course09_deployment", "course10_rag", "course_bonus_coding_agent"]
+IN_PASS = ["course05b_time_series", "course05c_risk_models", "course07_nlp_and_llms", "course08_agentic_ai", "course06_neural_networks", "course09_deployment", "course10_rag", "course_bonus_coding_agent", "course01b_python_tricks"]
 TEACHING += sorted(
     path for course in IN_PASS for path in (REPO / course).glob("week*/day*/*.ipynb")
     if path.stem in NEW_STYLE
