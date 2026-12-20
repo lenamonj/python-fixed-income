@@ -472,7 +472,7 @@ def rolling_vol_bp(changes_bp: pd.Series, window: int = 63, annualise: bool = Fa
 
     Units: bp in, bp out, per day (per year when annualise=True: times sqrt(252), a convention).
     Convention: the window ending on t holds t and the window - 1 rows before it; full windows
-    only, so the first window - 1 values are NaN; ddof=1. Excel: =STDEV.S(F2:F64) filled down.
+    only, so the first window - 1 values are NaN; ddof=1. Excel: =STDEV.S(F3:F65) filled down.
     Raises ValueError for a window below 2, missing values, or dates not unique and ascending.
     """
     _check_series(changes_bp, "changes_bp")

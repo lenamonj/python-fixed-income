@@ -113,7 +113,7 @@ def main() -> None:
     try:
         tables = md.snapshot_tables(market, book, as_of, UNITS)
     except ValueError as error:
-        # one line and exit code 2, with no traceback: a traceback would print this file's path
+        # usage, one line of error and exit code 2; a traceback would print this file's path
         parser.error(str(error))
     write_files(tables, market)
 
