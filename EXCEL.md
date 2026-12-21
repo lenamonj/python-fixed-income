@@ -216,7 +216,7 @@ Every Excel comparison in the series, course by course. Each notebook introduces
 | Shade a table of word counts with Conditional Formatting, Color Scales, and build the full table with a PivotTable: statement in Rows, token in Columns | `sns.heatmap(term_table.T)` and `pd.DataFrame(list(counters)).fillna(0)` | 1 | Week 4, Day 2 Part 2 |
 | Take one year's share of statements holding a word with `=COUNTIFS(D2:D47,2026,E2:E47,TRUE)/COUNTIF(D2:D47,2026)` | The mean of a True and False column by year: `holds.groupby(year).mean()` | 1 | Week 4, Day 2 Part 2 |
 | Hold a cut-off in one cell with `=IF(E2>=$H$1,...)` | A `cutoff=0.05` default | 1 | Week 4, Day 3 |
-| Count above and below a cut-off with `=COUNTIF($E$2:$E$47,">="&H2)` | Try five cut-offs in a loop | 1 | Week 4, Day 3 |
+| Count above and below a cut-off with `=COUNTIF($E$2:$E$47,">="&$H$1)` | Try five cut-offs in a loop | 1 | Week 4, Day 3 |
 | Type `=SUM` in a cell, then Ctrl+A, for the Function Arguments box | `help()`, which prints the signature and the docstring | 1 | Week 4, Day 4 |
 | Save `=LAMBDA(oas, oas / 100)` in Formulas, Name Manager, for that workbook only (Microsoft 365, Excel 2024) | Write a function into a module any notebook can import | 1 | Week 4, Day 4 |
 | Keep macros in the Personal Macro Workbook, PERSONAL.XLSB, which Excel opens hidden at start-up | `import desk_tools` | 1 | Week 4, Day 4 |
