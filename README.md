@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="assets/readme/landing/hero.png" width="830" alt="Python for Fixed Income, the series: 12 courses and two bonuses, from zero. From your first line of code to your own AI agents. Every lesson is a fixed income problem. The courses sit on one curve in four stages: Foundations, Machine learning, Language models and agents, Build and ship. 184 notebooks, 35 weeks, free. Created by Jeff Lenamon.">
+<img src="assets/readme/landing/hero.png" width="830" alt="Python for Fixed Income, the series: 12 courses and two bonuses, from zero. From your first line of code to your own AI agents. Every lesson is a fixed income problem. The courses sit on one curve in four stages: Foundations, Machine learning, Language models and agents, Build and ship. 185 notebooks, 35 weeks, free. Created by Jeff Lenamon.">
 
 **[Start here](#start-here)** &nbsp;·&nbsp; **[The courses](#the-courses)** &nbsp;·&nbsp; **[How a day works](#how-a-day-works)** &nbsp;·&nbsp; **[Coming from Excel](#coming-from-excel)**
 
-<img src="assets/readme/landing/numbers.png" width="830" alt="184 notebooks, with worked solutions. 395 Excel comparisons, formula by formula. 35 weeks, one notebook a day. $0 to take, and no key needed to run.">
+<img src="assets/readme/landing/numbers.png" width="830" alt="185 notebooks, with worked solutions. 395 Excel comparisons, formula by formula. 35 weeks, one notebook a day. $0 to take, and no key needed to run.">
 
 [![Python 3.13](https://img.shields.io/badge/Python-3.13-17807F?style=for-the-badge&labelColor=0E1B2E&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Runs on Windows and Google Colab](https://img.shields.io/badge/Runs_on-Windows%20%7C%20Google%20Colab-17807F?style=for-the-badge&labelColor=0E1B2E)](#run-in-google-colab-with-nothing-to-install)
@@ -24,7 +24,7 @@ It starts at zero. No programming background is assumed, and the [Setup notebook
 
 ## Start here
 
-Three notebooks, in this order. If you choose Colab, there is nothing to install.
+Three notebooks to begin, in this order. If you choose Colab, there is nothing to install.
 
 <p align="center">
 <a href="course01_python_foundations/setup/setup_your_computer.ipynb"><img src="assets/readme/landing/step1.png" width="32%" alt="Step 1: Setup. Colab in your browser, or Python and VS Code on Windows."></a>
@@ -32,7 +32,7 @@ Three notebooks, in this order. If you choose Colab, there is nothing to install
 <a href="course01_python_foundations/week1/day1/01_python_for_fixed_income_intro.ipynb"><img src="assets/readme/landing/step3.png" width="32%" alt="Step 3: Day 1, Introduction. The first full lesson, on a desk of four bonds."></a>
 </p>
 
-[Setup](course01_python_foundations/setup/setup_your_computer.ipynb) has a picture of every step. After Day 1, follow the [Course 1 map](course01_python_foundations/README.md#course-map), one notebook a day.
+[Setup](course01_python_foundations/setup/setup_your_computer.ipynb) has a picture of every step. Between Day 0 and Day 1, take fifteen minutes for [Where This Goes](course01_python_foundations/week1/day0_part2/0_part2_where_this_goes.ipynb): you train a machine learning model and check an AI agent's answer before you have learned a single rule. After Day 1, follow the [Course 1 map](course01_python_foundations/README.md#course-map), one notebook a day.
 
 ## The courses
 
@@ -57,10 +57,23 @@ Three notebooks, in this order. If you choose Colab, there is nothing to install
 | **5C** | [Risk Models](course05c_risk_models/README.md) | 2 | A risk report on a synthetic book: Monte Carlo credit loss, backtested VaR, a hazard model, a trade screen, and PSI |
 | **6** | [Neural Networks](course06_neural_networks/README.md) | 3 | A neural network built in Keras and measured against LightGBM, on an ordinary laptop CPU |
 | **7** | [NLP, RAG, and LLMs](course07_nlp_and_llms/README.md) | 3 | A covenant extraction tool, run on an indenture it has never seen, with every number checked against the text |
-| **8** | [Implementing Agentic AI](course08_agentic_ai/README.md) | 3 | A multi-agent credit desk that writes a morning brief, with every figure traced to the tool that produced it |
+| **8** | [Implementing Agentic AI](course08_agentic_ai/README.md) | 3 | A multi-agent credit desk that writes a morning brief, with every figure checked against the tool that produced it |
 | **9** | [Deployment](course09_deployment/README.md) | 3 | The morning brief as a public app: tested on every push, logged, costed, and deployed on free accounts |
 | **10** | [Implementing RAG](course10_rag/README.md) | 3 | A question-answering tool over public filings that cites the document and page behind every sentence |
 | **Bonus** | [Build Your Own Coding Agent](course_bonus_coding_agent/README.md) | 1 day | A coding agent written from an empty file, with the steps to deploy it to your own private Hugging Face Space |
+
+### Pick your route
+
+You do not have to take all of it.
+Every route starts with the same five courses, because what comes after is built on them.
+
+| Route | Take, in this order | You finish with |
+|:---|:---|:---|
+| **AI and agents** | 1, 2, 3, 4, 5, then 7, 8, 9, 10 and the coding agent | A desk of agents, put online, and a tool that answers questions from filings and cites the page |
+| **Quant and risk** | 1, 2, 3, 4, 5, then 5B and 5C | Models of time series, defaults and credit losses, each tested on data it never saw |
+| **Everything** | The table above, top to bottom | All of it, neural networks included |
+
+The AI route leaves out Courses 5B, 5C and 6. The later courses mention them in passing and never need them, and you can come back for them at any time. Python Tricks for the Desk is a day off from the route: take it whenever you want one.
 
 ### A look inside
 
@@ -141,6 +154,8 @@ No git? Choose **Code**, then **Download ZIP** on this page, and unzip it into `
 | 9 | Free [GitHub, Vercel, and Hugging Face accounts](course09_deployment/README.md#your-accounts) and Docker Desktop to deploy for real. A free Hugging Face account hosts a Space only once it is 30 days old, so create it early. |
 | 10 | A [key of your own](course10_rag/README.md#before-you-start) for live answers. Colab's T4 GPU runtime helps the local-model cells and is never required. |
 | Bonus | An [OpenAI key](course_bonus_coding_agent/README.md#start-here) for a live agent, and the Hugging Face account from Course 9. |
+
+OpenAI shuts down `gpt-4.1-mini`, the model Courses 8 and 10 and part of Course 7 were recorded on, on [January 14, 2027](https://developers.openai.com/api/docs/deprecations). Every notebook still runs from its saved replies, with no key. To run live after that date, see [Course 8's note](course08_agentic_ai/README.md#no-key-needed-and-going-live).
 
 Keys live in a `.env` file outside the repo or in Colab's Secrets panel, never in a notebook or a commit.
 
