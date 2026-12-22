@@ -53,7 +53,7 @@ Three notebooks to begin, in this order. If you choose Colab, there is nothing t
 | **3** | [Market Data and Time Series](course03_market_data/README.md) | 3 | A daily market snapshot from a vendor extract you test, clean, and reconcile, written to HTML and Excel |
 | **4** | [Machine Learning](course04_machine_learning/README.md) | 3 | Three models compared on a public file of company statements, each tested on rows it never saw |
 | **5** | [Advanced Machine Learning](course05_advanced_ml/README.md) | 3 | Logistic regression, a random forest, XGBoost, and LightGBM compared on company ratios where bankruptcies are rare |
-| **5B** | [Time Series Models](course05b_time_series/README.md) | 2 | Two series modelled walk-forward with ARIMA, smoothing, GARCH, and LightGBM, each measured against carrying the last value forward |
+| **5B** | [Time Series Models](course05b_time_series/README.md) | 2 | Two series modelled walk-forward with ARIMA, smoothing, GARCH, and LightGBM, each made to beat a simple rule on days it never saw before it is believed |
 | **5C** | [Risk Models](course05c_risk_models/README.md) | 2 | A risk report on a synthetic book: Monte Carlo credit loss, backtested VaR, a hazard model, a trade screen, and PSI |
 | **6** | [Neural Networks](course06_neural_networks/README.md) | 3 | A neural network built in Keras and measured against LightGBM, on an ordinary laptop CPU |
 | **7** | [NLP, RAG, and LLMs](course07_nlp_and_llms/README.md) | 3 | A covenant extraction tool, run on an indenture it has never seen, with every number checked against the text |
