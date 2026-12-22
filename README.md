@@ -155,7 +155,7 @@ No git? Choose **Code**, then **Download ZIP** on this page, and unzip it into `
 | 10 | A [key of your own](course10_rag/README.md#before-you-start) for live answers. Colab's T4 GPU runtime helps the local-model cells and is never required. |
 | Bonus | An [OpenAI key](course_bonus_coding_agent/README.md#start-here) for a live agent, and the Hugging Face account from Course 9. |
 
-OpenAI shuts down `gpt-4.1-mini`, the model Courses 8 and 10 and part of Course 7 were recorded on, on [January 14, 2027](https://developers.openai.com/api/docs/deprecations). Every notebook still runs from its saved replies, with no key. To run live after that date, see [Course 8's note](course08_agentic_ai/README.md#no-key-needed-and-going-live).
+OpenAI shuts down `gpt-4.1-mini`, the model Courses 8 and 10 and part of Course 7 were recorded on, on [January 14, 2027](https://developers.openai.com/api/docs/deprecations). Every notebook still runs from its saved replies, with no key. Live runs already go to its replacement: see [Course 8's note](course08_agentic_ai/README.md#no-key-needed-and-going-live).
 
 Keys live in a `.env` file outside the repo or in Colab's Secrets panel, never in a notebook or a commit.
 
