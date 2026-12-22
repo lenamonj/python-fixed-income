@@ -45,7 +45,7 @@ A notebook is built in this order. "Drawn" parts come from `components.py`; "typ
 | Cover | Drawn: `cover` | First cell. Series, course, week and day, title, and the marker on the curve. The tall cover with the series line opens a course; every other notebook, and every solutions notebook, takes the compact one. |
 | Title cell | Typed | `# Title`, the purpose line starting `Week W, Day D.`, the disclaimer, the Colab badge. |
 | Scenario | Typed, with a drawn `note` | A desk situation that asks for something. The note lists what is asked as open boxes. |
-| Route | Typed heading, drawn `route` in a `figure` | The chapter introduction: the sections in order, the minutes for each, and a flag at each point where the scenario gets an answer. One line of time under it. |
+| Route | Typed heading, drawn `route` in a `figure` | The chapter introduction: the sections in order, the minutes for each, and a flag at each point where the scenario gets an answer. One line of time under it. A project the student works alone sets `"sittings": "two or three"` in its plan and says that in place of its reading minutes. |
 | Section opener | Drawn: `tracker`, in a cell of its own | Before each `## N.M` heading: which section of how many, its goal in one short sentence, about how many minutes. The goal is the section's learning objective. |
 | Concept | Typed | Short lines, one sentence to a line. A term is bold where it is first named. |
 | Question | Typed | A line starting `Q. `. |

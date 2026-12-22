@@ -119,6 +119,9 @@ class Deck:
         total = 5 * round((self.lesson_minutes + a.MINUTES_AN_EXERCISE * self.exercises) / 5)
         self.facts = (f"ABOUT {total} MIN" + (" WITH EXERCISES" if self.exercises else ""), f"{len(self.sections)} SECTIONS")
         self.facts += (f"{self.exercises} EXERCISES",) if self.exercises else ()
+        # a project says its sittings in the time line under its route, and its deck says the same
+        sittings = re.search(r"^\*\*Time\.\*\* Plan on (.+) sittings\.$", "\n".join(cell.source for cell in self.cells), re.M)
+        self.facts = a.sitting_facts(sittings.group(1), self.facts) if sittings else self.facts
         self.slides, self.titles, self._light = [], [], set()
         self._files = Path(tempfile.mkdtemp(prefix="pfi_overview_"))
 

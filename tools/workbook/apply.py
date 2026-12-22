@@ -30,7 +30,7 @@ COLAB = "https://colab.research.google.com/github/lenamonj/python-fixed-income/b
 COUNT_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
 PICTURE = re.compile(r"!\[((?:[^\[\]]|\[[^\]]*\])*)\]\(data:image/(\w+);base64,([^)]+)\)")
 IVORY, RULE, INK = "#F7F3EA", "#D8D0BE", "#1B2430"
-KEYS = {"goals", "sections", "exercises", "route_line", "route_flags", "route_names", "captions", "next_line", "note", "mistakes", "quick_checks"}
+KEYS = {"goals", "sections", "exercises", "route_line", "route_flags", "route_names", "captions", "next_line", "note", "mistakes", "quick_checks", "sittings"}
 
 
 class PlanError(ValueError):
@@ -340,9 +340,16 @@ def apply(nb, notebook: Path, plan: dict) -> Image.Image:
         total = 5 * round((lesson_minutes + practice_minutes) / 5)
         facts = (f"ABOUT {total} MIN" + (" WITH EXERCISES" if exercises else ""), f"{len(goals)} SECTIONS")
         facts += (f"{exercises} EXERCISES",) if exercises else ()
+        # a project the student works alone is measured in sittings: its minutes only cover the reading
+        facts = sitting_facts(plan["sittings"], facts) if plan.get("sittings") else facts
         first = place == 0  # a course's first notebook takes the tall cover with the series line
         return Image.open(io.BytesIO(cover_png(draw, course_line, plate, title, subtitle, SERIES_LINE if first else "", facts,
                                                progress, weeks, not first)))
+
+
+def sitting_facts(sittings: str, facts: tuple) -> tuple:
+    """A project's cover facts: the sittings it takes, in place of its reading minutes."""
+    return (f"{sittings.upper()} SITTINGS", *facts[1:])
 
 
 def cover_png(draw: Drawer, course_line, plate, title, subtitle, statement, facts, progress, weeks, compact) -> bytes:
@@ -415,9 +422,12 @@ def route_cell(draw: Drawer, plan: dict, stops: list, minutes: list, label: str,
     caption = f"{count} sections, in order, with about how long each takes."
     lesson = sum(minutes)
     drawn = c.route([(number, title, spent) for (number, _), title, spent in zip(stops, titles, minutes)], flags,
-                    f"{label.upper()} · THE ROUTE", f"LESSON · ABOUT {lesson} MIN")
+                    f"{label.upper()} · THE ROUTE", f"{'READING' if plan.get('sittings') else 'LESSON'} · ABOUT {lesson} MIN")
     picture = as_markdown(draw.png(c.figure(drawn, figure, caption, flush=True), "route"), f"Figure {figure}: {caption}")
     many = COUNT_WORDS[exercises] if exercises < len(COUNT_WORDS) else str(exercises)
     time = f"**Time.** About {lesson} minutes for the lesson" + (f", then about {practice} for the {many} exercises." if exercises else ".")
+    if plan.get("sittings"):
+        time = (f"**Time.** Plan on {plan['sittings']} sittings.\nThe minutes on each section, about {lesson} in all, are for "
+                "reading it; your own work takes the rest, and nobody is timing you.")
     lead = f"{plan['route_line']}\n\n" if plan.get("route_line") else ""
     return f"## Your Route Through {label}\n\n{lead}{picture}\n\n{time}"
