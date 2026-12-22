@@ -90,6 +90,7 @@ Each day is one folder with three files of the same name: a short **overview PDF
 | **Desk questions** | Each step starts with a question a colleague would ask, then a few lines of code that answer it. |
 | **Excel side by side** | Wherever Excel has a formula or feature for the job, it is shown next to the Python. |
 | **Errors on purpose** | Code that fails is run for real, and the error is read line by line. |
+| **Your Turn** | In the middle of the lesson, you write the next line or function yourself, and the cell below tells you whether it is right. |
 | **Checked exercises** | A check cell tells you when your number is right. |
 | **The AI check** | The last exercise is code in the style of an AI assistant's answer, with one bug. You find it by knowing what the answer should be. That skill is the point of the series. |
 
