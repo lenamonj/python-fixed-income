@@ -75,11 +75,11 @@ Every step is shown, not only printed: charts and pictures among them a trust bo
 | 2 | One request on the Responses API, and the items and token counts that come back |
 | 3 | Two requests that forget each other, a conversation kept as a list, and a tool faked by hand |
 | 4 | The desk's three fictional files, and the fence tried on five paths |
-| 5 | `read_file`, one door for every tool, the schema the model reads, the system prompt, and the loop by hand, then wrapped |
+| 5 | `read_file`, one door for every tool that turns each failure into a sentence, the schema the model reads, the system prompt, and the loop by hand, then wrapped |
 | 6 | `list_files`, two turns on the bond file, and the agent's answer checked with pandas |
 | 7 | `edit_file`; the agent creates a pricing file and extends it, and you run its code against hand prices |
 | 8 | A request for the key file, three requests for a view refused before they are sent, and what each request carried |
-| 9 | A chat page: the handler, the page built and never launched, and the agent renamed |
+| 9 | A chat page: the handler, the page built, an optional step that opens it on your own machine, and the agent renamed |
 | 10 | The bill for every request at the recording day's prices |
 | 11 | A Space on Hugging Face: the secret and two variables, the ZeroGPU placeholder, and the stage poll by poll |
 | 12 | Insights and conclusion |
@@ -96,14 +96,15 @@ Every step is shown, not only printed: charts and pictures among them a trust bo
 
 ## The Space
 
-The notebook builds the chat page and drives its handler as a plain function; it never launches a server.
+The notebook builds the chat page and drives its handler as a plain function, so it runs unattended.
+An optional step shows the one line that opens the page on your own machine, where the riddle request is answered from the saved run with no key.
 The Space's steps are Python in the notebook's text, typed on your own machine with your own token: create a private Gradio Space on ZeroGPU, hand it your OpenAI key as a secret, set the agent's name and the model as two variables, and upload the folder.
 The course ran those steps once on its own account and deleted the Space the same day; the notebook shows what Hugging Face printed, masked.
 That run also showed that a ZeroGPU Space with no `@spaces.GPU` function stops at startup, so the app keeps a placeholder.
 
 | Item | What it is |
 |:---|:---|
-| [`deploy/`](deploy/) | The three files the course's Space received: [`app.py`](deploy/app.py) (the placeholder, the agent's functions as one file, and the launch lines), [`requirements.txt`](deploy/requirements.txt) (`openai==3.26.0` alone; the Space installs Gradio from its README), and [`README.md`](deploy/README.md) (the Space's configuration, with no key in it) |
+| [`deploy/`](deploy/) | The three files a Space receives: [`app.py`](deploy/app.py) (the placeholder, a fuller version of the notebook's agent as one file, and the launch lines), [`requirements.txt`](deploy/requirements.txt) (`openai==3.26.0` alone; the Space installs Gradio from its README), and [`README.md`](deploy/README.md) (the Space's configuration, with no key in it) |
 | Its name | Desk Coder in the notebook, renamed Coupon Clerk to show that the name lives in the system prompt and the page's title. Asked what powers it, the agent says it runs on an OpenAI model |
 | Your Space | Private, on your own account, with the key in a secret that only the running app can read. Free hardware sleeps when unused, its disk is not kept, and every visitor shares one workspace |
 
@@ -112,7 +113,7 @@ That run also showed that a ZeroGPU Space with no `@spaces.GPU` function stops a
 | Tool | Used for |
 |:---|:---|
 | `openai` and the Responses API | Every request to the model, with tools in the flat Responses shape, `store` false, and one tool request at a time |
-| Gradio | The chat page, built in a cell and driven as a function, never launched |
+| Gradio | The chat page, built in a cell and driven as a function; opening it on your own machine is optional |
 | pandas, matplotlib, and seaborn | The usage log and the bill as tables, the agent's answer checked, and every chart |
 | `huggingface_hub` and `python-dotenv` | The Space's steps, shown as text you run on your own machine |
 

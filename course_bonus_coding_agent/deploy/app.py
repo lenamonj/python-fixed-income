@@ -146,10 +146,10 @@ def execute_tool(name: str, arguments_json: str) -> str:
         return function(**json.loads(arguments_json))
     except ToolError as error:
         return f"ERROR: {error}"
-    except (json.JSONDecodeError, TypeError) as error:
+    except (ValueError, TypeError) as error:
         return f"ERROR: bad arguments for {name}: {error}"
     except OSError as error:
-        return f"ERROR: the operating system refused: {error}"
+        return f"ERROR: the operating system refused: {error.strerror}"
 
 
 SYSTEM_PROMPT = f"""You are {PRODUCT_NAME}, a coding agent that works inside one folder called the workspace.
