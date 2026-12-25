@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="../README.md"><img src="../assets/readme/landing/course06_neural_networks.png" width="830" alt="Python for Fixed Income. Course 6: Neural Networks. 3 weeks, 15 notebooks, free. Stage 2 of 4, Machine learning. Created by Jeff Lenamon."></a>
+<a href="../README.md"><img src="../assets/readme/landing/course06_neural_networks.png" width="830" alt="Python for Fixed Income. Course 6: Neural Networks. 3 weeks, 16 notebooks, free. Stage 2 of 4, Machine learning. Created by Jeff Lenamon."></a>
 
 [![Python](https://img.shields.io/badge/Python-3.13-17807F?style=for-the-badge&labelColor=0E1B2E&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Google%20Colab-17807F?style=for-the-badge&labelColor=0E1B2E)](../README.md#run-in-google-colab-with-nothing-to-install)
@@ -46,7 +46,7 @@ Five habits run through all of it.
 You need Course 5, or the same ground: train, validation, and test rows, five folds, thresholds from out-of-fold outputs, early stopping on stopping rows, class weights, bootstrap intervals, and LightGBM; and for week 3, Course 5B's development and held-out years and its walk-forward folds.
 Course 6 follows Course 5C in [Python for Fixed Income](../README.md).
 
-Status: <!-- count:ready -->14<!-- /count --> of <!-- count:total -->14<!-- /count --> notebooks and the capstone are ready.
+Status: <!-- count:ready -->15<!-- /count --> of <!-- count:total -->15<!-- /count --> notebooks and the capstone are ready.
 
 > This course is educational content created in a personal capacity. Nothing here is investment advice or a recommendation to buy or sell any security. All portfolio data is synthetic.
 
@@ -94,6 +94,7 @@ Every teaching day has a slider to move, with a still picture under it for where
 
 | Day | Notebook | You learn | Status |
 |:---:|:---|:---|:---:|
+| 0 | [Your First Neuron](week1/day0/0_your_first_neuron.ipynb) | The warm-up, on paper-sized numbers: a neuron that decides whether you ride your bike, a neuron that learns a line through eight bonds, and a neuron that learns the bike decision from a diary, each complete in one short cell | Ready |
 | 1 | [Tensors and Gradients](week1/day1/01_tensors_and_gradients.ipynb) | One neuron on the card file taken apart: its output and mean log loss by hand, its gradient by hand and checked with `tf.GradientTape`, gradient descent by hand set beside Course 4's logistic regression, a learning-rate slider over the loss map, and tensors with their rank, shape and dtype | Ready |
 | 2 | [One Neuron Is a Logistic Regression](week1/day2/02_one_neuron_is_a_logistic_regression.ipynb) | Write Day 1's neuron as a one-unit Keras network, watch fit retrace the hand loop, scale 19 card columns on the fit rows, and set the neuron beside scikit-learn's logistic regression weight by weight | Ready |
 | 3 | [Hidden Layers and Activations](week1/day3/03_hidden_layers_and_activations.ipynb) | Compute sigmoid, tanh and ReLU and their slopes, place two hinges by hand, read what four fitted units add, count each layer's weights and biases, and keep a bigger network only when it beats the seed's range | Ready |
