@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="../README.md"><img src="../assets/readme/landing/course01_python_foundations.png" width="830" alt="Python for Fixed Income. Course 1: Python Foundations. 4 weeks, 28 notebooks, free. Stage 1 of 4, Foundations. Created by Jeff Lenamon."></a>
+<a href="../README.md"><img src="../assets/readme/landing/course01_python_foundations.png" width="830" alt="Python for Fixed Income. Course 1: Python Foundations. 4 weeks, 27 notebooks, free. Stage 1 of 4, Foundations. Created by Jeff Lenamon."></a>
 
 [![Python](https://img.shields.io/badge/Python-3.13-17807F?style=for-the-badge&labelColor=0E1B2E&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Google%20Colab-17807F?style=for-the-badge&labelColor=0E1B2E)](../README.md#run-in-google-colab-with-nothing-to-install)
@@ -30,7 +30,7 @@ Two habits run through all of it.
 
 You need no coding experience. You do need to know what a coupon, a spread, and a duration are. This is the first course in [Python for Fixed Income](../README.md).
 
-Status: <!-- count:ready -->27<!-- /count --> of <!-- count:total -->27<!-- /count --> notebooks are ready, and so is the course project.
+Status: <!-- count:ready -->26<!-- /count --> of <!-- count:total -->26<!-- /count --> notebooks are ready, and so is the course project.
 
 > This course is educational content created in a personal capacity. Nothing here is investment advice or a recommendation to buy or sell any security. All portfolio data is synthetic.
 
@@ -73,7 +73,6 @@ Each day's folder holds three files with the same name: the notebook, a short ov
 | Day | Notebook | You learn | Status |
 |:---:|:---|:---|:---:|
 | 0 | [Start Here: Python, Notebooks, and Libraries](week1/day0/0_start_here.ipynb) | Ground zero, for someone who has never opened a notebook: what Python is, notebooks and their code and markdown cells, `.py` files, and libraries | Ready |
-| 0, Part 2 | [Where This Goes](week1/day0_part2/0_part2_where_this_goes.ipynb) | A look ahead, to run and play with before the first rule: a model that learns from 150 bonds, a bond you invent for it, and an AI agent whose answer you check | Ready |
 | 1, Part 1 | [Introduction to Python, Part 1](week1/day1/01_python_for_fixed_income_intro.ipynb) | Variables, f-strings, arithmetic, lists, dictionaries, strings, and working safely with an AI assistant, on four bonds | Ready |
 | 1, Part 2 | [Introduction to Python, Part 2](week1/day1_part2/01_part2_python_for_fixed_income_intro.ipynb) | Decisions, loops, list comprehensions, and functions, on the same four bonds | Ready |
 | 2 | [Files and Folders](week1/day2/02_files_and_folders.ipynb) | Finding, creating, writing, and reading the desk's holdings file | Ready |

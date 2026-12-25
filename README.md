@@ -32,7 +32,7 @@ Three notebooks to begin, in this order. If you choose Colab, there is nothing t
 <a href="course01_python_foundations/week1/day1/01_python_for_fixed_income_intro.ipynb"><img src="assets/readme/landing/step3.png" width="32%" alt="Step 3: Day 1, Introduction. The first full lesson, on a desk of four bonds."></a>
 </p>
 
-[Setup](course01_python_foundations/setup/setup_your_computer.ipynb) has a picture of every step. Between Day 0 and Day 1, take fifteen minutes for [Where This Goes](course01_python_foundations/week1/day0_part2/0_part2_where_this_goes.ipynb): you train a machine learning model and check an AI agent's answer before you have learned a single rule. After Day 1, follow the [Course 1 map](course01_python_foundations/README.md#course-map), one notebook a day.
+[Setup](course01_python_foundations/setup/setup_your_computer.ipynb) has a picture of every step. After Day 1, follow the [Course 1 map](course01_python_foundations/README.md#course-map), one notebook a day.
 
 ## The courses
 
@@ -48,7 +48,7 @@ Three notebooks to begin, in this order. If you choose Colab, there is nothing t
 | | Course | Weeks | What you build |
 |:---:|:---|:---:|:---|
 | **1** | [Python Foundations](course01_python_foundations/README.md) | 4 | A month-end review of a holdings extract: cleaned, checked against its control totals, compared with its benchmark, and written to Excel |
-| **Bonus** | [Python Tricks for the Desk](course01b_python_tricks/README.md) | 1 day | Sixteen desk jobs in a few lines each, from a QR code and a live Treasury curve to a CUSIP check digit and the Command Prompt's jobs |
+| **Bonus** | [Python Tricks for the Desk](course01b_python_tricks/README.md) | 2 days | Sixteen desk jobs in a few lines each, from a QR code and a live Treasury curve to a CUSIP check digit, then a look ahead: a model you train and an AI agent you check |
 | **2** | [Bond Math](course02_bond_math/README.md) | 3 | Your own bond math module, tested against Excel, and a risk report on a whole book: duration, DV01, convexity, spread, and DTS |
 | **3** | [Market Data and Time Series](course03_market_data/README.md) | 3 | A daily market snapshot from a vendor extract you test, clean, and reconcile, written to HTML and Excel |
 | **4** | [Machine Learning](course04_machine_learning/README.md) | 3 | Three models compared on a public file of company statements, each tested on rows it never saw |

@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="../README.md"><img src="../assets/readme/landing/course01b_python_tricks.png" width="830" alt="Python for Fixed Income. Bonus: Python Tricks for the Desk. 1 day, 1 notebook, free. Stage 1 of 4, Foundations. Created by Jeff Lenamon."></a>
+<a href="../README.md"><img src="../assets/readme/landing/course01b_python_tricks.png" width="830" alt="Python for Fixed Income. Bonus: Python Tricks for the Desk. 2 days, 2 notebooks, free. Stage 1 of 4, Foundations. Created by Jeff Lenamon."></a>
 
 [![Python](https://img.shields.io/badge/Python-3.13-17807F?style=for-the-badge&labelColor=0E1B2E&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Google%20Colab-17807F?style=for-the-badge&labelColor=0E1B2E)](../README.md#run-in-google-colab-with-nothing-to-install)
@@ -22,12 +22,14 @@ You pull today's Treasury curve straight from treasury.gov, turn a year of curve
 You match a misspelled issuer, find the CUSIPs in a broker's email and test their check digits, count settlement days around a holiday, make a synthetic blotter, and read the terms out of a PDF.
 Then you do the Command Prompt's jobs from Python, race a loop against NumPy, and turn an FOMC statement into a word cloud.
 
+On the second day you look ahead at the rest of the series: you train a machine learning model on 150 bonds, invent a bond for it, and check an AI agent's answer.
+
 **The point is not to master each library today. The point is to know it exists, so that the next time the desk needs the job done, you know where to look.**
 
 Take it after [Course 1](../course01_python_foundations/README.md) and before [Course 2](../course02_bond_math/README.md): it needs nothing past Course 1.
 It is one of two bonuses in [Python for Fixed Income](../README.md); the other, [Build Your Own Coding Agent](../course_bonus_coding_agent/README.md), closes the series.
 
-Status: <!-- count:ready -->1<!-- /count --> of <!-- count:total -->1<!-- /count --> notebook is ready.
+Status: <!-- count:ready -->2<!-- /count --> of <!-- count:total -->2<!-- /count --> notebooks are ready.
 
 > This course is educational content created in a personal capacity. Nothing here is investment advice or a recommendation to buy or sell any security. All portfolio data is synthetic.
 
@@ -41,7 +43,7 @@ The bonus runs in the same `.venv` as Course 1.
 | **Install the new libraries** | If you installed the series' `requirements.txt`, you are done. If you installed Course 1 alone, run the line below. |
 | **No key needed** | Every source is in the repo or is a free download with no account. |
 | **An internet connection** | Two tricks reach the web: today's curve from treasury.gov, and the lookup and timing of treasury.gov in section 1.5. With no connection, the curve falls back to the repo's file. |
-| **Or use Colab** | Open the notebook in the [course map](#course-map) and click the **Open in Colab** badge. Its first cell installs what Colab lacks, and the voice trick uses a free Google voice there, because Colab has no Windows voices. |
+| **Or use Colab** | Open either notebook in the [course map](#course-map) and click the **Open in Colab** badge. The first cell of Day 1 installs what Colab lacks, and the voice trick uses a free Google voice there, because Colab has no Windows voices. |
 
 ```powershell
 Set-Location "$HOME\projects\python-fixed-income"
@@ -49,7 +51,7 @@ Set-Location "$HOME\projects\python-fixed-income"
 python -m pip install -r course01b_python_tricks\requirements.txt
 ```
 
-The day folder holds three files with the same name: the notebook, a short overview PDF to read first, and a solutions notebook.
+Each day folder holds three files with the same name: the notebook, a short overview PDF to read first, and a solutions notebook.
 [How a day works](../README.md#how-a-day-works) explains the pattern.
 
 ## The tricks
@@ -73,7 +75,7 @@ The day folder holds three files with the same name: the notebook, a short overv
 | 1.6 Speed and Words | A loop against NumPy on a million cash flows | `numpy`, `time` |
 | | A word cloud of an FOMC statement | `wordcloud` |
 
-Four exercises close the notebook, with the AI check last: a check-digit function written in the style of an AI assistant, with one bug to find.
+Four exercises close Day 1, with the AI check last: a check-digit function written in the style of an AI assistant, with one bug to find.
 
 ## Course map
 
@@ -82,6 +84,7 @@ Four exercises close the notebook, with the AI check last: a check-digit functio
 | Day | Notebook | You learn | Status |
 |:---:|:---|:---|:---:|
 | 1 | [Python Tricks for the Desk](week1/day1/01_python_tricks_for_the_desk.ipynb) | Sixteen desk jobs in a few lines each: a QR code, a voice, a slide, a live curve, a 3D surface, a slider pricer, a fuzzy match, a CUSIP hunt and its check digit, numbers in words, settlement days, a synthetic blotter, a PDF read back, the Command Prompt's jobs, a speed race, and a word cloud | Ready |
+| 2 | [Where This Goes](week1/day2/02_where_this_goes.ipynb) | A look ahead at the later courses: a model that learns from 150 bonds, a bond you invent for it, and an AI agent whose answer you check | Ready |
 
 <!-- map:end -->
 
@@ -93,16 +96,19 @@ Four exercises close the notebook, with the AI check last: a check-digit functio
 | `plotly` and `ipywidgets` | A surface you can turn, and sliders on a pricing function |
 | `num2words`, `holidays`, `Faker`, and `pypdf` | Amounts in words, holiday calendars, invented trades, and text read from a PDF |
 | `psutil` and `wordcloud` | What the computer is running, and a picture of a statement's words |
+| scikit-learn | The model on Day 2, which learns a spread from a rating and a duration |
 | pandas, NumPy, and matplotlib | The data, the arithmetic, and every chart, as in Course 1 |
 
 Exact versions are pinned in [`requirements.txt`](requirements.txt).
-The file pins only what this notebook imports; the series' `requirements.txt` at the top of the repo installs every course at once.
+The file pins only what these two notebooks import; the series' `requirements.txt` at the top of the repo installs every course at once.
 
 | Data | Kind | Used in |
 |:---|:---|:---|
 | `treasury_par_yields.csv` | Public, US Treasury | The slide, the fallback curve, and the 3D surface |
 | Today's Treasury par curve, read live from treasury.gov | Public, US Treasury | 1.2 |
-| `issuers.csv` and `holdings.csv` | **Synthetic**: invented issuers and CUSIPs | The fuzzy match and the exercises |
+| `issuers.csv` and `holdings.csv` | **Synthetic**: invented issuers and CUSIPs | The fuzzy match, the exercises, and Day 2 |
+| `ratings.csv` | Each rating's place on a scale | Day 2 |
+| A saved run from Course 8 | An AI agent's recorded steps on the synthetic holdings | Day 2 |
 | `fomc_statements.csv` | Public, Federal Reserve | The word cloud |
 | The broker's email, the term sheet PDF, and the blotter | **Synthetic**, written by the notebook's own cells and deleted at the end | 1.3 and 1.4 |
 

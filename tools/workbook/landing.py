@@ -47,7 +47,7 @@ STAGES = [
         ("Course 10", "Implementing RAG", "course10_rag"),
         ("Bonus", "Your Own Coding Agent", "course_bonus_coding_agent")]),
 ]
-# the two one-day bonuses: Python Tricks after Course 1, the coding agent at the end
+# the two bonuses: Python Tricks after Course 1, the coding agent at the end. Each is a day or two, so no weeks
 BONUSES = {"course01b_python_tricks", "course_bonus_coding_agent"}
 STEPS = [
     ("STEP 1", "Setup", "Colab in your browser, or Python and VS Code on Windows."),
@@ -66,7 +66,7 @@ INSIDE = [
 
 # ---------------------------------------------------------------- the numbers, counted from the repo
 def weeks_of(folder: str) -> int:
-    """A course's length in weeks. Each bonus is one day, so it counts as none."""
+    """A course's length in weeks. A bonus is a day or two, so it counts as none."""
     return 0 if folder in BONUSES else len(list((REPO / folder).glob("week*")))
 
 
@@ -168,7 +168,8 @@ def hero(facts: dict) -> str:
 
 def length_of(course: dict) -> tuple:
     """A course's length as two short facts."""
-    return ((f'{course["weeks"]} WEEKS' if course["weeks"] else "1 DAY"),
+    days = course["notebooks"]  # a bonus has one notebook a day
+    return ((f'{course["weeks"]} WEEKS' if course["weeks"] else f'{days} DAY{"" if days == 1 else "S"}'),
             f'{course["notebooks"]} NOTEBOOK{"" if course["notebooks"] == 1 else "S"}')
 
 
@@ -205,7 +206,8 @@ def series_map(facts: dict) -> str:
     rows = ""
     for place, (name, short, held, held_courses) in enumerate(STAGES, start=1):
         span = sum(weeks_of(folder) for label, title, folder in held_courses)
-        length = f"{span} WEEKS" + (" AND A DAY" if any(label == "Bonus" for label, title, folder in held_courses) else "")
+        days = sum(notebooks_of(folder) for label, title, folder in held_courses if folder in BONUSES)
+        length = f"{span} WEEKS" + {0: "", 1: " AND A DAY"}.get(days, f" AND {days} DAYS")
         cards = then.join(f'<div class="card"><span class="label">{escape(label.upper())}</span>'
                           f'<span class="name">{escape(title)}</span></div>' for label, title, folder in held_courses)
         rows += (f'<div class="row"><div class="stage-name"><span class="no">STAGE {place}</span>'
