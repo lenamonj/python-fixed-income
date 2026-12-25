@@ -17,10 +17,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # tools/, for note
 
 from notebook_header import workbook_plan  # noqa: E402
 from workbook import components as c  # noqa: E402
-from workbook.apply import COUNT_WORDS, NUMBERED, Drawer, heading_of, route_cell  # noqa: E402
+from workbook.apply import COUNT_WORDS, NUMBERED, Drawer, count_exercises, heading_of, route_cell  # noqa: E402
+from workbook.cells import MINUTES_AN_EXERCISE  # noqa: E402
 
 TRACKER = re.compile(r"^!\[Section (\d+) of (\d+)\. .*? About (\d+) minutes?\.\]\(")
 TIME = re.compile(r"\*\*Time\.\*\* About (\d+) minutes for the lesson(?:, then about (\d+) for the (\w+) exercises\.)?")
+# a project measured in sittings says its minutes this way (apply.route_cell)
+READING = re.compile(r"The minutes on each section, about (\d+) in all")
 
 
 def read_route(notebook: Path) -> dict:
@@ -42,12 +45,16 @@ def read_route(notebook: Path) -> dict:
     if not heads or len(heads) != int(TRACKER.match(cells[at + 1].source).group(2)):
         raise LookupError(f"{notebook.name}: the trackers do not match their count")
     stops = [tuple(head.split(" ", 1)) if re.match(NUMBERED[3:], head) else (str(k), head) for k, head in enumerate(heads, start=1)]
-    time = TIME.search(source)
+    time = TIME.search(source) or READING.search(source)
     if not time or int(time.group(1)) != sum(minutes):
         raise LookupError(f"{notebook.name}: the Time line does not match the trackers' {sum(minutes)} minutes")
-    word = time.group(3)
-    exercises = 0 if word is None else (COUNT_WORDS.index(word) if word in COUNT_WORDS else int(word))
-    practice = int(time.group(2) or 0)
+    if time.re is READING:
+        exercises = count_exercises(cells)
+        practice = MINUTES_AN_EXERCISE * exercises
+    else:
+        word = time.group(3)
+        exercises = 0 if word is None else (COUNT_WORDS.index(word) if word in COUNT_WORDS else int(word))
+        practice = int(time.group(2) or 0)
     return {"nb": nb, "at": at, "label": label, "figure": figure, "stops": stops, "minutes": minutes,
             "practice": practice, "exercises": exercises}
 

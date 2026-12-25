@@ -4,12 +4,16 @@ The standard itself is in COURSE1_SPEC.md under "The notebook standard". Jeff, 2
 standardization we are following otherwise it shows we are not professional".
 """
 import re
+import sys
 from pathlib import Path
 
 import nbformat
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "tools"))
+from workbook.explain import gaps  # noqa: E402
+
 COURSES = ["course01_python_foundations", "course02_bond_math", "course03_market_data", "course04_machine_learning", "course05_advanced_ml"]
 TEACHING = sorted(
     path for course in COURSES for path in (REPO / course).glob("week*/day*/*.ipynb")
@@ -278,3 +282,10 @@ def test_stories_sit_in_a_cell_of_their_own(path):
     for source in markdown(path):
         if re.search(r"^> \*{0,2}STORY", source, re.M):
             assert all(line.startswith(">") or not line.strip() for line in source.split("\n")), source[:80]
+
+
+@pytest.mark.parametrize("path", TEACHING, ids=ids)
+def test_every_demo_cell_is_explained_under_it(path):
+    """Jeff, 2026-12-25: one plain explanation directly under each code cell, never a summary after several."""
+    cells = nbformat.read(path, as_version=4).cells
+    assert not [cells[i].source[:80] for i in gaps(cells)]

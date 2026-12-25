@@ -182,6 +182,9 @@ def apply_header(notebook_path: Path, week: int, day: int, title: str, course: i
     if course not in COURSES:
         raise ValueError(f"course must be one of {list(COURSES)}, not {course}")
     nb = nbformat.read(notebook_path, as_version=4)
+    # a plain explanation directly under every demo code cell (Jeff, 2026-12-25)
+    from workbook.explain import insert
+    insert(nb.cells, notebook_path)
     # GitHub centres markdown tables: every table becomes a left-aligned HTML table (Jeff, 2026-10-25)
     # running text loses its bullets and takes one sentence to a paragraph (Jeff, 2026-11-01)
     # a cell tagged markdown-example shows the student real markdown, so it is kept exactly as typed
