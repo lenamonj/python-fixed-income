@@ -2139,6 +2139,37 @@ RUNS = by_id = None
 
 
 
+# a short name for each question, taken from its own words
+NAMES = {
+    "q01": "the bond's DV01",
+    "q02": "the bond's price",
+    "q03": "the book's market value",
+    "q04": "the Financials DV01",
+    "q05": "the book's DTS",
+    "q06": "the largest position DV01",
+    "q07": "a bond's spread duration",
+    "q08": "a bond not in the file",
+    "q09": "the 10 Yr yield",
+    "q10": "the 10 Yr's change",
+    "q11": "the 2s10s slope",
+    "q12": "the high yield spread",
+    "q13": "the 2026 statement count",
+    "q14": "a date not in the file",
+    "q15": "Boyd's coverage ratio",
+    "q16": "Boyd's change of control",
+    "q17": "Lamar's leverage ratio",
+    "q18": "the Trustee's fee",
+    "q19": "a judgement on value",
+    "q20": "the memo's bond count",
+}
+
+
+# a table as you read it: each question by its name, not its id
+def named(table):
+    """The table with its id column replaced by the question's name."""
+    return table.assign(id=table["id"].map(NAMES)).rename(columns={"id": "question"})
+
+
 # Day 4's figure check on those results: one row a figure, which passes only when all three tests pass
 def check_figures_day13(answer, run):
     """One row per figure; a figure passes when it is cited and its value and unit match."""
