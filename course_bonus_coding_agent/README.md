@@ -53,7 +53,7 @@ The Bonus course runs in the same `.venv` as Courses 1 to 10.
 | **Nothing new to install** | Every library this notebook uses is already in Course 9's environment. If you installed Course 9, you are done. If not, run the install line below. |
 | **No key needed** | Every request replays the course's saved response, and no cell reads a key. |
 | **Your OpenAI key, to go live** | The notebook's section "Your Own Key, for Live Answers" gives the two lines that make a live client from `my_bondmath\.env` or from Colab's Secrets panel. A live answer can differ from the saved one, and each request is billed to your own account. |
-| **Your Hugging Face account** | The one from Course 9's Day 1, with its write token in `my_bondmath\.env`. The Space is the last step, typed on your own machine, and nothing else in the notebook needs the account. |
+| **Your Hugging Face account** | The one from Course 9's Day 1, with its token in `my_bondmath\.env`. The Space is the last step, typed on your own machine, and nothing else in the notebook needs the account. |
 | **Or use Colab** | Open the notebook in the [course map](#course-map) and click the **Open in Colab** badge. Colab's Gradio version can differ from the pin, so the chat page's parts may differ there. |
 
 ```powershell
