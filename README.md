@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="assets/readme/landing/hero.png" width="830" alt="Python for Fixed Income, the series: 12 courses and two bonuses, from zero. From your first line of code to your own AI agents. Every lesson is a fixed income problem. The courses sit on one curve in four stages: Foundations, Machine learning, Language models and agents, Build and ship. 199 notebooks, 35 weeks, free. Created by Jeff Lenamon.">
+<img src="assets/readme/landing/hero.png" width="830" alt="Python for Fixed Income, the series: 12 courses and two bonuses, from zero. From your first line of code to your own AI agents. Every lesson is a fixed income problem. The courses sit on one curve in four stages: Foundations, Machine learning, Language models and agents, Build and ship. 202 notebooks, 35 weeks, free. Created by Jeff Lenamon.">
 
 **[Start here](#start-here)** &nbsp;·&nbsp; **[The courses](#the-courses)** &nbsp;·&nbsp; **[How a day works](#how-a-day-works)** &nbsp;·&nbsp; **[Coming from Excel](#coming-from-excel)**
 
-<img src="assets/readme/landing/numbers.png" width="830" alt="199 notebooks, with worked solutions. 396 Excel comparisons, formula by formula. 35 weeks, one notebook a day. $0 to take, and no key needed to run.">
+<img src="assets/readme/landing/numbers.png" width="830" alt="202 notebooks, with worked solutions. 396 Excel comparisons, formula by formula. 35 weeks, about 7 hours a week. $0 to take, and no key needed to run.">
 
 [![Python 3.13](https://img.shields.io/badge/Python-3.13-17807F?style=for-the-badge&labelColor=0E1B2E&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Runs on Windows and Google Colab](https://img.shields.io/badge/Runs_on-Windows%20%7C%20Google%20Colab-17807F?style=for-the-badge&labelColor=0E1B2E)](#run-in-google-colab-with-nothing-to-install)
@@ -32,7 +32,11 @@ Three notebooks to begin, in this order. If you choose Colab, there is nothing t
 <a href="course01_python_foundations/week1/day1/01_python_for_fixed_income_intro.ipynb"><img src="assets/readme/landing/step3.png" width="32%" alt="Step 3: Day 1, Introduction. The first full lesson, on a desk of four bonds."></a>
 </p>
 
-[Setup](course01_python_foundations/setup/setup_your_computer.ipynb) has a picture of every step. After Day 1, follow the [Course 1 map](course01_python_foundations/README.md#course-map), one notebook a day.
+[Setup](course01_python_foundations/setup/setup_your_computer.ipynb) has a picture of every step. After Day 1, follow the [Course 1 map](course01_python_foundations/README.md#course-map).
+
+**How long it takes.** Most notebooks take an hour to an hour and a half with their exercises. The whole series is about 250 hours, or 35 weeks at about seven hours a week.
+
+**Already use pandas at work?** Try the [Course 1 project](course01_python_foundations/week4/day5/course1_project.ipynb) first. If it goes smoothly, read [The Python You Will Meet Later](course01b_python_tricks/week1/day1b/01b_the_python_you_will_meet_later.ipynb) and start at [Course 2](course02_bond_math/README.md). If it does not, the parts that slow you down tell you which days of Course 1 to take.
 
 ## The courses
 
@@ -48,7 +52,7 @@ Three notebooks to begin, in this order. If you choose Colab, there is nothing t
 | | Course | Weeks | What you build |
 |:---:|:---|:---:|:---|
 | **1** | [Python Foundations](course01_python_foundations/README.md) | 4 | A month-end review of a holdings extract: cleaned, checked against its control totals, compared with its benchmark, and written to Excel |
-| **Bonus** | [Python Tricks for the Desk](course01b_python_tricks/README.md) | 2 days | Sixteen desk jobs in a few lines each, from a QR code and a live Treasury curve to a CUSIP check digit, then a look ahead: a model you train and an AI agent you check |
+| **Bonus** | [Python Tricks for the Desk](course01b_python_tricks/README.md) | 3 days | Sixteen desk jobs in a few lines each, from a QR code and a live Treasury curve to a CUSIP check digit; the extra Python the later courses use; and a look ahead: a model you train and an AI agent you check |
 | **2** | [Bond Math](course02_bond_math/README.md) | 3 | Your own bond math module, tested against Excel, and a risk report on a whole book: duration, DV01, convexity, spread, and DTS |
 | **3** | [Market Data and Time Series](course03_market_data/README.md) | 3 | A daily market snapshot from a vendor extract you test, clean, and reconcile, written to HTML and Excel |
 | **4** | [Machine Learning](course04_machine_learning/README.md) | 3 | Three models compared on a public file of company statements, each tested on rows it never saw |
@@ -69,11 +73,13 @@ Every route starts with the same five courses, because what comes after is built
 
 | Route | Take, in this order | You finish with |
 |:---|:---|:---|
-| **AI and agents** | 1, 2, 3, 4, 5, then 7, 8, 9, 10 and the coding agent | A desk of agents, put online, and a tool that answers questions from filings and cites the page |
+| **AI and agents** | 1, 2, 3, 4, 5, three notebooks of 6, then 7, 8, 9, 10 and the coding agent | A desk of agents, put online, and a tool that answers questions from filings and cites the page |
 | **Quant and risk** | 1, 2, 3, 4, 5, then 5B and 5C | Models of time series, defaults and credit losses, each tested on data it never saw |
 | **Everything** | The table above, top to bottom | All of it, neural networks included |
 
-The AI route leaves out Courses 5B, 5C and 6. The later courses mention them in passing and never need them, and you can come back for them at any time. Python Tricks for the Desk is a day off from the route: take it whenever you want one.
+Course 7 opens up language models, so the AI route takes three notebooks of Course 6 first: [Your First Neuron](course06_neural_networks/week1/day0/0_your_first_neuron.ipynb), [Backpropagation by Hand, Then PyTorch](course06_neural_networks/week1/day3b/03b_backpropagation_by_hand_then_pytorch.ipynb) and [Build a Small Transformer](course06_neural_networks/week3/day3b/13b_build_a_small_transformer.ipynb). It leaves out the rest of Course 6, and Courses 5B and 5C, and you can come back for them at any time.
+
+On every route, read one notebook of the first bonus before Course 4: [The Python You Will Meet Later](course01b_python_tricks/week1/day1b/01b_the_python_you_will_meet_later.ipynb). The later courses use what it teaches. The bonus's other two notebooks are a break: take them whenever you want one.
 
 ### A look inside
 
@@ -170,7 +176,7 @@ Every issuer, ticker, CUSIP, price, position, and trade in the portfolio files i
 
 ## License
 
-Code is under the [MIT License](LICENSE). Written content, slide overviews, and videos are under [CC BY 4.0](LICENSE-CONTENT): share and adapt them, including commercially, with credit. Public data files keep their own terms, and the fonts in `assets/fonts` are under the SIL Open Font License.
+Code is under the [MIT License](LICENSE). Written content and slide overviews are under [CC BY 4.0](LICENSE-CONTENT): share and adapt them, including commercially, with credit. Public data files keep their own terms, and the fonts in `assets/fonts` are under the SIL Open Font License.
 
 <p align="center">
 <a href="course01_python_foundations/setup/setup_your_computer.ipynb"><img src="assets/readme/landing/next.png" width="830" alt="Start with Step 1, Setup: get your computer ready. Colab in your browser, or Python and VS Code on Windows."></a>

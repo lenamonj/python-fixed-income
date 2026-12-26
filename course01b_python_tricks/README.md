@@ -22,7 +22,10 @@ You pull today's Treasury curve straight from treasury.gov, turn a year of curve
 You match a misspelled issuer, find the CUSIPs in a broker's email and test their check digits, count settlement days around a holiday, make a synthetic blotter, and read the terms out of a PDF.
 Then you do the Command Prompt's jobs from Python, race a loop against NumPy, and turn an FOMC statement into a word cloud.
 
-On the second day you look ahead at the rest of the series: you train a machine learning model on 150 bonds, invent a bond for it, and check an AI agent's answer.
+Day 1b is the one to read before Course 4.
+It teaches the Python that the later courses use and Course 1 did not need: comprehensions for dictionaries, `yield`, decorators, inheritance, dataclasses, and logging.
+
+On Day 2 you look ahead at the rest of the series: you train a machine learning model on 150 bonds, invent a bond for it, and check an AI agent's answer.
 
 **The point is not to master each library today. The point is to know it exists, so that the next time the desk needs the job done, you know where to look.**
 
@@ -43,7 +46,7 @@ The bonus runs in the same `.venv` as Course 1.
 | **Install the new libraries** | If you installed the series' `requirements.txt`, you are done. If you installed Course 1 alone, run the line below. |
 | **No key needed** | Every source is in the repo or is a free download with no account. |
 | **An internet connection** | Two tricks reach the web: today's curve from treasury.gov, and the lookup and timing of treasury.gov in section 1.5. With no connection, the curve falls back to the repo's file. |
-| **Or use Colab** | Open either notebook in the [course map](#course-map) and click the **Open in Colab** badge. The first cell of Day 1 installs what Colab lacks, and the voice trick uses a free Google voice there, because Colab has no Windows voices. |
+| **Or use Colab** | Open any notebook in the [course map](#course-map) and click the **Open in Colab** badge. The first cell of Day 1 installs what Colab lacks, and the voice trick uses a free Google voice there, because Colab has no Windows voices. |
 
 ```powershell
 Set-Location "$HOME\projects\python-fixed-income"

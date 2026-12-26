@@ -184,7 +184,7 @@ def numbers(facts: dict) -> str:
     """Four facts about the series on one plate."""
     shown = [(str(facts["notebooks"]), "NOTEBOOKS", "With worked solutions."),
              (str(facts["excel"]), "EXCEL COMPARISONS", "Formula by formula."),
-             (str(facts["weeks"]), "WEEKS", "One notebook a day."),
+             (str(facts["weeks"]), "WEEKS", "About 7 hours a week."),
              ("$0", "TO TAKE", "No key needed to run.")]
     return '<div class="pfi land numbers">' + "".join(
         f'<div class="fact"><span class="n">{escape(n)}</span><span class="what">{escape(what)}</span>'

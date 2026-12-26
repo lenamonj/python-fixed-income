@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="../README.md"><img src="../assets/readme/landing/course09_deployment.png" width="830" alt="Python for Fixed Income. Course 9: Deployment. 3 weeks, 15 notebooks, free. Stage 4 of 4, Build and ship. Created by Jeff Lenamon."></a>
+<a href="../README.md"><img src="../assets/readme/landing/course09_deployment.png" width="830" alt="Python for Fixed Income. Course 9: Deployment. 3 weeks, 16 notebooks, free. Stage 4 of 4, Build and ship. Created by Jeff Lenamon."></a>
 
 [![Python](https://img.shields.io/badge/Python-3.13-17807F?style=for-the-badge&labelColor=0E1B2E&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Google%20Colab-17807F?style=for-the-badge&labelColor=0E1B2E)](../README.md#run-in-google-colab-with-nothing-to-install)
@@ -51,7 +51,7 @@ Five habits run through all of it.
 You need Course 8, or the same ground: Course 2's bond math, Course 3's `.env` file and its rule that a key is never printed, Course 4's same-day 30 Yr task, and Course 8's credit desk and its saved runs.
 This is the ninth course in [Python for Fixed Income](../README.md).
 
-Status: <!-- count:ready -->15<!-- /count --> of <!-- count:total -->15<!-- /count --> notebooks are ready: 14 teaching notebooks and the capstone.
+Status: <!-- count:ready -->16<!-- /count --> of <!-- count:total -->16<!-- /count --> notebooks are ready: 15 teaching notebooks and the capstone.
 
 > This course is educational content created in a personal capacity. Nothing here is investment advice or a recommendation to buy or sell any security. All portfolio data is synthetic.
 
@@ -119,6 +119,7 @@ Deploying anything at work goes through your firm's own process: Vercel's Hobby 
 | 2 | [Branches and Pull Requests](week1/day2/02_branches_and_pull_requests.ipynb) | Change the week's bond file on branches, get past a refused push with a merge commit, settle a conflict by reading both sides, open a pull request and size it by its diff before reading its words, catch an assistant's edit that changes a default, then squash and delete the finished branches here and on the remote | Ready |
 | 3 | [CI With GitHub Actions](week1/day3/03_ci_with_github_actions.ipynb) | Write a workflow that tests the week's bond on two Pythons on every push, read it back as YAML and as a table of steps, find the step that stopped each of the course's two red runs and time the green one, catch the values YAML reads another way, store one line ending by rule, and see what GitHub's mask hides from a run's log | Ready |
 | 4 | [What the Server Installs](week1/day4/04_what_the_server_installs.ipynb) | Measure the course environment from pip's own records, read a file's imports without running it and turn them into pinned requirement lines, follow one line to every distribution it installs and size the bond service and the desk, compare this laptop's sizes with a Linux server's, check a requirements file for ranges, Windows-only lines and repeats, find which libraries refuse an older Python, and choose how the desk ships against a host's limit | Ready |
+| 4b | [Code Like a Professional](week1/day4b/04b_code_like_a_professional.ipynb) | Step through a wrong bond price with a debugger, let a linter and a formatter read a messy file, turn copied checks into one table of ten named tests, and make the file a package that any notebook can import | Ready |
 | 5 | [Case Study: Bond Math Through CI](week1/day5/05_case_study_bondmath_through_ci.ipynb) | Read the test repository's run history as a table and a pass rate, follow a pull request that changes DV01 from its red checks on two Pythons to the numbers in its log and its merge, price the week's bond between coupon dates to compare DV01 on the dirty and the clean price, add a test for the DV01 convention, squash and tag v1.0, and read what a branch rule adds to a green run | Ready |
 
 ### Week 2: Serving

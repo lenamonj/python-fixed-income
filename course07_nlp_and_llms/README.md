@@ -44,7 +44,8 @@ Five habits run through all of it.
 | **The same answer on every run** | One seed, `SEED = 42`, one thread for the maths libraries and PyTorch, both models loaded at pinned revisions, and each list of texts embedded once. Week 3 replays the course's saved responses, so a run with no key prints exactly what the saved notebook shows. |
 | **Describe, never judge** | Every output has a plain name, said once: the item the model assigns, a cosine, a cluster and its count, the response, the extracted value. Case studies and the capstone end with what the work shows and where it fails, not with a recommendation. |
 
-You need Course 6, or the same ground: Course 3's JSON, `.env` file, and Colab Secrets, Course 4's pipelines, logistic regression, the confusion matrix, walk-forward scoring, K-means, and PCA, and Course 5's class weights and bootstrap intervals.
+You need three notebooks of [Course 6](../course06_neural_networks/README.md): Your First Neuron, Backpropagation by Hand, Then PyTorch, and Build a Small Transformer.
+You also need Course 3's JSON, `.env` file, and Colab Secrets, Course 4's pipelines, logistic regression, the confusion matrix, walk-forward scoring, K-means, and PCA, and Course 5's class weights and bootstrap intervals.
 Course 7 sits between Course 6 and Course 8 in [Python for Fixed Income](../README.md).
 
 Status: <!-- count:ready -->16<!-- /count --> of <!-- count:total -->16<!-- /count --> notebooks are ready: 15 teaching notebooks and the capstone.

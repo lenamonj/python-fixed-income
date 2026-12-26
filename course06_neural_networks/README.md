@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="../README.md"><img src="../assets/readme/landing/course06_neural_networks.png" width="830" alt="Python for Fixed Income. Course 6: Neural Networks. 3 weeks, 21 notebooks, free. Stage 2 of 4, Machine learning. Created by Jeff Lenamon."></a>
+<a href="../README.md"><img src="../assets/readme/landing/course06_neural_networks.png" width="830" alt="Python for Fixed Income. Course 6: Neural Networks. 3 weeks, 22 notebooks, free. Stage 2 of 4, Machine learning. Created by Jeff Lenamon."></a>
 
 [![Python](https://img.shields.io/badge/Python-3.13-17807F?style=for-the-badge&labelColor=0E1B2E&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Google%20Colab-17807F?style=for-the-badge&labelColor=0E1B2E)](../README.md#run-in-google-colab-with-nothing-to-install)
@@ -46,7 +46,7 @@ Five habits run through all of it.
 You need Course 5, or the same ground: train, validation, and test rows, five folds, thresholds from out-of-fold outputs, early stopping on stopping rows, class weights, bootstrap intervals, and LightGBM; and for week 3, Course 5B's development and held-out years and its walk-forward folds.
 Course 6 follows Course 5C in [Python for Fixed Income](../README.md).
 
-Status: <!-- count:ready -->20<!-- /count --> of <!-- count:total -->20<!-- /count --> notebooks and the capstone are ready.
+Status: <!-- count:ready -->21<!-- /count --> of <!-- count:total -->21<!-- /count --> notebooks and the capstone are ready.
 
 > This course is educational content created in a personal capacity. Nothing here is investment advice or a recommendation to buy or sell any security. All portfolio data is synthetic.
 
@@ -100,6 +100,7 @@ Every teaching day has a slider to move, with a still picture under it for where
 | 3 | [Hidden Layers and Activations](week1/day3/03_hidden_layers_and_activations.ipynb) | Compute sigmoid, tanh and ReLU and their slopes, place two hinges by hand, read what four fitted units add, count each layer's weights and biases, and keep a bigger network only when it beats the seed's range | Ready |
 | 3b | [Backpropagation by Hand, Then PyTorch](week1/day3b/03b_backpropagation_by_hand_then_pytorch.ipynb) | Follow the blame for one wrong answer back through a hidden layer by hand, train the same kind of network in NumPy and watch its border bend, then get the same numbers from PyTorch | Ready |
 | 4 | [Batch Size, Epochs, and Loss Curves](week1/day4/04_batch_size_epochs_and_loss_curves.ipynb) | Count the steps in an epoch at any batch size, run Model 5 for 100 epochs and read its two loss curves, let early stopping end the fit and rewind to the best epoch, fan out batch gradients and refit four batch sizes, and measure how far the seed alone moves the score | Ready |
+| 4b | [PyTorch in Practice](week1/day4b/04b_pytorch_in_practice.ipynb) | Feed a network from a `DataLoader`, score it with the right switches, keep its best epoch, save it so another program gets the same answer, pick up a stopped run, and run the same code on a CPU or a GPU | Ready |
 | 5 | [Case Study: A First Network on Credit Card Default](week1/day5/05_case_study_a_first_network_on_credit_card_default.ipynb) | Test four one-setting changes to Model 5 against the seed's own spread on a specification curve, give all 18,000 training accounts an out-of-fold output from a fold loop, set a recall-0.70 threshold without a validation account, score the network once beside the logistic regression and LightGBM with separate and paired bootstrap intervals, and find the defaults every model misses | Ready |
 
 ### Week 2: Training

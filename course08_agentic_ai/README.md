@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="../README.md"><img src="../assets/readme/landing/course08_agentic_ai.png" width="830" alt="Python for Fixed Income. Course 8: Implementing Agentic AI. 3 weeks, 17 notebooks, free. Stage 3 of 4, Language models and agents. Created by Jeff Lenamon."></a>
+<a href="../README.md"><img src="../assets/readme/landing/course08_agentic_ai.png" width="830" alt="Python for Fixed Income. Course 8: Implementing Agentic AI. 3 weeks, 18 notebooks, free. Stage 3 of 4, Language models and agents. Created by Jeff Lenamon."></a>
 
 [![Python](https://img.shields.io/badge/Python-3.13-17807F?style=for-the-badge&labelColor=0E1B2E&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Google%20Colab-17807F?style=for-the-badge&labelColor=0E1B2E)](../README.md#run-in-google-colab-with-nothing-to-install)
@@ -48,7 +48,7 @@ Five habits run through all of it.
 You need Course 7, or the same ground: Course 2's bond math, Course 3's key habits and FRED conventions, Course 4's precision and recall, and Course 7's first LLM request, replay, pydantic schemas, sentence embeddings and the three indentures.
 Course 8 sits between Course 7 and Course 9 in [Python for Fixed Income](../README.md).
 
-Status: <!-- count:ready -->17<!-- /count --> of <!-- count:total -->17<!-- /count --> notebooks are ready: 16 teaching notebooks and the capstone.
+Status: <!-- count:ready -->18<!-- /count --> of <!-- count:total -->18<!-- /count --> notebooks are ready: 17 teaching notebooks and the capstone.
 
 > This course is educational content created in a personal capacity. Nothing here is investment advice or a recommendation to buy or sell any security. All portfolio data is synthetic.
 
@@ -154,6 +154,7 @@ Day 13 reads twenty of the desk's runs back from their saved files as data, and 
 | 2 | [Memory and State](week3/day2/12_memory_and_state.ipynb) | The PM's 10 Yr question and a follow-up that names no tenor, a run's state read as its list of items, the follow-up asked inside a session and its request bodies set beside a list carried by hand on a hash chain, the history's prompt tokens counted on every request, tool values kept in a SQLite desk memory with their date and source and recalled by date on a lookup map, a memory line sent to an agent with no tools and each figure checked for a tool request of its run on a provenance graph, a session read back with a limit, and both kinds of memory drawn as a data flow and priced in US dollars | Ready |
 | 3 | [Evals](week3/day3/13_evals.ipynb) | Twenty saved runs of the desk graded against answer keys computed from the files first, a grader of five checks tested on runs whose right grade is known, every failed run read and named by its kind, a one-sentence prompt change rerun on the rows it touches and on control rows, and each row's tokens and US dollars set beside its grade | Ready |
 | 4 | [Guardrails and Cost Control](week3/day4/14_guardrails_and_cost_control.ipynb) | Refuse questions in code before any request with an input guardrail, check answers with an output guardrail, follow a planted memo line through a run, cap a run with a budget, and price every stop in requests and US$ | Ready |
+| 4b | [An Agent That Asks First](week3/day4b/14b_an_agent_that_asks_first.ipynb) | Show an answer while it is being written, stop an agent before it changes anything, approve or refuse its exact request, resume a saved run the next morning, and choose what it may do alone, by hand and on the Agents SDK | Ready |
 | 5 | [Course 8 Capstone](week3/day5/course8_capstone.ipynb) | The last two FOMC statements found by date and every key written before a request, nine tools behind saved schemas with an allow-list for each specialist, three specialists, an orchestrator and a router behind an input guardrail, one morning brief whose three sections never meet with every figure, quote and name checked in code, the prompts frozen before ten held-back questions run once and graded, the refused rows sent with the prompt alone, and the whole capstone priced against a budget written first. A [worked version](week3/day5/course8_capstone_solutions.ipynb) sits beside it | Ready |
 
 <!-- map:end -->
