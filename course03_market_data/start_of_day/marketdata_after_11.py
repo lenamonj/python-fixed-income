@@ -284,6 +284,7 @@ def last_per_period(data: pd.Series | pd.DataFrame, freq: str) -> pd.Series | pd
     Units: unchanged. Convention: freq "W-FRI" is the week ending Friday, "ME" the calendar month.
     September 2026 is labelled 2026-09-30, and Good Friday 2025's week Thursday 2025-04-17;
     pandas' resample(freq).last() labels by the period end instead.
+    The last period may still be open: its row is then the latest observation, not a close.
     A Series must have no missing values; a DataFrame's empty cells stay NaN.
     Raises ValueError for any other freq, or for dates that are not unique and ascending.
     """
@@ -496,8 +497,10 @@ def rolling_zscore(series: pd.Series, window: int = 252) -> pd.Series:
     # the trailing window's mean and sample standard deviation, today included
     mean = series.rolling(window, min_periods=window).mean()
     std = series.rolling(window, min_periods=window).std(ddof=1)
-    # a flat window has no spread to measure against: NaN, never a division by zero
-    return (series - mean) / std.where(std != 0)
+    # a flat window has no spread to measure against: NaN. Its highest value equals its lowest,
+    # tested at nine decimals; pandas' std of a flat window can be a speck above 0
+    rows = series.round(9).rolling(window, min_periods=window)
+    return (series - mean) / std.where(rows.max() != rows.min())
 
 
 def _at_15_digits(series: pd.Series) -> pd.Series:

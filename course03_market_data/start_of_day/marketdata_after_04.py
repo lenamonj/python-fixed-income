@@ -284,6 +284,7 @@ def last_per_period(data: pd.Series | pd.DataFrame, freq: str) -> pd.Series | pd
     Units: unchanged. Convention: freq "W-FRI" is the week ending Friday, "ME" the calendar month.
     September 2026 is labelled 2026-09-30, and Good Friday 2025's week Thursday 2025-04-17;
     pandas' resample(freq).last() labels by the period end instead.
+    The last period may still be open: its row is then the latest observation, not a close.
     A Series must have no missing values; a DataFrame's empty cells stay NaN.
     Raises ValueError for any other freq, or for dates that are not unique and ascending.
     """

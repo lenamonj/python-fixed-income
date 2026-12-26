@@ -403,6 +403,12 @@ def test_zscore_nan_when_flat():
     # windows ending on the third and fourth rows are flat: no z-score
     assert z.iloc[:4].isna().all()
     assert z.iloc[4:].notna().all()
+    # two real ones where pandas' own std is a speck above 0: the 3 Mo at 3.78 percent for three
+    # rows to 2026-06-05, and 2s10s, binary tails and all, at 55 bp for three rows to 2025-12-01
+    three_month = md.rolling_zscore(read_treasury()["3 Mo"], window=3)
+    assert three_month.loc[["2026-06-05"]].isna().all()
+    slope = md.rolling_zscore(ten_year_and_2s10s()["2s10s"], window=3)
+    assert slope.loc[["2025-12-01"]].isna().all()
 
 
 def test_zscore_no_lookahead():

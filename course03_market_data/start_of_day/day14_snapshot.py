@@ -50,16 +50,16 @@ def curve_chart(curve: pd.DataFrame, as_of: pd.Timestamp, previous: pd.Timestamp
 
 def spread_chart(recent: pd.DataFrame) -> Figure:
     """The two synthetic spreads over the rows of `recent`, the last 252 market days."""
-    figure = Figure(figsize=(7, 3.5))
-    axes = figure.subplots()
-    # one line a spread, both in bp
-    axes.plot(recent.index, recent["ig_spread_bp"], label="Investment grade (synthetic)")
-    axes.plot(recent.index, recent["hy_spread_bp"], label="High yield (synthetic)")
-    axes.set_title("Synthetic credit spreads, the last 252 market days (invented, not an index)")
-    axes.set_ylabel("Spread (bp)")
-    axes.legend()
-    # the date labels tilted, so they do not overlap
-    figure.autofmt_xdate()
+    figure = Figure(figsize=(7, 4.5))
+    # one panel a spread, each on its own scale in bp
+    top, bottom = figure.subplots(2, 1, sharex=True)
+    top.plot(recent.index, recent["ig_spread_bp"], label="Investment grade (synthetic)")
+    bottom.plot(recent.index, recent["hy_spread_bp"], label="High yield (synthetic)")
+    top.set_title("Synthetic credit spreads, the last 252 market days (invented, not an index)")
+    for axes in (top, bottom):
+        axes.set_ylabel("Spread (bp)")
+        axes.legend()
+    figure.autofmt_xdate()  # the date labels tilted, so they do not overlap
     figure.tight_layout()
     return figure
 

@@ -1,4 +1,5 @@
 # secrets: your .env holds real keys and is never committed
+*.env
 .env
 # downloaded data and databases: rebuilt, never part of the record
 cache/
