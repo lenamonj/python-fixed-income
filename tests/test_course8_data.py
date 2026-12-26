@@ -114,7 +114,7 @@ def _keys(value):
 def test_agent_runs() -> None:
     folders = sorted(RUNS.glob("day*")) if RUNS.is_dir() else []
     for folder in folders:
-        day = int(folder.name[3:])
+        day = int(folder.name[3:5])  # day07b shares Day 7's budget
         files = sorted(folder.glob("*.json"))
         assert len(files) <= REQUEST_BUDGET[day] + 10, folder.name
         assert all(p.suffix == ".json" for p in folder.iterdir()), folder.name

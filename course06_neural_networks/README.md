@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="../README.md"><img src="../assets/readme/landing/course06_neural_networks.png" width="830" alt="Python for Fixed Income. Course 6: Neural Networks. 3 weeks, 16 notebooks, free. Stage 2 of 4, Machine learning. Created by Jeff Lenamon."></a>
+<a href="../README.md"><img src="../assets/readme/landing/course06_neural_networks.png" width="830" alt="Python for Fixed Income. Course 6: Neural Networks. 3 weeks, 18 notebooks, free. Stage 2 of 4, Machine learning. Created by Jeff Lenamon."></a>
 
 [![Python](https://img.shields.io/badge/Python-3.13-17807F?style=for-the-badge&labelColor=0E1B2E&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Google%20Colab-17807F?style=for-the-badge&labelColor=0E1B2E)](../README.md#run-in-google-colab-with-nothing-to-install)
@@ -46,7 +46,7 @@ Five habits run through all of it.
 You need Course 5, or the same ground: train, validation, and test rows, five folds, thresholds from out-of-fold outputs, early stopping on stopping rows, class weights, bootstrap intervals, and LightGBM; and for week 3, Course 5B's development and held-out years and its walk-forward folds.
 Course 6 follows Course 5C in [Python for Fixed Income](../README.md).
 
-Status: <!-- count:ready -->15<!-- /count --> of <!-- count:total -->15<!-- /count --> notebooks and the capstone are ready.
+Status: <!-- count:ready -->17<!-- /count --> of <!-- count:total -->17<!-- /count --> notebooks and the capstone are ready.
 
 > This course is educational content created in a personal capacity. Nothing here is investment advice or a recommendation to buy or sell any security. All portfolio data is synthetic.
 
@@ -57,7 +57,7 @@ Course 6 runs in the same `.venv` as Courses 1 to 5C.
 
 | Step | What to do |
 |:---|:---|
-| **Install the course's packages** | With the course's `.venv` active, run the install line below. It adds TensorFlow and Keras to Course 5's libraries and changes none of the versions they share. TensorFlow is large: the download is about 350 MB and it takes about 1.5 GB once installed, so allow time and disk space. |
+| **Install the course's packages** | With the course's `.venv` active, run the install line below. It adds TensorFlow, Keras and PyTorch to Course 5's libraries and changes none of the versions they share. TensorFlow is large: the download is about 350 MB and it takes about 1.5 GB once installed, so allow time and disk space. |
 | **If `import tensorflow` fails** | If the last line below stops with an `ImportError` or `OSError` about a DLL that could not be loaded, Windows is missing the Microsoft Visual C++ runtime, which TensorFlow's files rely on and pip does not install. Install the Microsoft Visual C++ Redistributable for x64, a free download from Microsoft, and run the line again. The course has not tested this on a machine without that runtime. |
 | **No GPU needed** | Every notebook runs on the CPU. TensorFlow has no GPU support on native Windows, and Day 1 says so. Colab offers a GPU runtime; Day 1 names the switch and no notebook needs it. |
 | **No API key** | This course needs no key and no account. Every dataset is in the repo. |
@@ -98,6 +98,7 @@ Every teaching day has a slider to move, with a still picture under it for where
 | 1 | [Tensors and Gradients](week1/day1/01_tensors_and_gradients.ipynb) | One neuron on the card file taken apart: its output and mean log loss by hand, its gradient by hand and checked with `tf.GradientTape`, gradient descent by hand set beside Course 4's logistic regression, a learning-rate slider over the loss map, and tensors with their rank, shape and dtype | Ready |
 | 2 | [One Neuron Is a Logistic Regression](week1/day2/02_one_neuron_is_a_logistic_regression.ipynb) | Write Day 1's neuron as a one-unit Keras network, watch fit retrace the hand loop, scale 19 card columns on the fit rows, and set the neuron beside scikit-learn's logistic regression weight by weight | Ready |
 | 3 | [Hidden Layers and Activations](week1/day3/03_hidden_layers_and_activations.ipynb) | Compute sigmoid, tanh and ReLU and their slopes, place two hinges by hand, read what four fitted units add, count each layer's weights and biases, and keep a bigger network only when it beats the seed's range | Ready |
+| 3b | [Backpropagation by Hand, Then PyTorch](week1/day3b/03b_backpropagation_by_hand_then_pytorch.ipynb) | Follow the blame for one wrong answer back through a hidden layer by hand, train the same kind of network in NumPy and watch its border bend, then get the same numbers from PyTorch | Ready |
 | 4 | [Batch Size, Epochs, and Loss Curves](week1/day4/04_batch_size_epochs_and_loss_curves.ipynb) | Count the steps in an epoch at any batch size, run Model 5 for 100 epochs and read its two loss curves, let early stopping end the fit and rewind to the best epoch, fan out batch gradients and refit four batch sizes, and measure how far the seed alone moves the score | Ready |
 | 5 | [Case Study: A First Network on Credit Card Default](week1/day5/05_case_study_a_first_network_on_credit_card_default.ipynb) | Test four one-setting changes to Model 5 against the seed's own spread on a specification curve, give all 18,000 training accounts an out-of-fold output from a fold loop, set a recall-0.70 threshold without a validation account, score the network once beside the logistic regression and LightGBM with separate and paired bootstrap intervals, and find the defaults every model misses | Ready |
 
@@ -118,6 +119,7 @@ Every teaching day has a slider to move, with a still picture under it for where
 | 1 | [Windows and Walk-Forward on the Yield Curve](week3/day1/11_windows_and_walk_forward_on_the_yield_curve.ipynb) | Set the held-out years before any fit, build 20-day windows of the 10 Yr's changes and prove none holds its own date, score zero change and the training mean on five walk-forward folds, walk a small network over them, then read its saliency, a levels refit and a Taylor diagram | Ready |
 | 2 | [Recurrent Networks: LSTM and GRU](week3/day2/12_recurrent_networks_lstm_and_gru.ipynb) | Carry a recurrent step along a window by hand and match Keras, open the LSTM's four blocks and the GRU's gates and count each layer's weights, send one pulse through three hand-set units, walk SimpleRNN, LSTM and GRU over Day 11's five folds against zero change, then read how far their fitted changes move, which days they lean on, and a narrower and a wider GRU | Ready |
 | 3 | [One-Dimensional Convolutions and Many Tenors](week3/day3/13_one_dimensional_convolutions_and_many_tenors.ipynb) | Slide a filter along a window by hand and match Keras's Conv1D, find the desk's 5-day average inside it, measure which waves a filter keeps, count outputs for width, padding, stride and pooling, walk convolutions on the 10 Yr and on all 11 tenors forward against zero change, read which days and tenors they lean on, and see why every window stops the day before its date | Ready |
+| 3b | [Build a Small Transformer](week3/day3b/13b_build_a_small_transformer.ipynb) | Work attention out by hand on four words, cover the future with a mask, lose the word order and get it back, then train a 10,635-weight language model on invented desk sentences and see where its two heads look | Ready |
 | 4 | [Case Study: Sequence Models on the Treasury Curve](week3/day4/14_case_study_sequence_models_on_the_treasury_curve.ipynb) | Write a choice rule on the development years before the held-out Treasury years are read, then open them once, score two sequence networks against zero change block by block, read the gap over every span of months, and test it against the seed and a block-resample interval | Ready |
 | 5 | [Course 6 Capstone](week3/day5/course6_capstone.ipynb) | Rebuild Course 5's Taiwan training rows in code, see what each scaler hands a network, climb a ladder of one-setting changes by five folds under a rule written first, set the network beside LightGBM on three fold seeds with paired intervals, read each model's threshold for a recall of 0.70, and find the bankrupt companies both models miss. A [worked version](week3/day5/course6_capstone_solutions.ipynb) sits beside it | Ready |
 
@@ -151,7 +153,8 @@ It is not a credit view on any company, and nothing you build is a rating, a cre
 | scikit-learn | The splits, scalers and transformers fitted on the fit rows only, the folds, the metrics, and logistic regression | Week 1, Day 1 |
 | statsmodels | Course 4's logistic regression on Days 1 and 7, and the autocorrelation of the 10 Yr's changes on Day 11 | Week 1, Day 1 |
 | ipywidgets | The sliders | Week 1, Day 1 |
-| Keras | Every network: dense, recurrent, and convolutional layers, losses, optimizers, schedules, and early stopping | Week 1, Day 2 |
+| Keras | Nearly every network: dense, recurrent, and convolutional layers, losses, optimizers, schedules, and early stopping | Week 1, Day 2 |
+| PyTorch | Backpropagation checked against the hand version, and the small transformer | Week 1, Day 3b |
 | LightGBM | The boosting model a network is set beside | Week 1, Day 5 |
 | scipy | The normal-deviate axes of the DET curves | Week 2, Day 5 |
 

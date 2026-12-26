@@ -230,7 +230,9 @@ def test_hands_on_notebook_has_a_scenario_before_its_first_section(path):
     # Courses 1 to 3 as redesigned: no install section, so the scenario sits between the title and section 1
     if path.stem in NEW_STYLE and course_number(path) <= 3:
         # sources[0] is the banner, sources[1] the title; a scenario cell sits before the first numbered section
-        first_section = next(i for i, source in enumerate(sources) if re.match(rf"## {number(path)}\.\d", source))
+        # (a notebook of self-contained examples starts at Example 1 instead)
+        first_section = next(i for i, source in enumerate(sources)
+                             if re.match(rf"## {number(path)}\.\d", source) or re.search(r"^# Example 1: ", source, re.M))
         assert sources[1].startswith("# ") and first_section >= 3, "no scenario between the title and section 1"
         return
     first_section = next(i for i, source in enumerate(sources) if re.match(rf"## {number(path)}\.\d", source))

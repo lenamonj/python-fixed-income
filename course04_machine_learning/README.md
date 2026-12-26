@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="../README.md"><img src="../assets/readme/landing/course04_machine_learning.png" width="830" alt="Python for Fixed Income. Course 4: Machine Learning. 3 weeks, 16 notebooks, free. Stage 2 of 4, Machine learning. Created by Jeff Lenamon."></a>
+<a href="../README.md"><img src="../assets/readme/landing/course04_machine_learning.png" width="830" alt="Python for Fixed Income. Course 4: Machine Learning. 3 weeks, 17 notebooks, free. Stage 2 of 4, Machine learning. Created by Jeff Lenamon."></a>
 
 [![Python](https://img.shields.io/badge/Python-3.13-17807F?style=for-the-badge&labelColor=0E1B2E&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Google%20Colab-17807F?style=for-the-badge&labelColor=0E1B2E)](../README.md#run-in-google-colab-with-nothing-to-install)
@@ -34,7 +34,7 @@ Four habits run through all of it.
 
 You need Courses 1 to 3, or the same ground: pandas and matplotlib, writing a function, and Course 3's dated data with its no-lookahead rule. This is the fourth course in [Python for Fixed Income](../README.md).
 
-Status: <!-- count:ready -->15<!-- /count --> of <!-- count:total -->15<!-- /count --> notebooks are ready, and so is the capstone.
+Status: <!-- count:ready -->16<!-- /count --> of <!-- count:total -->16<!-- /count --> notebooks are ready, and so is the capstone.
 
 > This course is educational content created in a personal capacity. Nothing here is investment advice or a recommendation to buy or sell any security. All portfolio data is synthetic.
 
@@ -98,6 +98,7 @@ Each day's folder holds three files with the same name: the notebook, a short ov
 | 1 | [Dated Data and Walk-Forward Validation](week3/day1/11_dated_data_and_walk_forward_validation.ipynb) | Why shuffled folds flatter a model on dated rows, walk-forward folds with `TimeSeriesSplit`, a tree and a line scored fold by fold, new levels and a relationship that drifts, ridge and lasso on near-copy tenors, a feature built from later dates caught by a cut test, and misses that run | Ready |
 | 2 | [Scaling and K-Means](week3/day2/12_scaling_and_k_means.ipynb) | Distance and why units decide it, K-means on the file's units and then scaled, the loop stepped through round by round, one start against ten, the elbow against the silhouette, k chosen as a stated judgement, and clusters described in bp, years and notches, never ranked | Ready |
 | 3 | [Hierarchical Clustering and Cluster Profiling](week3/day3/13_hierarchical_clustering_and_cluster_profiling.ipynb) | One row per issuer, bottom-up merges and the dendrogram, where to cut and how wide each band is, four linkages compared, cophenetic correlation, cluster profiles in the file's own units, and K-means set beside the tree | Ready |
+| 3b | [Finding Groups](week3/day3b/13b_finding_groups.ipynb) | Where K-means breaks, then DBSCAN for crowds and strays and Gaussian mixtures for overlapping groups, with four methods on four lists and a test against pure noise | Ready |
 | 4 | [PCA and t-SNE](week3/day4/14_pca_and_t_sne.ipynb) | PCA on two tenors and then on the whole Treasury curve, the loadings read as level, slope and curvature, curves rebuilt from a few components, the curve's path since 2015, PCA on daily changes, PCA kept inside a pipeline so later dates stay out of every fold, scaling on mixed units, and t-SNE as a picture of neighbours | Ready |
 | 5 | [Course 4 Capstone](week3/day5/course4_capstone.ipynb) | A real file of 5,910 company statements checked, described, prepared without a leak, looked at without its label, and modelled three ways; one model chosen by a criterion fixed first, the test rows opened once, and a written description of what the model shows and where it fails. A [worked version](week3/day5/course4_capstone_solutions.ipynb) sits beside it | Ready |
 

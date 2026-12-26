@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="../README.md"><img src="../assets/readme/landing/course01b_python_tricks.png" width="830" alt="Python for Fixed Income. Bonus: Python Tricks for the Desk. 2 days, 2 notebooks, free. Stage 1 of 4, Foundations. Created by Jeff Lenamon."></a>
+<a href="../README.md"><img src="../assets/readme/landing/course01b_python_tricks.png" width="830" alt="Python for Fixed Income. Bonus: Python Tricks for the Desk. 3 days, 3 notebooks, free. Stage 1 of 4, Foundations. Created by Jeff Lenamon."></a>
 
 [![Python](https://img.shields.io/badge/Python-3.13-17807F?style=for-the-badge&labelColor=0E1B2E&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Google%20Colab-17807F?style=for-the-badge&labelColor=0E1B2E)](../README.md#run-in-google-colab-with-nothing-to-install)
@@ -29,7 +29,7 @@ On the second day you look ahead at the rest of the series: you train a machine 
 Take it after [Course 1](../course01_python_foundations/README.md) and before [Course 2](../course02_bond_math/README.md): it needs nothing past Course 1.
 It is one of two bonuses in [Python for Fixed Income](../README.md); the other, [Build Your Own Coding Agent](../course_bonus_coding_agent/README.md), closes the series.
 
-Status: <!-- count:ready -->2<!-- /count --> of <!-- count:total -->2<!-- /count --> notebooks are ready.
+Status: <!-- count:ready -->3<!-- /count --> of <!-- count:total -->3<!-- /count --> notebooks are ready.
 
 > This course is educational content created in a personal capacity. Nothing here is investment advice or a recommendation to buy or sell any security. All portfolio data is synthetic.
 
@@ -84,6 +84,7 @@ Four exercises close Day 1, with the AI check last: a check-digit function writt
 | Day | Notebook | You learn | Status |
 |:---:|:---|:---|:---:|
 | 1 | [Python Tricks for the Desk](week1/day1/01_python_tricks_for_the_desk.ipynb) | Sixteen desk jobs in a few lines each: a QR code, a voice, a slide, a live curve, a 3D surface, a slider pricer, a fuzzy match, a CUSIP hunt and its check digit, numbers in words, settlement days, a synthetic blotter, a PDF read back, the Command Prompt's jobs, a speed race, and a word cloud | Ready |
+| 1b | [The Python You Will Meet Later](week1/day1b/01b_the_python_you_will_meet_later.ipynb) | Six small desk jobs, each done the long way and then the short way: dictionary comprehensions, `break` and `yield`, a function that calls itself, decorators, inheritance and dataclasses, `with` and logging | Ready |
 | 2 | [Where This Goes](week1/day2/02_where_this_goes.ipynb) | A look ahead at the later courses: a model that learns from 150 bonds, a bond you invent for it, and an AI agent whose answer you check | Ready |
 
 <!-- map:end -->
@@ -100,7 +101,7 @@ Four exercises close Day 1, with the AI check last: a check-digit function writt
 | pandas, NumPy, and matplotlib | The data, the arithmetic, and every chart, as in Course 1 |
 
 Exact versions are pinned in [`requirements.txt`](requirements.txt).
-The file pins only what these two notebooks import; the series' `requirements.txt` at the top of the repo installs every course at once.
+The file pins only what these three notebooks import; the series' `requirements.txt` at the top of the repo installs every course at once.
 
 | Data | Kind | Used in |
 |:---|:---|:---|
