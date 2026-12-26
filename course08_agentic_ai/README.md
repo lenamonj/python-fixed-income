@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="../README.md"><img src="../assets/readme/landing/course08_agentic_ai.png" width="830" alt="Python for Fixed Income. Course 8: Implementing Agentic AI. 3 weeks, 15 notebooks, free. Stage 3 of 4, Language models and agents. Created by Jeff Lenamon."></a>
+<a href="../README.md"><img src="../assets/readme/landing/course08_agentic_ai.png" width="830" alt="Python for Fixed Income. Course 8: Implementing Agentic AI. 3 weeks, 16 notebooks, free. Stage 3 of 4, Language models and agents. Created by Jeff Lenamon."></a>
 
 [![Python](https://img.shields.io/badge/Python-3.13-17807F?style=for-the-badge&labelColor=0E1B2E&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Google%20Colab-17807F?style=for-the-badge&labelColor=0E1B2E)](../README.md#run-in-google-colab-with-nothing-to-install)
@@ -48,7 +48,7 @@ Five habits run through all of it.
 You need Course 7, or the same ground: Course 2's bond math, Course 3's key habits and FRED conventions, Course 4's precision and recall, and Course 7's first LLM request, replay, pydantic schemas, sentence embeddings and the three indentures.
 Course 8 sits between Course 7 and Course 9 in [Python for Fixed Income](../README.md).
 
-Status: <!-- count:ready -->15<!-- /count --> of <!-- count:total -->15<!-- /count --> notebooks are ready: 14 teaching notebooks and the capstone.
+Status: <!-- count:ready -->16<!-- /count --> of <!-- count:total -->16<!-- /count --> notebooks are ready: 15 teaching notebooks and the capstone.
 
 > This course is educational content created in a personal capacity. Nothing here is investment advice or a recommendation to buy or sell any security. All portfolio data is synthetic.
 
@@ -140,6 +140,7 @@ Day 13 reads twenty of the desk's runs back from their saved files as data, and 
 |:---:|:---|:---|:---:|
 | 1 | [Market Data Tools](week2/day1/06_market_data_tools.ipynb) | The Treasury curve and the synthetic spreads read as five tools that each return one row with its unit in the key, answer keys computed before any request, a date the file lacks answered by an error result and set beside a nearest-row lookup on a calendar of two lanes, the binary tail of a change rounded away on a zoom cascade, six saved runs checked figure by figure, one model reply read whole, text and tool request alike, and a FRED tool with a download passed in, tested with a fake, that refuses a licensed series before the download runs | Ready |
 | 2 | [Document Tools](week2/day2/07_document_tools.ipynb) | FOMC statements, indenture sections, and 8-K items written as tools whose every slice ends with its source line, an indenture's headings found twice and the body's kept, a long section clipped and drawn on a minimap of the whole document, chunks searched by meaning with ranks returned and scores kept in, each quote laid on an alignment track and each citation checked against the sections the run returned, a question the text cannot answer, the reads of each run drawn as a scanpath, and the prompt tokens a long result adds to every later request | Ready |
+| 2b | [Your First MCP Server](week2/day2b/07b_your_first_mcp_server.ipynb) | Write a small Python file with two bond functions, turn it into an MCP server with a few lines, call it from another program, let a model choose its tools, and see how to connect it to Claude Desktop | Ready |
 | 3 | [MCP: Connecting Data Sources](week2/day3/08_mcp_connecting_data_sources.ipynb) | Serve Day 6's market tools from an MCP server, convert its listing into the loop's schemas, run an agent's tool requests through it, and see what the server checks, in process and over stdio | Ready |
 | 4 | [The Framework](week2/day4/09_the_framework.ipynb) | Run Day 2's agent on the OpenAI Agents SDK with tracing off, set its request bodies beside your loop's field by field, test its defaults on a fake server, check a structured answer's figures with your own code, and build a chain with a gate and three parallel branches | Ready |
 | 5 | [Case Study: A Macro Agent on Two Statements](week2/day5/10_case_study_a_macro_agent_on_two_statements.ipynb) | Ask a framework agent for the desk's note on two FOMC statements and the Treasury curve between them, then hold every quote and every figure to answer keys written before the run, and read its why answer for a claim no file supports | Ready |
