@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="../README.md"><img src="../assets/readme/landing/course07_nlp_and_llms.png" width="830" alt="Python for Fixed Income. Course 7: NLP, RAG, and LLMs. 3 weeks, 15 notebooks, free. Stage 3 of 4, Language models and agents. Created by Jeff Lenamon."></a>
+<a href="../README.md"><img src="../assets/readme/landing/course07_nlp_and_llms.png" width="830" alt="Python for Fixed Income. Course 7: NLP, RAG, and LLMs. 3 weeks, 16 notebooks, free. Stage 3 of 4, Language models and agents. Created by Jeff Lenamon."></a>
 
 [![Python](https://img.shields.io/badge/Python-3.13-17807F?style=for-the-badge&labelColor=0E1B2E&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Google%20Colab-17807F?style=for-the-badge&labelColor=0E1B2E)](../README.md#run-in-google-colab-with-nothing-to-install)
@@ -47,7 +47,7 @@ Five habits run through all of it.
 You need Course 6, or the same ground: Course 3's JSON, `.env` file, and Colab Secrets, Course 4's pipelines, logistic regression, the confusion matrix, walk-forward scoring, K-means, and PCA, and Course 5's class weights and bootstrap intervals.
 Course 7 sits between Course 6 and Course 8 in [Python for Fixed Income](../README.md).
 
-Status: <!-- count:ready -->15<!-- /count --> of <!-- count:total -->15<!-- /count --> notebooks are ready: 14 teaching notebooks and the capstone.
+Status: <!-- count:ready -->16<!-- /count --> of <!-- count:total -->16<!-- /count --> notebooks are ready: 15 teaching notebooks and the capstone.
 
 > This course is educational content created in a personal capacity. Nothing here is investment advice or a recommendation to buy or sell any security. All portfolio data is synthetic.
 
@@ -133,6 +133,7 @@ One account and one key reach many models through the request format OpenAI's AP
 | 2 | [Covenants 1: The Anatomy of an Indenture](week3/day2/12_covenants_1_the_anatomy_of_an_indenture.ipynb) | An indenture taken apart into its parties, articles and covenant sections, the dictionary of defined terms and the ones Section 4.12 uses, every amount and ratio test read with regular expressions, a pydantic schema and a `ValidationError` read, a covenant extracted as JSON with its `finish_reason` read first, every number tested against its quote and its section, prompt changes measured one sentence at a time, and five covenants in one checked table with each rejection traced to its source | Ready |
 | 3 | [Covenants 2: Baskets, Carve-Outs, and Two Vintages](week3/day3/13_covenants_2_baskets_carve_outs_and_two_vintages.ipynb) | A covenant read as a prohibition, a ratio test, permissions and a carve-out, every dollar amount and grower basket of an indenture listed with a regular expression, three baskets of two indentures fifteen years apart drawn to scale on one US$ axis, two prompt sentences rechecked on four covenants, the 2006 indenture run through the same schema and checks with a written form of a number it needs, a rejected quote traced word by word, one comparable table, and a PDF page read as text and as an image with every row checked | Ready |
 | 4 | [RAG Over an Indenture](week3/day4/14_rag_over_an_indenture.ipynb) | Write ten questions and their answer keys first, retrieve five chunks of the Boyd indenture for each, replay cited answers, and judge every number against the chunks sent | Ready |
+| 4b | [Fine-Tuning With LoRA](week3/day4b/14b_fine_tuning_with_lora.ipynb) | Build LoRA by hand, teach MiniLM a desk rule on your own computer, test it in new words and on its old job, then save, swap and merge adapters | Ready |
 | 5 | [Course 7 Capstone](week3/day5/course7_capstone.ipynb) | A covenant tool built on the 2021 indenture from its filed HTML, Article 4 mapped by title and one checked request per covenant set beside Day 12's table, every choice written down before a 2007 indenture no notebook had opened is read by code into a key, the tool run once on it with a check widened and the prompt left alone, a request for a ranking replayed alone and with a section, the fifteen requests priced, and where the tool fails drawn on a fishbone diagram | Ready |
 
 <!-- map:end -->

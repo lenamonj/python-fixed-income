@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="../README.md"><img src="../assets/readme/landing/course06_neural_networks.png" width="830" alt="Python for Fixed Income. Course 6: Neural Networks. 3 weeks, 19 notebooks, free. Stage 2 of 4, Machine learning. Created by Jeff Lenamon."></a>
+<a href="../README.md"><img src="../assets/readme/landing/course06_neural_networks.png" width="830" alt="Python for Fixed Income. Course 6: Neural Networks. 3 weeks, 21 notebooks, free. Stage 2 of 4, Machine learning. Created by Jeff Lenamon."></a>
 
 [![Python](https://img.shields.io/badge/Python-3.13-17807F?style=for-the-badge&labelColor=0E1B2E&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Google%20Colab-17807F?style=for-the-badge&labelColor=0E1B2E)](../README.md#run-in-google-colab-with-nothing-to-install)
@@ -46,7 +46,7 @@ Five habits run through all of it.
 You need Course 5, or the same ground: train, validation, and test rows, five folds, thresholds from out-of-fold outputs, early stopping on stopping rows, class weights, bootstrap intervals, and LightGBM; and for week 3, Course 5B's development and held-out years and its walk-forward folds.
 Course 6 follows Course 5C in [Python for Fixed Income](../README.md).
 
-Status: <!-- count:ready -->18<!-- /count --> of <!-- count:total -->18<!-- /count --> notebooks and the capstone are ready.
+Status: <!-- count:ready -->20<!-- /count --> of <!-- count:total -->20<!-- /count --> notebooks and the capstone are ready.
 
 > This course is educational content created in a personal capacity. Nothing here is investment advice or a recommendation to buy or sell any security. All portfolio data is synthetic.
 
@@ -119,7 +119,9 @@ Every teaching day has a slider to move, with a still picture under it for where
 | 1 | [Windows and Walk-Forward on the Yield Curve](week3/day1/11_windows_and_walk_forward_on_the_yield_curve.ipynb) | Set the held-out years before any fit, build 20-day windows of the 10 Yr's changes and prove none holds its own date, score zero change and the training mean on five walk-forward folds, walk a small network over them, then read its saliency, a levels refit and a Taylor diagram | Ready |
 | 2 | [Recurrent Networks: LSTM and GRU](week3/day2/12_recurrent_networks_lstm_and_gru.ipynb) | Carry a recurrent step along a window by hand and match Keras, open the LSTM's four blocks and the GRU's gates and count each layer's weights, send one pulse through three hand-set units, walk SimpleRNN, LSTM and GRU over Day 11's five folds against zero change, then read how far their fitted changes move, which days they lean on, and a narrower and a wider GRU | Ready |
 | 3 | [One-Dimensional Convolutions and Many Tenors](week3/day3/13_one_dimensional_convolutions_and_many_tenors.ipynb) | Slide a filter along a window by hand and match Keras's Conv1D, find the desk's 5-day average inside it, measure which waves a filter keeps, count outputs for width, padding, stride and pooling, walk convolutions on the 10 Yr and on all 11 tenors forward against zero change, read which days and tenors they lean on, and see why every window stops the day before its date | Ready |
+| 3a | [Networks That Read Pictures](week3/day3a/13a_networks_that_read_pictures.ipynb) | Type a yield curve as a table of numbers, slide a filter over it by hand, train a small convolutional network beside a dense one on drawn curves, make more pictures from the ones you have, and teach it new shapes from a few examples | Ready |
 | 3b | [Build a Small Transformer](week3/day3b/13b_build_a_small_transformer.ipynb) | Work attention out by hand on four words, cover the future with a mask, lose the word order and get it back, then train a 10,635-weight language model on invented desk sentences and see where its two heads look | Ready |
+| 3c | [From Autoencoders to Diffusion](week3/day3c/13c_from_autoencoders_to_diffusion.ipynb) | Squeeze a yield curve into two numbers, draw curves nobody has seen, pull a picture out of pure noise with a small diffusion model, and check generated data before anyone uses it | Ready |
 | 4 | [Case Study: Sequence Models on the Treasury Curve](week3/day4/14_case_study_sequence_models_on_the_treasury_curve.ipynb) | Write a choice rule on the development years before the held-out Treasury years are read, then open them once, score two sequence networks against zero change block by block, read the gap over every span of months, and test it against the seed and a block-resample interval | Ready |
 | 4b | [Learning by Trial and Reward](week3/day4b/14b_learning_by_trial_and_reward.ipynb) | Reinforcement learning from the start: learn which dealer to call, teach a robot a floor with one update done by hand, train a small network to sell in slices, and see what a careless reward does | Ready |
 | 5 | [Course 6 Capstone](week3/day5/course6_capstone.ipynb) | Rebuild Course 5's Taiwan training rows in code, see what each scaler hands a network, climb a ladder of one-setting changes by five folds under a rule written first, set the network beside LightGBM on three fold seeds with paired intervals, read each model's threshold for a recall of 0.70, and find the bankrupt companies both models miss. A [worked version](week3/day5/course6_capstone_solutions.ipynb) sits beside it | Ready |
