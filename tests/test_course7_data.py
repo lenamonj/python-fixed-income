@@ -38,6 +38,7 @@ SHA256 = {
     "course7_indentures/lamar_2007.htm": "80ac6087db6d64a00a4735230553a50b8d1f3831be537e2a710ed74f9e7cbb63",
     "course7_boyd_10k_2025.htm": "e5ecbcd3c179182cf9d2985d1d7b6d3ece0dc95bef3e592ed75392fd1ab055ec",
     "course7_boyd_2021_indenture.pdf": "b77925aa3e56c43af3192cbfdae5a6ac26dce1189f208f37eeb2096cb86a09e6",
+    "course7_boyd_page_51.png": "5d71083c6d83fb124aaf7a4ffd76d8b332640bc2c0874239ed0fddc0aaca5a02",
 }
 ARTICLE_4 = {
     "boyd_2021": [f"4.{n:02d}" for n in range(1, 21)],
