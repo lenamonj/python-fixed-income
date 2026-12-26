@@ -162,10 +162,11 @@ def test_credit_card_outcome_is_zero_or_one(credit_cards: pd.DataFrame) -> None:
 
 def test_credit_card_quirks_are_kept(credit_cards: pd.DataFrame) -> None:
     # codes the UCI page does not define are in the published file and must not be recoded away
-    assert set(credit_cards["EDUCATION"]) == {0, 1, 2, 3, 4, 5, 6}
-    assert set(credit_cards["MARRIAGE"]) == {0, 1, 2, 3}
-    assert {-2, 0} <= set(credit_cards["PAY_0"])
-    assert "PAY_1" not in credit_cards.columns
+    assert set(credit_cards["Education"]) == {0, 1, 2, 3, 4, 5, 6}
+    assert set(credit_cards["Marital status"]) == {0, 1, 2, 3}
+    assert {-2, 0} <= set(credit_cards["September status"])
+    # the header is the lookup file's names, in order
+    assert list(credit_cards.columns) == list(pd.read_csv(DATA / "credit_card_names.csv")["name"])
 
 
 @pytest.fixture(scope="module")

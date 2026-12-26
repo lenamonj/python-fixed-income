@@ -1,0 +1,26 @@
+code,name,definition
+ID,ID,account number
+LIMIT_BAL,Credit limit,amount of the given credit (NT dollars)
+SEX,Sex,1 = male; 2 = female
+EDUCATION,Education,1 = graduate school; 2 = university; 3 = high school; 4 = others
+MARRIAGE,Marital status,1 = married; 2 = single; 3 = others
+AGE,Age,years
+PAY_0,September status,repayment status in September 2005: -1 = pay duly; 1 to 9 = months of delay; -2 and 0 are not defined by the page
+PAY_2,August status,repayment status in August 2005: -1 = pay duly; 1 to 9 = months of delay; -2 and 0 are not defined by the page
+PAY_3,July status,repayment status in July 2005: -1 = pay duly; 1 to 9 = months of delay; -2 and 0 are not defined by the page
+PAY_4,June status,repayment status in June 2005: -1 = pay duly; 1 to 9 = months of delay; -2 and 0 are not defined by the page
+PAY_5,May status,repayment status in May 2005: -1 = pay duly; 1 to 9 = months of delay; -2 and 0 are not defined by the page
+PAY_6,April status,repayment status in April 2005: -1 = pay duly; 1 to 9 = months of delay; -2 and 0 are not defined by the page
+BILL_AMT1,September bill,amount of the bill statement in September 2005 (NT dollars)
+BILL_AMT2,August bill,amount of the bill statement in August 2005 (NT dollars)
+BILL_AMT3,July bill,amount of the bill statement in July 2005 (NT dollars)
+BILL_AMT4,June bill,amount of the bill statement in June 2005 (NT dollars)
+BILL_AMT5,May bill,amount of the bill statement in May 2005 (NT dollars)
+BILL_AMT6,April bill,amount of the bill statement in April 2005 (NT dollars)
+PAY_AMT1,September payment,amount paid in September 2005 (NT dollars)
+PAY_AMT2,August payment,amount paid in August 2005 (NT dollars)
+PAY_AMT3,July payment,amount paid in July 2005 (NT dollars)
+PAY_AMT4,June payment,amount paid in June 2005 (NT dollars)
+PAY_AMT5,May payment,amount paid in May 2005 (NT dollars)
+PAY_AMT6,April payment,amount paid in April 2005 (NT dollars)
+default payment next month,default payment next month,1 = yes; 0 = no

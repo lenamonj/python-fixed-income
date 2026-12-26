@@ -26,8 +26,8 @@ DATA = REPO / "data"
 TAIWAN = DATA / "taiwan_bankruptcy.csv"
 TARGET = "Bankrupt?"
 SEED = 42
-CARD_FEATURES = ["LIMIT_BAL", "PAY_0", "PAY_2", "PAY_3", "PAY_4", "PAY_5", "PAY_6"] + \
-    [f"BILL_AMT{i}" for i in range(1, 7)] + [f"PAY_AMT{i}" for i in range(1, 7)]
+MONTHS = ["September", "August", "July", "June", "May", "April"]
+CARD_FEATURES = ["Credit limit"] + [f"{month} {part}" for part in ["status", "bill", "payment"] for month in MONTHS]
 
 
 @pytest.fixture(scope="module")

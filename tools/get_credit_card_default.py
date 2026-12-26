@@ -19,9 +19,10 @@ Changes made to the original, and the only ones:
      holds the column names (ID, LIMIT_BAL, ... , default payment next month). The first is dropped
      and the second is kept as the header.
   2. The sheet is saved as CSV. Every cell of the sheet is a whole number, and is written as one.
+  3. The columns are renamed in words: data/credit_card_names.csv lists each code, its name, and its definition.
 
-All 30,000 rows and all 25 columns are kept, with their original names and values. Nothing is
-recoded, renamed, corrected, sorted, or dropped.
+All 30,000 rows and all 25 columns are kept, with their original values. Nothing is recoded, corrected,
+sorted, or dropped.
 
 Reading .xls needs the xlrd package, which is pinned in requirements-dev.txt. It is an author tool
 and is not in the course requirements: students read the CSV.
@@ -41,6 +42,7 @@ URL = "https://archive.ics.uci.edu/static/public/350/default+of+credit+card+clie
 XLS_NAME = "default of credit card clients.xls"
 ROWS, COLUMNS = 30_000, 25
 OUT = Path(__file__).resolve().parent.parent / "data" / "credit_card_default.csv"
+NAMES = OUT.with_name("credit_card_names.csv")  # each code in the sheet, the course's name for it, its definition
 
 
 def download_sheet() -> pd.DataFrame:
@@ -62,6 +64,11 @@ def main() -> None:
     if not all(pd.api.types.is_integer_dtype(dtype) for dtype in table.dtypes):
         raise RuntimeError(f"a column is not whole numbers:\n{table.dtypes}")
 
+    # the codes become the names in words; the values are untouched
+    names = pd.read_csv(NAMES)
+    if list(names["code"]) != list(table.columns):
+        raise RuntimeError(f"{NAMES.name} must list the sheet's columns in order")
+    table.columns = names["name"]
     table.to_csv(OUT, index=False, lineterminator="\n")
     print("wrote", OUT, "-", len(table), "rows,", table.shape[1], "columns,", OUT.stat().st_size, "bytes")
 
