@@ -7,6 +7,10 @@ __pycache__/
 # the file a student makes while running Day 0 (section 0.5)
 course01_python_foundations/week1/day0/half_coupon.py
 
+# the files a student downloads in Course 7 Day 1
+course07_nlp_and_llms/week1/day1/my_fed_statements.csv
+course07_nlp_and_llms/week1/day1/boyd_2021.htm
+
 # private recording materials: scripts and slide decks with speaker notes
 instructor/
 
