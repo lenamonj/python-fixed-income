@@ -110,15 +110,15 @@ Each day's folder holds three files with the same name: the notebook, a short ov
 | 2 | [SQL Joins and Time Series](week3/day2/12_sql_joins_and_time_series.ipynb) | Joins, the join that duplicates rows, dates as text, and window functions for daily changes and month ends | Ready |
 | 3 | [Working With an AI Assistant](week3/day3/13_working_with_an_ai_assistant.ipynb) | The prompt as a spec, AI-style code reviewed with tests, a chart checked against its numbers, what never to paste, a package that does not exist, and JSON replies | Ready |
 | 4 | [The Daily Market Snapshot](week3/day4/14_the_daily_market_snapshot.ipynb) | One function for any date, a book section with DV01 and a what-if, an HTML page and an Excel workbook, and `snapshot.py` run from the command line | Ready |
-| 5 | [Course 3 Capstone](week3/day5/course3_capstone.ipynb) | A vendor extract tested, cleaned, reconciled, appended to history, and turned into the snapshot on two dates. A [worked version](week3/day5/course3_capstone_solutions.ipynb) sits beside it | Ready |
+| 5 | [Course 3 Capstone](week3/day5/course3_capstone.ipynb) | A vendor extract tested, cleaned, listed line by line for the vendor to put right, appended to history, and turned into the snapshot on two dates. A [worked version](week3/day5/course3_capstone_solutions.ipynb) sits beside it | Ready |
 
 <!-- map:end -->
 
 ## The capstone
 
-Day 5 of week 3 is yours, and it is more than one sitting: plan on two or three. The desk's market data vendor sends a daily extract for 1 July to 2 October 2026, with a cover note. The history before it is already clean. About 40 questions take you from your complete module to a written description of two dates. Nothing tells you what is wrong with the extract. You test it against the market calendar and the cover note, clean it with checks that stop, prove the result by reconciliation, and run the snapshot again on a second date.
+Day 5 of week 3 is yours, and it is more than one sitting: plan on two or three. The desk's market data vendor sends a daily extract for 1 July to 2 October 2026, with a cover note. The history before it is already clean. About 40 questions take you from your complete module to a written description of two dates. Nothing tells you what is wrong with the extract. You test it against the market calendar and the cover note, clean it with checks that stop, list what goes back to the vendor, and run the snapshot again on a second date.
 
-You hand in your module with its tests passing, a cleaning function that logs every change, a reconciliation with nothing left unexplained, the snapshot for 2 October 2026 written to HTML and Excel, the same snapshot run again for 30 September from the command line, both snapshots' levels saved to a SQL table and queried back, a Git history with one commit per deliverable, a short log of any AI assistant use, and a written description. A live section with your key is optional and is not checked.
+You hand in your module with its tests passing, a cleaning function that logs every change, a list of what the vendor must put right, the snapshot for 2 October 2026 written to HTML and Excel, the same snapshot run again for 30 September from the command line, both snapshots' levels saved to a SQL table and queried back, a Git history with one commit per deliverable, a short log of any AI assistant use, and a written description. A live section with your key is optional and is not checked.
 
 | File | What it is |
 |:---|:---|
