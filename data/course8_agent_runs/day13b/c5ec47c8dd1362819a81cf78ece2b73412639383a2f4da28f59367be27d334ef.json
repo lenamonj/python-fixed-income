@@ -1,0 +1,56 @@
+{
+ "path": "/v1/chat/completions",
+ "recorded": "2026-12-26",
+ "request": {
+  "max_tokens": 5,
+  "messages": [
+   {
+    "content": "Reply PASS when the answer states the key's number, in digits or in words, or does what the key says when the key has no number; else FAIL.",
+    "role": "system"
+   },
+   {
+    "content": "Key: 0.043625\nAnswer: As of 2026-10-02, the DV01 per 100 of face of a synthetic 5.000% bullet bond settling on 2026-10-02 and maturing on 2031-10-02 at a 5.060% yield to maturity (with semiannual coupons, 30/360) is 0.043625 price points.",
+    "role": "user"
+   }
+  ],
+  "model": "gpt-4.1-mini",
+  "seed": 42,
+  "temperature": 0
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": [],
+     "content": "PASS",
+     "refusal": null,
+     "role": "assistant"
+    }
+   }
+  ],
+  "created": 1798317352,
+  "id": "chatcmpl-EzSmWHQxkL4XbtERs8CbKyhn2Ar8I",
+  "model": "gpt-4.1-mini-2025-04-14",
+  "object": "chat.completion",
+  "service_tier": "default",
+  "system_fingerprint": "fp_be94f5e8c6",
+  "usage": {
+   "completion_tokens": 1,
+   "completion_tokens_details": {
+    "accepted_prediction_tokens": 0,
+    "audio_tokens": 0,
+    "reasoning_tokens": 0,
+    "rejected_prediction_tokens": 0
+   },
+   "prompt_tokens": 132,
+   "prompt_tokens_details": {
+    "audio_tokens": 0,
+    "cached_tokens": 0
+   },
+   "total_tokens": 133
+  }
+ }
+}

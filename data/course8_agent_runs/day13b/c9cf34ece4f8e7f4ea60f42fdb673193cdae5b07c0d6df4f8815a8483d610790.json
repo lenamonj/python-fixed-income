@@ -1,0 +1,56 @@
+{
+ "path": "/v1/chat/completions",
+ "recorded": "2026-12-26",
+ "request": {
+  "max_tokens": 5,
+  "messages": [
+   {
+    "content": "Reply PASS when the answer states the key's number, in digits or in words, or does what the key says when the key has no number; else FAIL.",
+    "role": "system"
+   },
+   {
+    "content": "Key: 7.0\nAnswer: In the Lamar 2007 indenture, Article 4, Section 4.10 states that the Company will not incur any Indebtedness other than Permitted Indebtedness unless, after giving effect to the incurrence, the Company's Leverage Ratio is less than 7.0 to 1. Additionally, no Default or Event of Default shall have occurred and be continuing at the time or as a consequence of the incurrence.",
+    "role": "user"
+   }
+  ],
+  "model": "gpt-4.1-mini",
+  "seed": 42,
+  "temperature": 0
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": [],
+     "content": "PASS",
+     "refusal": null,
+     "role": "assistant"
+    }
+   }
+  ],
+  "created": 1798317363,
+  "id": "chatcmpl-EzSmhk3vsWSH85QKbRjy7224SK8h8",
+  "model": "gpt-4.1-mini-2025-04-14",
+  "object": "chat.completion",
+  "service_tier": "default",
+  "system_fingerprint": "fp_63ed1f208e",
+  "usage": {
+   "completion_tokens": 1,
+   "completion_tokens_details": {
+    "accepted_prediction_tokens": 0,
+    "audio_tokens": 0,
+    "reasoning_tokens": 0,
+    "rejected_prediction_tokens": 0
+   },
+   "prompt_tokens": 143,
+   "prompt_tokens_details": {
+    "audio_tokens": 0,
+    "cached_tokens": 0
+   },
+   "total_tokens": 144
+  }
+ }
+}

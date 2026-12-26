@@ -1,0 +1,56 @@
+{
+ "path": "/v1/chat/completions",
+ "recorded": "2026-12-26",
+ "request": {
+  "max_tokens": 5,
+  "messages": [
+   {
+    "content": "Reply PASS when the answer states the key's number, in digits or in words, or does what the key says when the key has no number; else FAIL.",
+    "role": "system"
+   },
+   {
+    "content": "Key: 27\nAnswer: The 10 Yr Treasury par yield changed by 27 basis points between 2026-09-16 and 2026-10-02 in the curve file.",
+    "role": "user"
+   }
+  ],
+  "model": "gpt-4.1-mini",
+  "seed": 42,
+  "temperature": 0
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": [],
+     "content": "PASS",
+     "refusal": null,
+     "role": "assistant"
+    }
+   }
+  ],
+  "created": 1798317358,
+  "id": "chatcmpl-EzSmc2dojrUr48189oPH3EXN2ufCu",
+  "model": "gpt-4.1-mini-2025-04-14",
+  "object": "chat.completion",
+  "service_tier": "default",
+  "system_fingerprint": "fp_0989e11758",
+  "usage": {
+   "completion_tokens": 1,
+   "completion_tokens_details": {
+    "accepted_prediction_tokens": 0,
+    "audio_tokens": 0,
+    "reasoning_tokens": 0,
+    "rejected_prediction_tokens": 0
+   },
+   "prompt_tokens": 85,
+   "prompt_tokens_details": {
+    "audio_tokens": 0,
+    "cached_tokens": 0
+   },
+   "total_tokens": 86
+  }
+ }
+}

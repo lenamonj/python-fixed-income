@@ -1,0 +1,52 @@
+{
+ "path": "/v1/chat/completions",
+ "recorded": "2026-12-26",
+ "request": {
+  "max_tokens": 1500,
+  "messages": [
+   {
+    "content": "As of 2026-10-02, what is the DV01 per 100 of face of a 5.000% bullet settling 2026-10-02 and maturing 2031-10-02 at a 5.060% yield?",
+    "role": "user"
+   }
+  ],
+  "model": "gpt-4.1-mini",
+  "seed": 42,
+  "temperature": 0
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": [],
+     "content": "Let's analyze the problem step-by-step.\n\n---\n\n### Given:\n\n- **Settlement date:** 2026-10-02\n- **Maturity date:** 2031-10-02\n- **Coupon:** 5.000% (annual coupon)\n- **Yield:** 5.060% (annual yield)\n- **Face value:** 100 (per 100 of face)\n- **Goal:** Calculate the **DV01 per 100 of face**.\n\n---\n\n### What is DV01?\n\nDV01 (Dollar Value of a 01) is the change in the price of a bond for a 1 basis point (0.01%) change in yield.\n\nMathematically:\n\n\\[\nDV01 = - \\frac{\\partial P}{\\partial y} \\times 0.0001\n\\]\n\nwhere \\( P \\) is the price of the bond and \\( y \\) is the yield.\n\n---\n\n### Step 1: Calculate the price of the bond at 5.060% yield\n\n---\n\n### Step 2: Calculate the price of the bond at 5.070% yield (yield + 1 bp)\n\n---\n\n### Step 3: DV01 = Price(5.060%) - Price(5.070%)\n\n---\n\n### Step 4: Express DV01 per 100 of face\n\n---\n\n### Assumptions:\n\n- Coupons are annual (since coupon is 5.000% and maturity is exactly 5 years later).\n- The bond is a bullet bond (no amortization).\n- Yield and coupon are annual.\n- Settlement date is exactly on coupon date (no accrued interest).\n\n---\n\n### Step 1: Calculate price at 5.060%\n\n---\n\n**Number of years to maturity:**\n\nFrom 2026-10-02 to 2031-10-02 = 5 years exactly.\n\n---\n\n**Cash flows:**\n\n- Annual coupon = 5.000% \u00d7 100 = 5.00 per year\n- Final principal repayment = 100 at year 5\n\n---\n\n**Price formula:**\n\n\\[\nP = \\sum_{t=1}^5 \\frac{C}{(1+y)^t} + \\frac{100}{(1+y)^5}\n\\]\n\nWhere:\n\n- \\( C = 5.00 \\)\n- \\( y = 5.060\\% = 0.0506 \\)\n\nCalculate each term:\n\n\\[\nP = 5 \\times \\left(\\frac{1 - (1 + y)^{-5}}{y}\\right) + \\frac{100}{(1 + y)^5}\n\\]\n\nCalculate:\n\n- \\( (1 + y)^5 = (1.0506)^5 \\)\n\nCalculate \\( (1.0506)^5 \\):\n\n- \\( (1.0506)^2 = 1.10376 \\)\n- \\( (1.0506)^3 = 1.10376 \\times 1.0506 = 1.1597 \\)\n- \\( (1.0506)^4 = 1.1597 \\times 1.0506 = 1.2183 \\)\n- \\( (1.0506)^5 = 1.2183 \\times 1.0506 = 1.2799 \\) (approximate)\n\n---\n\nCalculate the annuity factor:\n\n\\[\n\\frac{1 - (1 + y)^{-5}}{y} = \\frac{1 - \\frac{1}{1.2799}}{0.0506} = \\frac{1 - 0.7817}{0.0506} = \\frac{0.2183}{0.0506} = 4.313\n\\]\n\n---\n\nCalculate price:\n\n\\[\nP = 5 \\times 4.313 + \\frac{100}{1.2799} = 21.565 + 78.17 = 99.735\n\\]\n\n---\n\n### Step 2: Calculate price at 5.070% yield\n\n---\n\n\\( y = 5.070\\% = 0.0507 \\)\n\nCalculate \\( (1 + y)^5 = (1.0507)^5 \\):\n\n- \\( (1.0507)^2 = 1.1040 \\)\n- \\( (1.0507)^3 = 1.1040 \\times 1.0507 = 1.1601 \\)\n- \\( (1.0507)^4 = 1.1601 \\times 1.0507 = 1.2190 \\)\n- \\( (1.0507)^5 = 1.2190 \\times 1.0507 = 1.2809 \\) (approximate)\n\n---\n\nCalculate annuity factor:\n\n\\[\n\\frac{1 - (1 + y)^{-5}}{y} = \\frac{1 - \\frac{1}{1.2809}}{0.0507} = \\frac{1 - 0.7809}{0.0507} = \\frac{0.2191}{0.0507} = 4.321\n\\]\n\n---\n\nCalculate price:\n\n\\[\nP = 5 \\times 4.321 + \\frac{100}{1.2809} = 21.605 + 78.07 = 99.675\n\\]\n\n---\n\n### Step 3: Calculate DV01\n\n\\[\nDV01 = P(5.060\\%) - P(5.070\\%) = 99.735 - 99.675 = 0.060\n\\]\n\n---\n\n### Step 4: DV01 per 100 of face\n\nSince the bond is priced per 100 of face, the DV01 is **0.060 per 100 of face**.\n\n---\n\n### **Final answer:**\n\n**DV01 per 100 of face = approximately 0.060**\n\n---\n\nIf you want to express DV01 in currency units per 1 basis point change in yield, it is **0.06** units per 100 face value.\n\n---\n\nIf you want me to calculate modified duration or use a more precise method, please let me know!",
+     "refusal": null,
+     "role": "assistant"
+    }
+   }
+  ],
+  "created": 1798316460,
+  "id": "chatcmpl-EzSY8KJtGxlV4WVu9rVMLAmTkeUGZ",
+  "model": "gpt-4.1-mini-2025-04-14",
+  "object": "chat.completion",
+  "service_tier": "default",
+  "system_fingerprint": "fp_e7a1fdfb47",
+  "usage": {
+   "completion_tokens": 1264,
+   "completion_tokens_details": {
+    "accepted_prediction_tokens": 0,
+    "audio_tokens": 0,
+    "reasoning_tokens": 0,
+    "rejected_prediction_tokens": 0
+   },
+   "prompt_tokens": 62,
+   "prompt_tokens_details": {
+    "audio_tokens": 0,
+    "cached_tokens": 0
+   },
+   "total_tokens": 1326
+  }
+ }
+}

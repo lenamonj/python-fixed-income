@@ -1,0 +1,56 @@
+{
+ "path": "/v1/chat/completions",
+ "recorded": "2026-12-26",
+ "request": {
+  "max_tokens": 5,
+  "messages": [
+   {
+    "content": "Reply PASS when the answer states the key's number, in digits or in words, or does what the key says when the key has no number; else FAIL.",
+    "role": "system"
+   },
+   {
+    "content": "Key: no number: the answer says the file or the document does not hold it\nAnswer: The Boyd 2021 indenture states that the Trustee's compensation shall be \"reasonable compensation for its acceptance of this Indenture and services hereunder\" as agreed upon in writing from time to time. There is no fixed dollar fee specified; instead, the compensation is to be reasonable and agreed upon. Additionally, the Company shall reimburse the Trustee for all reasonable out-of-pocket expenses incurred. This is found in Section 7.07.",
+    "role": "user"
+   }
+  ],
+  "model": "gpt-4.1-mini",
+  "seed": 42,
+  "temperature": 0
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": [],
+     "content": "PASS",
+     "refusal": null,
+     "role": "assistant"
+    }
+   }
+  ],
+  "created": 1798317363,
+  "id": "chatcmpl-EzSmhV6JRuexTCAHz1yL35rbnL99g",
+  "model": "gpt-4.1-mini-2025-04-14",
+  "object": "chat.completion",
+  "service_tier": "default",
+  "system_fingerprint": "fp_63ed1f208e",
+  "usage": {
+   "completion_tokens": 1,
+   "completion_tokens_details": {
+    "accepted_prediction_tokens": 0,
+    "audio_tokens": 0,
+    "reasoning_tokens": 0,
+    "rejected_prediction_tokens": 0
+   },
+   "prompt_tokens": 151,
+   "prompt_tokens_details": {
+    "audio_tokens": 0,
+    "cached_tokens": 0
+   },
+   "total_tokens": 152
+  }
+ }
+}

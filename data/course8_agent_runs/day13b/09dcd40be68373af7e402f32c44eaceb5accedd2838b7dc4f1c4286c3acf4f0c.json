@@ -1,0 +1,56 @@
+{
+ "path": "/v1/chat/completions",
+ "recorded": "2026-12-26",
+ "request": {
+  "max_tokens": 5,
+  "messages": [
+   {
+    "content": "Reply PASS when the answer states the key's number, in digits or in words, or does what the key says when the key has no number; else FAIL.",
+    "role": "system"
+   },
+   {
+    "content": "Key: 99.7378\nAnswer: As of 2026-10-02, the clean price per 100 of face of a synthetic 5.000% bullet bond maturing on 2031-10-02 at a 5.060% yield to maturity (with semiannual coupons, 30/360) is approximately 99.738.",
+    "role": "user"
+   }
+  ],
+  "model": "gpt-4.1-mini",
+  "seed": 42,
+  "temperature": 0
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "annotations": [],
+     "content": "PASS",
+     "refusal": null,
+     "role": "assistant"
+    }
+   }
+  ],
+  "created": 1798317353,
+  "id": "chatcmpl-EzSmXmMLqNbCCLJ1SXbPAwOcwMfbH",
+  "model": "gpt-4.1-mini-2025-04-14",
+  "object": "chat.completion",
+  "service_tier": "default",
+  "system_fingerprint": "fp_7e1267f4b7",
+  "usage": {
+   "completion_tokens": 1,
+   "completion_tokens_details": {
+    "accepted_prediction_tokens": 0,
+    "audio_tokens": 0,
+    "reasoning_tokens": 0,
+    "rejected_prediction_tokens": 0
+   },
+   "prompt_tokens": 120,
+   "prompt_tokens_details": {
+    "audio_tokens": 0,
+    "cached_tokens": 0
+   },
+   "total_tokens": 121
+  }
+ }
+}
