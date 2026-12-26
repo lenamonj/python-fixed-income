@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="../README.md"><img src="../assets/readme/landing/course04_machine_learning.png" width="830" alt="Python for Fixed Income. Course 4: Machine Learning. 3 weeks, 15 notebooks, free. Stage 2 of 4, Machine learning. Created by Jeff Lenamon."></a>
+<a href="../README.md"><img src="../assets/readme/landing/course04_machine_learning.png" width="830" alt="Python for Fixed Income. Course 4: Machine Learning. 3 weeks, 16 notebooks, free. Stage 2 of 4, Machine learning. Created by Jeff Lenamon."></a>
 
 [![Python](https://img.shields.io/badge/Python-3.13-17807F?style=for-the-badge&labelColor=0E1B2E&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Google%20Colab-17807F?style=for-the-badge&labelColor=0E1B2E)](../README.md#run-in-google-colab-with-nothing-to-install)
@@ -34,7 +34,7 @@ Four habits run through all of it.
 
 You need Courses 1 to 3, or the same ground: pandas and matplotlib, writing a function, and Course 3's dated data with its no-lookahead rule. This is the fourth course in [Python for Fixed Income](../README.md).
 
-Status: <!-- count:ready -->14<!-- /count --> of <!-- count:total -->14<!-- /count --> notebooks are ready, and so is the capstone.
+Status: <!-- count:ready -->15<!-- /count --> of <!-- count:total -->15<!-- /count --> notebooks are ready, and so is the capstone.
 
 > This course is educational content created in a personal capacity. Nothing here is investment advice or a recommendation to buy or sell any security. All portfolio data is synthetic.
 
@@ -88,6 +88,7 @@ Each day's folder holds three files with the same name: the notebook, a short ov
 | 2 | [Confusion Matrix, Precision, and Recall](week2/day2/07_confusion_matrix_precision_and_recall.ipynb) | A model that flags nobody and why accuracy flatters it, the confusion matrix with its four cells drawn to scale, precision, recall and F1 as 100 accounts, one function that scores any model, and what moving the threshold trades, cell by cell | Ready |
 | 3 | [ROC Curves and Choosing a Threshold](week2/day3/08_roc_curves_and_choosing_a_threshold.ipynb) | The ROC curve joined by hand and then drawn at every threshold, AUC as a share of pairs, the precision-recall curve, a threshold chosen by a rule written down first, Youden's J, why the rows that choose cannot report, and one calibration chart | Ready |
 | 4 | [Decision Trees](week2/day4/09_decision_trees.ipynb) | A tree as a run of questions, Gini impurity by hand and the split a tree picks, an unlimited tree that memorises, decision-boundary maps at three depths, class weights, pre-pruning by a cross-validated grid search and post-pruning along the alpha path, and what feature importance does and does not say | Ready |
+| 4b | [Classic Models Side by Side](week2/day4b/09b_classic_models_side_by_side.ipynb) | Six models color in the same map of invented companies: nearest neighbors by hand, naive Bayes from bell curves, support vector machines as the widest street, polynomial features with bias and variance drawn, then all six with their scores on 30 fresh sets | Ready |
 | 5 | [Case Study: Credit Card Default](week2/day5/10_case_study_credit_card_default.ipynb) | A case study on 30,000 card accounts: heavy tails tamed by a quantile transform inside a pipeline, two logistic models and a tree compared by cross-validation, the tree pruned, thresholds for a recall of 0.70 read off cumulative gains curves, the test rows opened once, the person columns handled in the open, and where the model fails | Ready |
 
 ### Week 3: Dated data, unsupervised learning, and the capstone
