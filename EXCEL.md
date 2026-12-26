@@ -204,7 +204,7 @@ Every Excel comparison in the series, course by course. Each notebook introduces
 | Try a formula on a sheet of made-up rows with known answers before it meets the real ones | `test_clean_holdings()` on a seven-row table worked by hand | 1 | Week 4, Day 4 |
 | Band a column with `=VLOOKUP(F2,bands,2,TRUE)` on a table of lower edges, and find a quartile edge with `=PERCENTILE.INC(B2:B30001,0.25)` | `pd.cut()`, and `pd.qcut()` for bands of equal counts, which ties on an edge can unbalance | 1 | Week 4, Day 1 |
 | Count and average one cell of a two-way table with `=COUNTIFS(G2:G30001,2,B2:B30001,"<=50000")` and `=AVERAGEIFS(Y2:Y30001,G2:G30001,2,B2:B30001,"<=50000")` | Two `pd.pivot_table()` calls, `aggfunc='mean'` and `aggfunc='count'`, drawn side by side | 1 | Week 4, Day 1 |
-| Divide by a zero bill with `=S2/N2`, which shows `#DIV/0!`, and guard it with `=IF(N2>0, S2/N2,"")` | pandas returns `inf` with no error; `np.isinf()` finds it and `np.where()` guards it | 1 | Week 4, Day 1 |
+| Divide by a zero bill with `=S2/N2`, which shows `#DIV/0!`, and guard it with `=IF(N2>0,S2/N2,"")` | pandas returns `inf` with no error; `np.isinf()` finds it and `np.where()` guards it | 1 | Week 4, Day 1 |
 | Fix the range of Data Bars under More Rules | `vmin` and `vmax` on `.bar()` | 1 | Week 4, Day 1 |
 | Count the months with a delay across a row with `=COUNTIF(G2:L2,">=1")` | `(cards[pay_columns] >= 1).sum(axis=1)` | 1 | Week 4, Day 1 |
 | Correlate a column with an outcome of 0s and 1s with `=CORREL(B2:B30001,Y2:Y30001)` | `.corr()`, read beside the rates it cannot show | 1 | Week 4, Day 1 |
