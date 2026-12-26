@@ -2,6 +2,7 @@
 
 Each part says which day built it. That day's notebook shows the same code on screen and explains it, one step
 at a time. Nothing here is new: to see how a function came about, open the notebook of its day.
+Where a later day changed a function, both are here: the first keeps its name, the later one ends in _day and the day.
 
 This course is educational content created in a personal capacity. Nothing here is investment advice or a
 recommendation to buy or sell any security. All portfolio data is synthetic.
@@ -10,14 +11,27 @@ import hashlib
 import inspect
 import json
 import os
+import re
 import sys
 from datetime import date
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
+from typing import Literal, get_args, get_origin
 
 import httpx2
+import numpy as np
 import pandas as pd
+import pydantic
 from dotenv import dotenv_values
-from openai import OpenAI
+from openai import AsyncOpenAI, OpenAI
+
+# the agent framework of Days 9 to 15, its tracing off; in Colab, Days 1 to 8 do not install it and do not need it
+try:
+    import agents
+    from agents.tool_context import ToolContext
+    agents.set_tracing_disabled(True)
+except ModuleNotFoundError:
+    agents = ToolContext = None
 
 # ================================================================ Day 1: the client, and one tool
 
@@ -57,17 +71,26 @@ def your_key():
     return key
 
 
+def replay(runs, request):
+    """The saved response to exactly this request, from the folder of saved runs."""
+    saved = pd.read_json(runs + fingerprint(request) + ".json", typ="series")
+    return httpx2.Response(200, json=saved["response"])
+
+
 def connect(runs, go_live=False):
     """A client that answers from the folder of saved runs, or from the live model with go_live and your own key."""
-    def replay(request):
-        """The saved response to exactly this request."""
-        saved = pd.read_json(runs + fingerprint(request) + ".json", typ="series")
-        return httpx2.Response(200, json=saved["response"])
-
     key = your_key() if go_live else None
-    answer = live if key else replay
+    answer = live if key else lambda request: replay(runs, request)
     print("Mode: live." if key else "Mode: replay.")
     return OpenAI(api_key=key or "replay", http_client=httpx2.Client(transport=httpx2.MockTransport(answer)))
+
+
+def connect_async(runs, go_live=False):
+    """The same client for code that uses await: the agent framework sends its requests through it (Day 9 on)."""
+    key = your_key() if go_live else None
+    answer = live if key else lambda request: replay(runs, request)
+    to_model = httpx2.AsyncClient(transport=httpx2.MockTransport(answer))
+    return AsyncOpenAI(api_key=key or "replay", http_client=to_model)
 
 
 # the desk's system prompt: every request of the course that uses it sends it exactly as written here
@@ -452,3 +475,1191 @@ def clip_result(text, max_chars=2000):
         return text
     note = f" [cut: {len(text):,} characters in all]"
     return text[:max_chars - len(note)] + note
+
+
+# ================================================================ Day 4: answers with figures, and the checks on them
+
+# Day 3's DTS tool, changed: spread duration times spread, and now a 0 is refused
+def dts_day4(spread_duration_years: float, spread_bp: float) -> dict:
+    """Duration times spread (DTS) in years times bp: spread duration in years times the spread in bp."""
+    # the new check: a 0 means an input was not given
+    if spread_duration_years == 0 or spread_bp == 0:
+        reason = (f"dts needs a spread duration and a spread, "
+                  f"not {spread_duration_years} years and {spread_bp} bp: "
+                  "a 0 means an input was not given")
+        return {"error": reason}
+    return {"dts_years_bp": round(spread_duration_years * spread_bp, 6)}
+
+
+# one number of an answer, with the id of the tool request whose result holds it
+class Figure(pydantic.BaseModel):
+    """One number in an answer, with the tool request whose result it came from."""
+    model_config = pydantic.ConfigDict(extra="forbid")
+    # what the number is, in words
+    name: str = pydantic.Field(
+        description="what the number is, for example 'DV01 of the 2031 bond'")
+    # the number itself
+    value: float = pydantic.Field(
+        description="the number, written to the decimals stated in the text")
+    # its unit, as the tool result's key ends
+    unit: str = pydantic.Field(
+        description="the unit as the tool result's key ends: per_100, pct, bp, usd, years")
+    # its source: the id of one tool request of the run
+    tool_call_id: str = pydantic.Field(
+        description="the id of the tool request whose result holds the number")
+
+
+# the answer: its text, every number in it as a Figure, and what it used
+class DeskAnswer(pydantic.BaseModel):
+    """An agent's answer: the text, every number in it as a Figure, and the documents or files it used."""
+    model_config = pydantic.ConfigDict(extra="forbid")
+    # the answer as the desk reads it
+    text: str = pydantic.Field(description="the answer in plain sentences")
+    # every number of the text, as a Figure
+    figures: list[Figure] = pydantic.Field(description="every number the text states")
+    # where the numbers came from
+    sources: list[str] = pydantic.Field(
+        description="the files, sections, or statement dates used")
+
+
+# the schema pydantic writes for DeskAnswer, wrapped as a response_format
+ANSWER_FORMAT = {
+    "type": "json_schema",
+    "json_schema": {
+        "name": "DeskAnswer",
+        "schema": DeskAnswer.model_json_schema(),
+        "strict": True,
+    },
+}
+
+
+# the body every request of a run sends, before its messages are added
+def request_body(schemas, response_format=None):
+    """The model, the tools and the course's settings; a response format if one is given."""
+    # today's saved runs were sent with max_tokens 400
+    body = {"model": MODEL, "tools": schemas, "temperature": 0, "seed": SEED,
+            "max_tokens": 400, "parallel_tool_calls": False}
+    if response_format:
+        body = body | {"response_format": response_format}
+    return body
+
+
+# the assistant message the loop sends back: the reply's tool requests, with no text
+def as_assistant_message(message):
+    """The reply's tool requests as the assistant message the next request carries."""
+    tool_calls = []
+    for tool_request in message.tool_calls:
+        tool_calls.append(tool_request.model_dump(exclude_none=True))
+    return {"role": "assistant", "content": None, "tool_calls": tool_calls}
+
+
+# one step: send the messages, then add the answer, or the tool requests and their results
+def one_step(client, body, messages, tools):
+    """Send one request; return the reply and the messages it adds to the run."""
+    # a new body for this request: the same settings, the messages so far
+    request_body = body | {"messages": messages}
+    reply = client.chat.completions.create(**request_body)
+    message = reply.choices[0].message
+    # no tool request: the reply's text is the answer
+    if not message.tool_calls:
+        return reply, [{"role": "assistant", "content": message.content}]
+    # tool requests: send them back, each followed by its tool's result
+    sent = as_assistant_message(message)
+    return reply, [sent] + run_tools(sent, tools)
+
+
+# Day 2's loop, built on one_step: send, act, repeat, with a step limit
+def agent_loop_day4(client, question, tools, schemas, response_format=None, max_steps=8):
+    """Run a question until a reply holds text or max_steps requests are sent; return the run."""
+    messages = [{"role": "system", "content": DESK_PROMPT},
+                {"role": "user", "content": question}]
+    body = request_body(schemas, response_format)
+    replies = []
+    for step in range(max_steps):
+        reply, added = one_step(client, body, messages, tools)
+        replies.append(reply)
+        messages = messages + added
+        # the run stops at the first reply that holds text: an answer, or one the token cap cut off
+        if added[-1]["role"] == "assistant":
+            stop = "cut off" if reply.choices[0].finish_reason == "length" else "answer"
+            return {"messages": messages, "replies": replies, "stop": stop}
+    return {"messages": messages, "replies": replies, "stop": "max_steps"}
+
+
+# the pattern for a number; \b keeps the digits inside DV01 or inside a request id out
+# (a CUSIP's leading digits, the 99126 of 99126WAE0, still count as a number)
+NUMBER = r"\b\d+(?:\.\d+)?"
+
+
+# each tool request id of a run, with the result its tool message carried
+def tool_results(run):
+    """Each tool request id of a run, with the result its tool message carried."""
+    results = {}
+    for message in run["messages"]:
+        # only a tool message carries a tool's result
+        if message["role"] == "tool":
+            results[message["tool_call_id"]] = json.loads(message["content"])
+    return results
+
+
+# the list price for gpt-4.1-mini, US$ per million tokens
+PRICE_PER_MILLION = {"prompt": 0.40, "completion": 1.60}
+
+
+def run_cost(run):
+    """A run's prompt and completion tokens in all, and its cost in US$ at the list price."""
+    prompt = sum(reply.usage.prompt_tokens for reply in run["replies"])
+    completion = sum(reply.usage.completion_tokens for reply in run["replies"])
+    # each count times its price per million, over a million
+    prompt_usd = prompt * PRICE_PER_MILLION["prompt"]
+    completion_usd = completion * PRICE_PER_MILLION["completion"]
+    return prompt, completion, (prompt_usd + completion_usd) / 1_000_000
+
+
+# does the value, rounded the desk's way to the decimals the written number shows, equal it?
+def rounds_to(value, written):
+    """True when value, rounded half away from zero to the decimals of written, equals written."""
+    # Decimal(written) is both the place to round to and the number to compare with
+    rounded = Decimal(repr(value)).quantize(Decimal(written), rounding=ROUND_HALF_UP)
+    return rounded == Decimal(written)
+
+
+# test 2 as a function: the keys of one tool result whose number rounds to the figure
+def matching_keys(figure, result):
+    """The keys of a tool result whose float rounds to the figure's value."""
+    keys = []
+    for key, value in result.items():
+        # only a float can hold the figure's number: every number today's tools return is one
+        if isinstance(value, float) and rounds_to(value, repr(figure.value)):
+            keys.append(key)
+    return keys
+
+
+# one figure's row: the three tests
+def figure_row(figure, results):
+    """One figure, whether it cites a request of the run, and whether value and unit match."""
+    # the result of the request the figure cites, or nothing if the run has no such request
+    result = results.get(figure.tool_call_id, {})
+    keys = matching_keys(figure, result)
+    return {"name": figure.name, "value": figure.value, "unit": figure.unit,
+            "cited": figure.tool_call_id in results,
+            "value_matches": len(keys) > 0,
+            "unit_matches": any(key.endswith("_" + figure.unit) for key in keys)}
+
+
+# the whole check: one row a figure, and a figure passes only when all three tests pass
+def check_figures(answer, run):
+    """One row per figure: its request in the run, a number there that rounds to it,
+    and that key ending in its unit."""
+    results = tool_results(run)
+    rows = []
+    for figure in answer.figures:
+        rows.append(figure_row(figure, results))
+    # the columns are named here, so an answer with no figures gives an empty table, not an error
+    table = pd.DataFrame(rows, columns=["name", "value", "unit",
+                                        "cited", "value_matches", "unit_matches"])
+    # & is "and" on whole columns: True only where all three are True
+    table["passed"] = table["cited"] & table["value_matches"] & table["unit_matches"]
+    return table
+
+
+# every float in the tool results of a run, in order
+def result_values(run):
+    """Every float in the tool results of a run."""
+    values = []
+    for result in tool_results(run).values():
+        for value in result.values():
+            # an error result or a tool_call_id is text, never a figure
+            if isinstance(value, float):
+                values.append(value)
+    return values
+
+
+# the numbers of a text that the question does not write and no tool result rounds to
+def numbers_untraced(text, run):
+    """The numbers of a text that the question does not write and no tool result rounds to."""
+    asked = re.findall(NUMBER, run["messages"][1]["content"])
+    values = result_values(run)
+    untraced = []
+    for number in re.findall(NUMBER, text):
+        # traced: some tool result rounds to the number, at the text's own rounding
+        traced = any(rounds_to(value, number) for value in values)
+        if number not in asked and not traced:
+            untraced.append(number)
+    return untraced
+
+
+# an answer passes when every figure passes, and its text holds no number from nowhere
+def check_answer(answer, run):
+    """Whether the figures pass, the text's untraced numbers, and whether the whole answer passes."""
+    figures_pass = bool(check_figures(answer, run)["passed"].all())
+    untraced = numbers_untraced(answer.text, run)
+    return {"figures_pass": figures_pass, "untraced": untraced,
+            "passed": figures_pass and len(untraced) == 0}
+
+
+# ================================================================ Day 5: four tools over the book, and answers checked against a key
+
+# the book the four tools read: a notebook sets it with course8_code.book = add_measures(holdings)
+book = None
+
+# the seven bond schemas go out first
+BOND_SCHEMAS = SCHEMAS
+
+# the book with the desk's two measures added; every weight is a market-value weight
+def add_measures(frame):
+    """The holdings with position DV01 in US$ per 1 bp and each bond's DTS contribution added."""
+    measured = frame.copy()
+    # position DV01: what the position's market value moves for 1 bp, in US$
+    measured["position_dv01_usd"] = measured["duration"] * measured["market_value"] / 10_000
+    # DTS contribution: spread duration x OAS x market value, over the book's market value
+    dts_times_value = measured["spread_duration"] * measured["oas"] * measured["market_value"]
+    measured["dts_contribution"] = dts_times_value / measured["market_value"].sum()
+    return measured
+
+
+# each column the tool returns, and its key in the result: each number's key ends with its unit
+LOOKUP = {
+    # who the bond is
+    "cusip": "cusip", "issuer": "issuer", "sector": "sector", "rating": "rating",
+    # its terms and price: percent, a date, and per 100 of face
+    "coupon": "coupon_pct", "maturity": "maturity", "price": "clean_price_per_100",
+    # its yield, spread and durations
+    "yield_pct": "yield_pct", "oas": "oas_bp", "duration": "duration_years",
+    "spread_duration": "spread_duration_years",
+    # the position in US$, and the two measures made above
+    "market_value": "market_value_usd", "par_held": "par_held_usd",
+    "position_dv01_usd": "position_dv01_usd", "dts_contribution": "dts_contribution",
+}
+
+
+# one bond by CUSIP: text stays text, every number a float at 6 decimals, an unknown CUSIP an error result
+def bond_lookup(cusip: str) -> dict:
+    """One bond of the synthetic holdings file by CUSIP: its terms, its measures, and their units.
+
+    Args:
+        cusip: the bond's nine-character CUSIP as text, for example 99080CAE8.
+    """
+    found = book[book["cusip"] == cusip]
+    if found.empty:
+        return {"error": f"no bond with CUSIP {cusip} in the holdings file"}
+    row = found.iloc[0]
+    result = {}
+    for column, key in LOOKUP.items():
+        value = row[column]
+        result[key] = value if isinstance(value, str) else round(float(value), 6)
+    return result | {"as_of": row["as_of_date"]}
+
+
+# the four measures a tool may total or sort by
+Measure = Literal["market_value_usd", "par_held_usd", "position_dv01_usd", "dts_contribution"]
+
+# each measure's column in the book
+COLUMNS = {
+    "market_value_usd": "market_value",
+    "par_held_usd": "par_held",
+    "position_dv01_usd": "position_dv01_usd",
+    "dts_contribution": "dts_contribution",
+}
+
+
+# each sector's total of one measure, largest first (a stable sort keeps tied sectors in name order)
+def sector_totals(measure: Measure) -> dict:
+    """The total of one measure for each sector of the synthetic holdings file, largest first.
+
+    Returns rows, one entry per sector with the total under the measure's name (so its key carries
+    the unit, as largest's rows do), and totals, the same numbers keyed by sector name.
+
+    Args:
+        measure: one of market_value_usd, par_held_usd, position_dv01_usd (dollars per 1 bp), dts_contribution.
+    """
+    sums = book.groupby("sector")[COLUMNS[measure]].sum()
+    sums = sums.sort_values(ascending=False, kind="stable")
+    # the totals at 6 decimals by sector name, then the same numbers as rows
+    totals = {sector: round(float(total), 6) for sector, total in sums.items()}
+    rows = [{"sector": sector, measure: total} for sector, total in totals.items()]
+    as_of = book["as_of_date"].iloc[0]
+    return {"measure": measure, "as_of": as_of, "rows": rows, "totals": totals}
+
+
+# one row of the result: the bond's names, and its value of the measure at 6 decimals
+def bond_row(holding, measure):
+    """One bond's row in a largest result."""
+    row = {"cusip": holding["cusip"], "issuer": holding["issuer"], "sector": holding["sector"]}
+    row[measure] = round(float(holding[COLUMNS[measure]]), 6)
+    return row
+
+
+# the n bonds with the largest value of one measure, ties by CUSIP; n outside 1 to 20 is an error result
+def largest(measure: Measure, n: int) -> dict:
+    """The n bonds of the synthetic holdings file with the largest value of one measure, ties by CUSIP.
+
+    Args:
+        measure: one of market_value_usd, par_held_usd, position_dv01_usd (dollars per 1 bp), dts_contribution.
+        n: how many bonds, from 1 to 20.
+    """
+    # a count outside 1 to 20 is refused, in words the model reads
+    if not 1 <= n <= 20:
+        return {"error": f"n must be from 1 to 20, not {n}"}
+    # sort by the measure, ties by CUSIP, and keep the first n
+    first_n = book.sort_values([COLUMNS[measure], "cusip"], ascending=[False, True]).head(n)
+    rows = [bond_row(holding, measure) for holding in first_n.to_dict("records")]
+    return {"measure": measure, "as_of": book["as_of_date"].iloc[0], "rows": rows}
+
+
+# the book's totals and market-value-weighted averages; every number a float at 6 decimals but bonds, a count
+def portfolio_totals() -> dict:
+    """The synthetic book's totals and market-value-weighted averages: bonds, market value, par, position DV01 in dollars, DTS, duration and spread duration in years, OAS in bp, yield in percent. It takes no arguments."""
+    # each bond's weight: its share of the book's market value
+    weights = book["market_value"] / book["market_value"].sum()
+    return {"as_of": book["as_of_date"].iloc[0], "bonds": len(book),
+            "market_value_usd": round(float(book["market_value"].sum()), 6),
+            "par_held_usd": round(float(book["par_held"].sum()), 6),
+            "position_dv01_usd": round(float(book["position_dv01_usd"].sum()), 6),
+            "dts_years_bp": round(float(book["dts_contribution"].sum()), 6),
+            "duration_years": round(float((weights * book["duration"]).sum()), 6),
+            "spread_duration_years": round(float((weights * book["spread_duration"]).sum()), 6),
+            "oas_bp": round(float((weights * book["oas"]).sum()), 6),
+            "yield_pct": round(float((weights * book["yield_pct"]).sum()), 6)}
+
+
+# each argument's description, read from the docstring's Args: lines
+def described_arguments(function):
+    """Each argument's description, read from the Args: lines of a function's docstring."""
+    lines = inspect.getdoc(function).splitlines()
+    # new: a docstring with no Args: line describes no arguments
+    start = lines.index("Args:") + 1 if "Args:" in lines else len(lines)
+    described = {}
+    for line in lines[start:]:
+        name, words = line.strip().split(": ", 1)
+        described[name] = words
+    return described
+
+
+# the JSON type of each Python hint; new: int is "integer"
+TYPES_day5 = {str: "string", float: "number", int: "integer"}
+
+
+# one argument's schema; new: a Literal hint is a string with an enum of its strings
+def argument_schema(hint, words):
+    """One argument's schema, from its type hint and its description."""
+    if get_origin(hint) is Literal:
+        return {"type": "string", "enum": list(get_args(hint)), "description": words}
+    return {"type": TYPES_day5[hint], "description": words}
+
+
+# Day 3's tool_schema, built from the two functions above
+def tool_schema_day5(function):
+    """A tool's schema read from a function's name, signature and docstring."""
+    described = described_arguments(function)
+    # each argument's schema, in the order of the signature
+    properties = {}
+    for name, parameter in inspect.signature(function).parameters.items():
+        properties[name] = argument_schema(parameter.annotation, described[name])
+    # every argument required, and no other argument allowed
+    parameters = {"type": "object", "properties": properties, "required": list(properties),
+                  "additionalProperties": False}
+    description = inspect.getdoc(function).splitlines()[0]
+    return {"type": "function", "function": {"name": function.__name__, "description": description,
+                                             "strict": True, "parameters": parameters}}
+
+
+# today's four tools, by name
+TOOLS_day5 = {
+    "bond_lookup": bond_lookup,
+    "sector_totals": sector_totals,
+    "largest": largest,
+    "portfolio_totals": portfolio_totals,
+}
+
+# the requests offer the seven bond schemas first, then today's four, in that order
+SCHEMAS_day5 = BOND_SCHEMAS + [tool_schema_day5(tool) for tool in TOOLS_day5.values()]
+
+CHECKED_day5 = {name: pydantic.validate_call(tool) for name, tool in TOOLS_day5.items()}
+
+# what every request of today's runs carries besides its tools and messages
+# (today's saved runs were sent with max_tokens 1000, so the loop sends the same)
+SETTINGS_day5 = {
+    "model": MODEL,
+    # the most likely reply every time, and the course's seed, so a rerun matches its saved file
+    "temperature": 0,
+    "seed": SEED,
+    # a cap on each reply's completion tokens
+    "max_tokens": 1000,
+    # one tool request at a time, as the loop runs them
+    "parallel_tool_calls": False,
+}
+
+
+# the messages that follow a reply with tool requests: the reply itself, then each tool's result
+def next_messages(message, tools):
+    """The assistant message of a reply's tool requests, then one tool message for each."""
+    tool_calls = [tool_request.model_dump(exclude_none=True) for tool_request in message.tool_calls]
+    sent = {"role": "assistant", "content": None, "tool_calls": tool_calls}
+    return [sent] + run_tools(sent, tools)
+
+
+# Day 4's loop: send, run the tools, send again, and stop at an answer, at a reply cut off, or after max_steps requests
+def agent_loop_day5(client, question, tools, schemas, response_format=None, max_steps=8):
+    """Run a question until a reply holds text or max_steps requests go out; return the run."""
+    messages = [{"role": "system", "content": DESK_PROMPT}, {"role": "user", "content": question}]
+    body = SETTINGS_day5 | {"tools": schemas}
+    # the answer format travels only when one is given
+    if response_format:
+        body = body | {"response_format": response_format}
+    replies = []
+    for step in range(max_steps):
+        reply = client.chat.completions.create(**body, messages=messages)
+        replies.append(reply)
+        message = reply.choices[0].message
+        if not message.tool_calls:
+            answer = {"role": "assistant", "content": message.content}
+            stop = "cut off" if reply.choices[0].finish_reason == "length" else "answer"
+            return {"messages": messages + [answer], "replies": replies, "stop": stop}
+        messages = messages + next_messages(message, tools)
+    return {"messages": messages, "replies": replies, "stop": "max_steps"}
+
+
+# a run's route: each tool request's name and arguments, in the order they were sent
+def requested(run):
+    """Each tool request of a run, as its name and its arguments, in order."""
+    route = []
+    for message in run["messages"]:
+        for tool_request in message.get("tool_calls", []):
+            function = tool_request["function"]
+            route.append((function["name"], function["arguments"]))
+    return route
+
+
+# the keys of a result whose number rounds to a figure (floats only: an error result or an id is text)
+def matching_keys_day5(result, value):
+    """The keys of a tool result whose float rounds to value."""
+    keys = []
+    for key, number in result.items():
+        if isinstance(number, float) and rounds_to(number, repr(value)):
+            keys.append(key)
+    return keys
+
+
+# a result with each entry of its rows also at the top level, as row0_key, row1_key, ...
+def flat(result):
+    """A tool result with each row's entries also at the top level, as row0_key, row1_key."""
+    flattened = dict(result)
+    for i, row in enumerate(result.get("rows", [])):
+        for key, value in row.items():
+            flattened[f"row{i}_{key}"] = value
+    return flattened
+
+
+# today's tool_results: Day 4's, with each result flattened
+def tool_results_day5(run):
+    """Each tool request id of a run, with its result flattened."""
+    results = {}
+    for message in run["messages"]:
+        if message["role"] == "tool":
+            results[message["tool_call_id"]] = flat(json.loads(message["content"]))
+    return results
+
+
+# Day 4's figure check: one row a figure, its three tests, and passed when all three hold
+def check_figures_day5(answer, run):
+    """One row per figure: cited, a number there rounds to it, and that key ends in its unit."""
+    results = tool_results_day5(run)
+    rows = []
+    for figure in answer["figures"]:
+        # the keys of the cited result whose number rounds to the figure
+        keys = matching_keys_day5(results.get(figure["tool_call_id"], {}), figure["value"])
+        row = {"name": figure["name"], "value": figure["value"], "unit": figure["unit"]}
+        row["cited"] = figure["tool_call_id"] in results
+        row["value_matches"] = len(keys) > 0
+        row["unit_matches"] = any(key.endswith("_" + figure["unit"]) for key in keys)
+        row["passed"] = row["cited"] and row["value_matches"] and row["unit_matches"]
+        rows.append(row)
+    # the columns are named, so an answer with no figures gives an empty table, not an error
+    return pd.DataFrame(rows, columns=["name", "value", "unit", "cited",
+                                       "value_matches", "unit_matches", "passed"])
+
+
+# a figure agrees with its key when some number of the key rounds to it
+def agrees(value, key):
+    """True when some number of the key, rounded to the figure's decimals, is the figure."""
+    return any(rounds_to(number, repr(value)) for number in key)
+
+
+# ================================================================ Day 6: five market tools, and the loop that keeps a reply's text
+
+# the two files the tools read: a notebook sets them, as in course8_code.curve = curve
+curve = None
+spreads = None
+
+# one tenor on one date, in percent; a tenor or a date the file lacks is an error result
+def treasury_yield(tenor: str, as_of: str) -> dict:
+    """The Treasury par yield of one tenor on one date in the file, in percent.
+
+    Args:
+        tenor: the tenor as the file labels it: 1 Mo, 3 Mo, 6 Mo, 1 Yr, 2 Yr, 3 Yr, 5 Yr, 7 Yr, 10 Yr, 20 Yr, 30 Yr.
+        as_of: the date as YYYY-MM-DD, for example 2026-10-02.
+    """
+    if tenor not in curve.columns:
+        return {"error": f"no tenor '{tenor}'; the file's tenors are {list(curve.columns)}"}
+    # the date asked, never the nearest row: a weekend, a holiday or an empty cell is an error result
+    day = pd.Timestamp(date.fromisoformat(as_of))
+    if day not in curve.index or pd.isna(curve.loc[day, tenor]):
+        return {"error": f"no row for that date in the curve file: {as_of} {tenor}"}
+    return {"tenor": tenor, "as_of": as_of, "yield_pct": round(float(curve.loc[day, tenor]), 6)}
+
+
+# every tenor on one date, one key a tenor with its unit in the key
+def curve_on(as_of: str) -> dict:
+    """Every Treasury par yield on one date in the file, in percent, by tenor.
+
+    Args:
+        as_of: the date as YYYY-MM-DD, for example 2026-10-02.
+    """
+    day = pd.Timestamp(date.fromisoformat(as_of))
+    if day not in curve.index:
+        return {"error": f"no row for that date in the curve file: {as_of}"}
+    by_tenor = {"as_of": as_of}
+    # one key a tenor with a value that day, the unit in each key
+    for tenor, value in curve.loc[day].dropna().items():
+        by_tenor[f"{tenor} yield_pct"] = round(float(value), 6)
+    return by_tenor
+
+
+# a change in one tenor between two dates, in bp; an error result passes through
+def curve_change_bp(tenor: str, start: str, end: str) -> dict:
+    """The change in one tenor's Treasury par yield between two dates in the file, in basis points.
+
+    Args:
+        tenor: the tenor as the file labels it, for example 10 Yr.
+        start: the first date as YYYY-MM-DD.
+        end: the second date as YYYY-MM-DD.
+    """
+    start_read, end_read = treasury_yield(tenor, start), treasury_yield(tenor, end)
+    for read in (start_read, end_read):
+        if "error" in read:
+            return read
+    change = round((end_read["yield_pct"] - start_read["yield_pct"]) * 100, 6)
+    return {"tenor": tenor, "start": start, "end": end, "start_yield_pct": start_read["yield_pct"],
+            "end_yield_pct": end_read["yield_pct"], "change_bp": change}
+
+
+# the slope on one date, in bp: the long tenor less the short; an error result passes through
+def slope_bp(short: str, long: str, as_of: str) -> dict:
+    """The curve slope on one date, the long tenor's par yield less the short tenor's, in basis points.
+
+    Args:
+        short: the shorter tenor as the file labels it, for example 2 Yr.
+        long: the longer tenor as the file labels it, for example 10 Yr.
+        as_of: the date as YYYY-MM-DD, for example 2026-10-02.
+    """
+    short_read, long_read = treasury_yield(short, as_of), treasury_yield(long, as_of)
+    for read in (short_read, long_read):
+        if "error" in read:
+            return read
+    slope = round((long_read["yield_pct"] - short_read["yield_pct"]) * 100, 6)
+    return {"short": short, "long": long, "as_of": as_of, "slope_bp": slope}
+
+
+# the course's synthetic spread on one date, in bp, with a note saying so
+def synthetic_spread(kind: Literal["ig", "hy"], as_of: str) -> dict:
+    """The course's synthetic IG or HY credit spread on one date, in bp. Synthetic: invented by the course,
+    not an index and not any real spread series.
+
+    Args:
+        kind: ig for the synthetic investment grade series, hy for the synthetic high yield series.
+        as_of: the date as YYYY-MM-DD, for example 2026-10-02.
+    """
+    day = pd.Timestamp(date.fromisoformat(as_of))
+    if day not in spreads.index:
+        return {"error": f"no row for that date in the synthetic spreads file: {as_of}"}
+    # the column is ig_spread_bp or hy_spread_bp
+    spread = round(float(spreads.loc[day, kind + "_spread_bp"]), 6)
+    return {"kind": kind, "as_of": as_of, "spread_bp": spread, "note": "synthetic, invented by the course"}
+
+
+TOOLS_day6 = (treasury_yield, curve_on, curve_change_bp, slope_bp, synthetic_spread)
+
+CHECKED_day6 = {tool.__name__: pydantic.validate_call(tool) for tool in TOOLS_day6}
+
+
+# the reply as the next request carries it: its text as written (None when it held only tool requests);
+# Day 4's loop sent None with every tool request, so keeping the text is today's one change to the loop
+def assistant_message(message):
+    """The reply as the conversation keeps it: its text, and its tool requests if it holds any."""
+    sent = {"role": "assistant", "content": message.content}
+    if message.tool_calls:
+        sent["tool_calls"] = [request.model_dump(exclude_none=True) for request in message.tool_calls]
+    return sent
+
+
+# Day 4's loop: send, keep the reply, run its tools, and stop at the answer or at max_steps requests
+def agent_loop_day6(client, question, tools, schemas, response_format=None, max_steps=8):
+    """Run a question until a reply holds no tool request, or for max_steps requests; return the run."""
+    system = {"role": "system", "content": DESK_PROMPT}
+    messages = [system, {"role": "user", "content": question}]
+    body = request_body(schemas, response_format)
+    replies = []
+    for step in range(max_steps):
+        reply = client.chat.completions.create(**body, messages=messages)
+        replies.append(reply)
+        sent = assistant_message(reply.choices[0].message)
+        if "tool_calls" not in sent:
+            stop = "cut off" if reply.choices[0].finish_reason == "length" else "answer"
+            return {"messages": messages + [sent], "replies": replies, "stop": stop}
+        # the next request carries the tool requests and their results
+        messages = messages + [sent] + run_tools(sent, tools)
+    return {"messages": messages, "replies": replies, "stop": "max_steps"}
+
+
+# each tool request of a run, then each tool result, in order (the first two messages are the prompt and the question)
+def steps(run):
+    """Print each tool request and each tool result of a run, in order."""
+    for message in run["messages"][2:]:
+        # an assistant message may hold tool requests; a tool message holds one result
+        for tool_request in message.get("tool_calls", []):
+            print("tool request |", tool_request["function"]["name"], tool_request["function"]["arguments"])
+        if message["role"] == "tool":
+            print("tool result  |", message["content"])
+
+
+# ================================================================ Day 7: six document tools, and the checks on quotes and citations
+
+# the documents the tools read: a notebook sets them, as in course8_code.eightk = eightk
+statements = eightk = None
+indentures, SECTIONS = {}, {}
+chunks = matrix = miniLM = None
+
+# Course 7's Day 1 look-alike map for the four characters the statements hold, each by its code point:
+# a non-breaking hyphen (0x2011), two dashes (0x2013 and 0x2014) and a curly apostrophe (0x2019)
+PLAIN = str.maketrans({0x2011: "-", 0x2013: "-", 0x2014: "-", 0x2019: "'"})
+
+# a statement tool: the dates of one year in the file; a year with no statement is an error result
+BOARD = "Board of Governors of the Federal Reserve System"
+
+# Course 7's source line for each indenture, word for word: who filed it, which exhibit, which accession
+INDENTURE_SOURCES = {
+    "boyd_2021": "Source: Boyd Gaming Corporation, indenture for the 4.750% Senior Notes due 2031, "
+                 "Exhibit 4.1 to the 8-K filed 2021-06-08, accession 0001193125-21-185495",
+    "levi_2006": "Source: Levi Strauss & Co., indenture for the 8-7/8% Senior Notes due 2016, "
+                 "Exhibit 4.1 to the 8-K filed 2006-03-17, accession 0000950134-06-005445",
+    "lamar_2007": "Source: Lamar Media Corp., indenture for the 6-5/8% Senior Subordinated Notes "
+                  "due 2015, Series C, Exhibit 4.1 to the 8-K filed 2007-10-16, "
+                  "accession 0000950134-07-021393",
+}
+
+
+def statement_dates(year: int) -> dict:
+    """The dates of the FOMC post-meeting statements of one year in the file (2000 to 2026).
+
+    Args:
+        year: the calendar year, for example 2026.
+    """
+    dates = [day for day in statements.index if day.startswith(f"{year}-")]
+    if not dates:
+        return {"error": f"no statement in the file for {year}"}
+    source = f"Source: FOMC post-meeting statements, {BOARD}"
+    return {"year": year, "dates": dates, "source": source}
+
+
+# a statement tool: one statement's text with keyboard characters, clipped by Day 3's rule, then its source line
+# a date the file lacks, or a cap too small to hold a sentence, is an error result
+def statement_text(day: str, max_chars: int) -> dict:
+    """The text of the FOMC post-meeting statement of one date, as published, with its source line.
+
+    Args:
+        day: the statement's date as YYYY-MM-DD, for example 2026-09-16.
+        max_chars: the most characters of the statement to return, at least 100, for example 4000.
+    """
+    if day not in statements.index:
+        return {"error": f"no statement dated {day} in the file"}
+    if max_chars < 100:
+        return {"error": f"max_chars is {max_chars}; ask for at least 100"}
+    url = statements.loc[day, "url"]
+    source = f"Source: FOMC post-meeting statement of {day}, {BOARD}, {url}"
+    text = clip_result(statements.loc[day, "text"].translate(PLAIN), max_chars)
+    return {"date": day, "text": text + "\n" + source}
+
+
+# a heading line: "Section" or "SECTION", its number, an optional full stop, then its title,
+# which ends at a full stop followed by a space, or at the end of the line
+HEADING = r"^(?:SECTION|Section) (\d+\.\d+)\.? ?(.*?)(?:\.(?= |$)|$)"
+
+
+# each section's number, title, start and end, from the body's heading of each number
+def find_sections(text):
+    """Each section's number, title, start and end, from its heading in the body."""
+    # a later key replaces an earlier one, so each number keeps its last heading: the body's
+    last = {}
+    for found in re.finditer(HEADING, text, flags=re.MULTILINE):
+        last[found.group(1)] = (found.start(), found.group(2).strip())
+    # one row a section, in the order the sections start
+    rows = [(number, title, start) for number, (start, title) in last.items()]
+    table = pd.DataFrame(rows, columns=["number", "title", "start"])
+    table = table.sort_values("start").reset_index(drop=True)
+    # a section ends where the next begins; fill_value gives the last one the text's end
+    table["end"] = table["start"].shift(-1, fill_value=len(text))
+    return table
+
+
+# an indenture tool: its sections' numbers and titles, in the order of the body
+def list_sections(indenture: str) -> dict:
+    """The section numbers and titles of one indenture, in the order of its body.
+
+    Args:
+        indenture: the indenture's name: boyd_2021, levi_2006, or lamar_2007.
+    """
+    if indenture not in SECTIONS:
+        return {"error": f"no indenture {indenture!r}; the indentures are {sorted(SECTIONS)}"}
+    table = SECTIONS[indenture]
+    sections = []
+    for number, title in zip(table["number"], table["title"]):
+        sections.append({"number": number, "title": title})
+    return {"indenture": indenture, "sections": sections, "source": INDENTURE_SOURCES[indenture]}
+
+
+# a name the file lacks, a number the indenture lacks, or a cap too small: the error result, in that order
+def read_error(indenture, number, max_chars):
+    """The error result for a read the file cannot serve, or None when it can."""
+    if indenture not in SECTIONS:
+        return {"error": f"no indenture {indenture!r}; the indentures are {sorted(SECTIONS)}"}
+    if not (SECTIONS[indenture]["number"] == number).any():
+        return {"error": f"no Section {number} in {indenture}"}
+    if max_chars < 100:
+        return {"error": f"max_chars is {max_chars}; ask for at least 100"}
+    return None
+
+
+# one section's title and text, from its body heading to the next section's heading
+def section_body(indenture, number):
+    """One section's title and its text from the body, stripped of blank space at both ends."""
+    table = SECTIONS[indenture]
+    row = table[table["number"] == number].iloc[0]
+    return row["title"], indentures[indenture][row["start"]:row["end"]].strip()
+
+
+# an indenture tool: one section from its body heading, clipped by Day 3's rule, then its source line and number
+def read_section(indenture: str, number: str, max_chars: int) -> dict:
+    """The text of one section of one indenture, from its heading in the body, with its source line.
+
+    Args:
+        indenture: the indenture's name: boyd_2021, levi_2006, or lamar_2007.
+        number: the section number as text, for example 4.12.
+        max_chars: the most characters of the section to return, at least 100, for example 6000.
+    """
+    error = read_error(indenture, number, max_chars)
+    if error:
+        return error
+    title, body = section_body(indenture, number)
+    source = INDENTURE_SOURCES[indenture] + f", Section {number}."
+    text = clip_result(body, max_chars) + "\n" + source
+    return {"indenture": indenture, "section": number, "title": title, "text": text}
+
+
+# each tool result of a run, read back from its JSON text, in order
+def tool_results_day7(run):
+    """Each tool result of a run, as a dict, in the order the requests were sent."""
+    # only tool messages hold what the tools returned
+    tool_messages = [message for message in run["messages"] if message["role"] == "tool"]
+    # each one's content is JSON text: read it back into a dict
+    return [json.loads(message["content"]) for message in tool_messages]
+
+
+# a read returns one text; a search returns several hits, each with its own text
+def result_texts(result):
+    """The texts one tool result holds: a read's slice, or each search hit's text."""
+    # a result with no text (an error, or a search) gives "", which sources_read skips
+    return [result.get("text", "")] + [hit["text"] for hit in result.get("hits", [])]
+
+
+# each text's last line is its source line; an error result has no text
+def sources_read(run):
+    """The last line of each text a run's tools returned, search hits included."""
+    lines = []
+    for result in tool_results_day7(run):
+        for text in result_texts(result):
+            # skip an empty text, keep the last line of the rest
+            if text:
+                lines.append(text.splitlines()[-1])
+    return lines
+
+
+# every field of each result that is text (the request's id, a title, a slice), then each hit's text
+def returned_text(run):
+    """Every string a run's tools returned, search hits included, joined with newlines."""
+    pieces = []
+    for result in tool_results_day7(run):
+        # the result's own text fields, then the text of each search hit
+        pieces = pieces + [value for value in result.values() if isinstance(value, str)]
+        pieces = pieces + [hit["text"] for hit in result.get("hits", [])]
+    # one text, so a quote can be looked up in all of it at once
+    return "\n".join(pieces)
+
+
+# a quoted passage: a double quote, then characters that are not a quote or a backslash,
+# or a backslash with the character after it, then the closing quote
+QUOTED = r'"((?:[^"\\]|\\.)*)"'
+
+
+# an inner \" is read as a quote mark; a passage that skips words with "..." becomes pieces, each looked up alone
+def quotes_found(answer, run):
+    """Each quoted piece of an answer, True where the run's returned text holds it exactly."""
+    text = returned_text(run)
+    pieces = []
+    # each double-quoted passage of the answer
+    for quoted in re.findall(QUOTED, answer):
+        # its inner \" read as a quote mark, then cut at each "..."
+        for piece in quoted.replace('\\"', '"').split("..."):
+            pieces.append(piece.strip())
+    # True where the piece sits in the returned text; an empty piece is dropped
+    return {piece: piece in text for piece in pieces if piece}
+
+
+# one section's words in chunks: the next chunk starts overlap words before this one ended; stop at the last
+def section_chunks(words, max_words=180, overlap=30):
+    """A section's words cut into overlapping chunks of max_words words."""
+    pieces = []
+    # first is the number of the chunk's first word
+    first = 0
+    while first < len(words):
+        # one chunk: up to max_words words, joined back into text
+        pieces.append(" ".join(words[first:first + max_words]))
+        # the section's last chunk: stop
+        if first + max_words >= len(words):
+            break
+        # the next chunk starts overlap words before this one ended
+        first = first + max_words - overlap
+    return pieces
+
+
+# Course 7's chunks: every section's words cut into chunks, one row a chunk
+def chunk_sections(table, text):
+    """One row per chunk of each section: its number and its text."""
+    rows = []
+    for number, start, end in zip(table["number"], table["start"], table["end"]):
+        # the section's words, from its body heading to the next section's
+        for piece in section_chunks(text[start:end].split()):
+            rows.append({"section": number, "text": piece})
+    # one row a chunk, the sections in body order
+    return pd.DataFrame(rows)
+
+
+# the question as 384 numbers, one score a chunk (its dot product with the question), highest first;
+# a tie keeps the chunks' own order (kind="stable")
+def closest_chunks(question, k):
+    """The rows of the k chunks nearest a question, nearest first."""
+    # the question as 384 numbers, at unit length like the chunks
+    question_vector = miniLM.encode([question], normalize_embeddings=True,
+                                    show_progress_bar=False)[0]
+    # one score a chunk: the matrix of chunks times the question's numbers
+    scores = matrix @ question_vector
+    # the rows in order of score, highest first, and the first k of them
+    return np.argsort(-scores, kind="stable")[:k]
+
+
+# one hit: its rank, its chunk's section, and the chunk's text ending with the source line; never a score
+def search_hit(rank, at):
+    """One search hit: its place in the order, its section, and its text with its source line."""
+    section = chunks.loc[at, "section"]
+    # Boyd's source line, with the section the chunk came from
+    source = INDENTURE_SOURCES["boyd_2021"] + f", Section {section}."
+    return {"rank": rank, "section": section, "text": chunks.loc[at, "text"] + "\n" + source}
+
+
+# a search tool: the k chunks nearest a question, in order; the scores order the chunks and are never returned
+def search_indenture(question: str, k: int) -> dict:
+    """The k chunks of the indenture closest to a question, closest first, each with its section, its text, and its source line.
+
+    Args:
+        question: the question in the indenture's own words, for example "limitation on liens".
+        k: how many chunks, from 1 to 8.
+    """
+    # a k outside 1 to 8 is an error result
+    if not 1 <= k <= 8:
+        return {"error": f"k must be from 1 to 8, not {k}"}
+    # the nearest k chunks, each made into a hit ranked from 1
+    hits = [search_hit(rank, at) for rank, at in enumerate(closest_chunks(question, k), start=1)]
+    return {"question": question, "hits": hits}
+
+
+# a read names one section; a search names one section a hit
+def sections_named(result):
+    """The sections one tool result names: a read's one section, or each search hit's section."""
+    # a read carries its section's number at the top level
+    if "section" in result:
+        return [result["section"]]
+    # a search carries one number a hit; an error result carries none
+    return [hit["section"] for hit in result.get("hits", [])]
+
+
+# the sections cited as [Section N.NN], the sections the run's tools returned, and whether the citations stand
+def citations_ok(answer, run):
+    """The sections cited, the sections returned, and whether every citation needed is there and was returned."""
+    # every number the answer cites in the form [Section N.NN]
+    cited = re.findall(r"\[Section (\d+\.\d+)\]", answer)
+    # every number the run's tools returned, in the order of the requests
+    read = []
+    for result in tool_results_day7(run):
+        read = read + sections_named(result)
+    # an answer from sections must cite one; NOT IN TEXT claims nothing, so it needs none
+    needed = len(read) > 0 and not answer.startswith("NOT IN TEXT")
+    missing = needed and len(cited) == 0
+    # backed when no citation is missing, and each cited number is among those returned
+    return {"cited": cited, "read": read,
+            "backed": not missing and all(number in read for number in cited)}
+
+
+# the three checks on one answer and its run
+def three_checks(answer, run):
+    """Whether every quote is found, every citation backed, and every text has a source line."""
+    quotes = quotes_found(answer, run)
+    # an answer with no quote has nothing to look up, so it fails, unless it is NOT IN TEXT
+    has_quote = len(quotes) > 0 or answer.startswith("NOT IN TEXT")
+    return {"quotes found": has_quote and all(quotes.values()),
+            "citations backed": citations_ok(answer, run)["backed"],
+            "source line returned": all(line.startswith("Source:") for line in sources_read(run))}
+
+
+# the quoted pieces whose sentence was cut in a text the run returned
+def cut_short(answer, run):
+    """The quoted pieces that stand in a returned text whose sentence was cut before it ended."""
+    pieces = []
+    for result in tool_results_day7(run):
+        for text in result_texts(result):
+            for piece in quotes_found(answer, run):
+                # a piece from another text, or one that ends at its full stop, was not cut
+                if piece not in text or piece.endswith("."):
+                    continue
+                # what the text holds from the quote's end to the marker
+                after = text.split(piece, 1)[1]
+                if "[cut:" in after and "." not in after.split("[cut:")[0]:
+                    pieces.append(piece)
+    return pieces
+
+
+# the file's row for one item of one filing, or None when the file lacks it
+def eightk_row(accession, item):
+    """The file's row for one item of one filing, or None."""
+    found = eightk[(eightk["accession"] == accession) & (eightk["item"] == item)]
+    return None if found.empty else found.iloc[0]
+
+
+# an 8-K's source line: the filer first, then the form, the date, the accession, the item and the page
+def eightk_source(row):
+    """The source line of one 8-K item section."""
+    return (f"Source: {row['company']}, Form 8-K filed {row['filed']}, "
+            f"accession {row['accession']}, Item {row['item']}, {row['url']}")
+
+
+# an 8-K tool: one item section as its filer wrote it, clipped by Day 3's rule, then the filer's source line
+def eightk_section(accession: str, item: str, max_chars: int) -> dict:
+    """One item section of one Form 8-K in the file, as its filer wrote it, with its source line.
+
+    Args:
+        accession: the filing's accession number, for example 0001193125-19-000750.
+        item: the item code as text, for example 2.02.
+        max_chars: the most characters of the section to return, at least 100, for example 3000.
+    """
+    row = eightk_row(accession, item)
+    if row is None:
+        return {"error": f"no Item {item} of accession {accession} in the file"}
+    if max_chars < 100:
+        return {"error": f"max_chars is {max_chars}; ask for at least 100"}
+    text = clip_result(row["text"], max_chars) + "\n" + eightk_source(row)
+    return {"accession": accession, "item": item, "item_title": row["item_title"], "text": text}
+
+
+# the six tools, by the names the model uses, each checked by pydantic
+TOOLS_day7 = {"statement_dates": statement_dates, "statement_text": statement_text,
+              "list_sections": list_sections, "read_section": read_section,
+              "search_indenture": search_indenture, "eightk_section": eightk_section}
+CHECKED_day7 = {name: pydantic.validate_call(tool) for name, tool in TOOLS_day7.items()}
+
+
+# ================================================================ Day 8: a server's tools in the loop: the listing as schemas, and tool requests sent to the server
+
+# step 3: a copy of one argument's schema without its title, which the loop's schema does not carry
+def drop_title(spec):
+    """The same fields, without the title."""
+    return {field: value for field, value in spec.items() if field != "title"}
+
+
+# steps 1 and 2 for any listed tool: the summary, and a note for each argument
+def split_docstring(description):
+    """The summary line, and a note for each argument from the Args: block."""
+    summary, args = description.split("\n\nArgs:\n")
+    # one note for each argument line, split at its first ": "
+    notes = {}
+    for line in args.splitlines():
+        name, note = line.strip().split(": ", 1)
+        notes[name] = note
+    # synthetic_spread's summary runs over two lines: join them with a space, as Day 6's schema holds it
+    return summary.replace("\n", " "), notes
+
+
+# one listed tool in the loop's format, with the two fields the loop's schemas add
+def served_schema(tool):
+    """One listed tool as the tool schema the loop sends to the model."""
+    summary, notes = split_docstring(tool.description)
+    # each argument: its listed type without the title, and its note as its description
+    properties = {}
+    for name, spec in tool.input_schema["properties"].items():
+        properties[name] = drop_title(spec) | {"description": notes[name]}
+    # the arguments as one object: the listed ones required, no other allowed
+    parameters = {"type": "object", "properties": properties,
+                  "required": tool.input_schema["required"], "additionalProperties": False}
+    # the summary as the tool's description, and strict so the model keeps to the schema
+    function = {"name": tool.name, "description": summary, "parameters": parameters, "strict": True}
+    return {"type": "function", "function": function}
+
+
+# every listed tool, in the order the server lists them
+def mcp_tool_schemas(listed):
+    """The listed tools in the format the loop sends to the model."""
+    return [served_schema(tool) for tool in listed.tools]
+
+
+# the run_tools of Day 2, with the server in place of the functions
+async def mcp_run_tools(session, assistant_message):
+    """Send each tool request of an assistant message to the server; return one tool message for each."""
+    tool_messages = []
+    for tool_request in assistant_message["tool_calls"]:
+        name = tool_request["function"]["name"]
+        arguments = json.loads(tool_request["function"]["arguments"])
+        reply = await session.call_tool(name, arguments)
+        # a refusal by the server becomes an error result; otherwise the text is the tool's dict
+        text = reply.content[0].text
+        tool_result = {"error": text} if reply.is_error else json.loads(text)
+        content = json.dumps({"tool_call_id": tool_request["id"]} | tool_result, sort_keys=True)
+        tool_messages.append({"role": "tool", "tool_call_id": tool_request["id"],
+                              "content": content})
+    return tool_messages
+
+
+# the loop's first request: the body with the server's tools, and the first two messages
+async def first_body(session, question, response_format=None):
+    """The loop's request body and first messages, with the server's listing as the tools."""
+    # the tools: listed by the server now, and converted to the loop's format
+    schemas = mcp_tool_schemas(await session.list_tools())
+    # the course's settings; an answer format only when one is given
+    body = {"model": MODEL, "tools": schemas, "temperature": 0, "seed": SEED,
+            "max_tokens": 400, "parallel_tool_calls": False}
+    if response_format:
+        body = body | {"response_format": response_format}
+    # the desk's system prompt, then the question
+    messages = [{"role": "system", "content": DESK_PROMPT},
+                {"role": "user", "content": question}]
+    return body, messages
+
+
+# after a reply with tool requests: the assistant message, then one tool message for each request
+async def add_tool_results(session, messages, message):
+    """The messages with the reply's tool requests and the server's tool messages added."""
+    # each tool request as a plain dict, the form the next request sends
+    tool_calls = []
+    for tool_request in message.tool_calls:
+        tool_calls.append(tool_request.model_dump(exclude_none=True))
+    # the reply's text goes back as the reply wrote it, None when it held only tool requests
+    sent = {"role": "assistant", "content": message.content, "tool_calls": tool_calls}
+    return messages + [sent] + await mcp_run_tools(session, sent)
+
+
+# the loop: send, and stop at a reply with no tool request, or after max_steps requests
+async def mcp_loop(client, session, question, response_format=None, max_steps=8):
+    """Run a question with a server's tools until a reply holds no tool request, or max_steps."""
+    body, messages = await first_body(session, question, response_format)
+    replies = []
+    for step in range(max_steps):
+        request_body = body | {"messages": messages}
+        reply = client.chat.completions.create(**request_body)
+        replies.append(reply)
+        message = reply.choices[0].message
+        if not message.tool_calls:
+            final = {"role": "assistant", "content": message.content}
+            return {"messages": messages + [final], "replies": replies, "stop": "answer"}
+        messages = await add_tool_results(session, messages, message)
+    return {"messages": messages, "replies": replies, "stop": "max_steps"}
+
+
+# ================================================================ Day 9: the agent framework: two tools, a run in the loop's shape, the gate, and a fake server
+
+# the framework's curve tool looks the yield up with Day 6's tool, under a name of its own
+curve_lookup = treasury_yield
+
+
+
+# Day 3's dv01 written for the framework, with its docstring word for word, because it is the tool's description
+def dv01_tool(context: ToolContext, settlement: str, maturity: str,
+              coupon_pct: float, yield_pct: float) -> str:
+    """The DV01 in price points per 100 of face: the price change for a 1 bp fall in yield.
+
+    Args:
+        settlement: the settlement date as YYYY-MM-DD, for example 2026-10-02.
+        maturity: the maturity date as YYYY-MM-DD.
+        coupon_pct: the annual coupon in percent, 5.0 for a 5% coupon.
+        yield_pct: the yield to maturity in percent, 5.06 for 5.06%.
+    """
+    # the number, from Day 3's function
+    tool_result = dv01(settlement, maturity, coupon_pct, yield_pct)
+    # the tool message's text: the request's id and the result, as JSON with sorted keys
+    return json.dumps({"tool_call_id": context.tool_call_id} | tool_result, sort_keys=True)
+
+
+# the curve tool for the framework (docstring as the course recorded it)
+def treasury_yield_day9(context: ToolContext, tenor: str, as_of: str) -> str:
+    """The Treasury par yield of one tenor on one date in the file, in percent.
+
+    Args:
+        tenor: the tenor as the file labels it: 1 Mo, 3 Mo, 6 Mo, 1 Yr, 2 Yr, 3 Yr, 5 Yr, 7 Yr, 10 Yr, 20 Yr, 30 Yr.
+        as_of: the date as YYYY-MM-DD, for example 2026-10-02.
+    """
+    tool_result = curve_lookup(tenor, as_of)
+    # the result as JSON, with the request's id inside
+    return json.dumps({"tool_call_id": context.tool_call_id} | tool_result, sort_keys=True)
+
+
+# the question, with a blank for the tenor and one for the date
+CURVE_QUESTION = "In the Treasury par curve file, what was the {tenor} par yield on {day}?"
+
+
+# a framework run in the loop's shape: one tool message for each tool result
+def as_run(outcome):
+    """The tool messages of a framework run, in Day 2's run shape."""
+    messages = []
+    for item in outcome.to_input_list():
+        # only the tool results become tool messages
+        if item.get("type") == "function_call_output":
+            result_message = {"role": "tool", "tool_call_id": item["call_id"],
+                              "content": item["output"]}
+            messages.append(result_message)
+    return {"messages": messages}
+
+
+# the gate: True only when step 1 returned a figure, read what it was asked to read, and passes Day 4's check
+def passes_gate(answer, run, tenor, day):
+    """True when the answer holds a figure, its tool read this tenor on this day, and every figure passes check_figures."""
+    # an answer with no figure has no yield to hand to step 2
+    if len(answer.figures) == 0:
+        return False
+    # each tool result says which tenor and date it read: both must be the ones asked for
+    for message in run["messages"]:
+        tool_result = json.loads(message["content"])
+        if tool_result.get("tenor") != tenor or tool_result.get("as_of") != day:
+            return False
+    # Day 4's check: one row a figure, with a passed column; every figure must pass, not most of them
+    checks = check_figures(answer, run)
+    return bool(checks["passed"].all())
+
+
+# the fake server's two replies: a dv01 tool request first, then one line of text
+def fake_message(request_body):
+    """The assistant message and the finish reason the fake server sends back."""
+    # once a tool result has come back: answer with one line of text, and stop
+    if request_body["messages"][-1]["role"] == "tool":
+        return {"role": "assistant", "content": "The tool returned its result."}, "stop"
+    # otherwise: ask for the dv01 tool, with the week's bond as its arguments
+    arguments = json.dumps({"settlement": "2026-10-02", "maturity": "2031-10-02",
+                            "coupon_pct": 5.0, "yield_pct": 5.06})
+    fake_request = {"id": "call_fake", "type": "function",
+                    "function": {"name": "dv01", "arguments": arguments}}
+    return {"role": "assistant", "content": None, "tool_calls": [fake_request]}, "tool_calls"
