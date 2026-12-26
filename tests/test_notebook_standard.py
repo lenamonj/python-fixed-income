@@ -112,6 +112,10 @@ def expected_label(path: Path) -> str:
     day, part = re.search(r"day(\d)(_part2)?", str(path).replace("\\", "/").split("/week")[1]).groups()
     if "_part" in path.stem or "Part 1" in markdown(path)[1].split("\n")[0]:
         return f"Week {week}, Day {day}, Part {2 if part else 1}."
+    # a lettered folder (day2a, day2b) that calls itself a part is the part its place among the day's folders makes it
+    if re.search(rf"^Week {week}, Day {day}[,.] Part [0-9]", markdown(path)[1], re.M):
+        folders = sorted(folder.name for folder in path.parents[1].glob(f"day{day}*"))
+        return f"Week {week}, Day {day}, Part {folders.index(path.parent.name) + 1}."
     return f"Week {week}, Day {day}."
 
 
