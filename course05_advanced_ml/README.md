@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="../README.md"><img src="../assets/readme/landing/course05_advanced_ml.png" width="830" alt="Python for Fixed Income. Course 5: Advanced Machine Learning. 3 weeks, 15 notebooks, free. Stage 2 of 4, Machine learning. Created by Jeff Lenamon."></a>
+<a href="../README.md"><img src="../assets/readme/landing/course05_advanced_ml.png" width="830" alt="Python for Fixed Income. Course 5: Advanced Machine Learning. 3 weeks, 17 notebooks, free. Stage 2 of 4, Machine learning. Created by Jeff Lenamon."></a>
 
 [![Python](https://img.shields.io/badge/Python-3.13-17807F?style=for-the-badge&labelColor=0E1B2E&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Google%20Colab-17807F?style=for-the-badge&labelColor=0E1B2E)](../README.md#run-in-google-colab-with-nothing-to-install)
@@ -34,7 +34,7 @@ Four habits run through all of it.
 
 You need Course 4, or the same ground: train, validation, and test rows, `Pipeline` and `ColumnTransformer`, logistic regression and decision trees, cross-validation, ROC AUC and average precision, and the threshold for a recall. This is the fifth course in [Python for Fixed Income](../README.md).
 
-Status: <!-- count:ready -->14<!-- /count --> of <!-- count:total -->14<!-- /count --> notebooks are ready, and so is the capstone.
+Status: <!-- count:ready -->16<!-- /count --> of <!-- count:total -->16<!-- /count --> notebooks are ready, and so is the capstone.
 
 > This course is educational content created in a personal capacity. Nothing here is investment advice or a recommendation to buy or sell any security. All portfolio data is synthetic.
 
@@ -98,8 +98,10 @@ Each day's folder holds three files with the same name: the notebook, a short ov
 |:---:|:---|:---|:---:|
 | 1 | [Randomized Search and Honest Tuning](week3/day1/11_randomized_search_and_honest_tuning.ipynb) | LightGBM on the Polish file: what a grid costs, nine candidates spent by a grid, by `RandomizedSearchCV` and by an Optuna study, a search's results read fold by fold and its winner compared with the defaults by a paired interval, how far reshuffling the folds alone moves a score, nested cross-validation, and the threshold chosen after the search | Ready |
 | 2 | [Feature Engineering on Financial Ratios](week3/day2/12_feature_engineering_on_financial_ratios.ipynb) | A cap on years written into the benchmark bonds, then the Polish file: ratios built from ratios with their division guarded, gaps as columns against a median fill, four transforms of a long-tailed ratio for the line, clip bounds and quantile maps learned inside each fold, `TargetEncoder` on gap patterns, and each change compared with its base model on the same companies by a paired interval | Ready |
+| 2b | [Fewer Columns, Better Model](week3/day2b/12b_fewer_columns_better_model.ipynb) | Add 150 useless columns and see which models mind, choose columns three ways and find the pair that only works together, then catch the choice that scores 86 percent on pure noise | Ready |
 | 3 | [Resampling, SMOTE, and Class Weights](week3/day3/13_resampling_smote_and_class_weights.ipynb) | The Polish file's rare class: balanced class weights on LightGBM and Course 4's logistic, rows copied, dropped and made up by SMOTE, one SMOTE row built by hand, SMOTE inside the folds against before them, eleven models on the same folds and at one recall, what each fix does to the outputs' sum, and two ways back to a probability | Ready |
 | 4 | [SHAP Values](week3/day4/14_shap_values.ipynb) | SHAP values for Day 11's booster on the Polish file: one company's log-odds split into 64 contributions that add up, one contribution turned into probability twice, forty walks, a beeswarm and a dependence plot, SHAP against gain and split counts, a near-copy column dropped, and companies described by fold models that never saw them | Ready |
+| 4b | [A Range Instead of a Number](week3/day4b/14b_a_range_instead_of_a_number.ipynb) | Put a range around a prediction and count how often it holds: quantile boosting, conformal prediction proved by counting, a default rate updated name by name, a Gaussian process, and four ranges tested on fresh bonds | Ready |
 | 5 | [Course 5 Capstone](week3/day5/course5_capstone.ipynb) | A real file of company ratios checked, described, prepared without a leak, and modelled four ways, tuned on training folds, tested once, and described with SHAP values. A [worked version](week3/day5/course5_capstone_solutions.ipynb) sits beside it | Ready |
 
 <!-- map:end -->
