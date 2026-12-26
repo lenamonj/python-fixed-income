@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="../README.md"><img src="../assets/readme/landing/course04_machine_learning.png" width="830" alt="Python for Fixed Income. Course 4: Machine Learning. 3 weeks, 17 notebooks, free. Stage 2 of 4, Machine learning. Created by Jeff Lenamon."></a>
+<a href="../README.md"><img src="../assets/readme/landing/course04_machine_learning.png" width="830" alt="Python for Fixed Income. Course 4: Machine Learning. 3 weeks, 18 notebooks, free. Stage 2 of 4, Machine learning. Created by Jeff Lenamon."></a>
 
 [![Python](https://img.shields.io/badge/Python-3.13-17807F?style=for-the-badge&labelColor=0E1B2E&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Google%20Colab-17807F?style=for-the-badge&labelColor=0E1B2E)](../README.md#run-in-google-colab-with-nothing-to-install)
@@ -34,7 +34,7 @@ Four habits run through all of it.
 
 You need Courses 1 to 3, or the same ground: pandas and matplotlib, writing a function, and Course 3's dated data with its no-lookahead rule. This is the fourth course in [Python for Fixed Income](../README.md).
 
-Status: <!-- count:ready -->16<!-- /count --> of <!-- count:total -->16<!-- /count --> notebooks are ready, and so is the capstone.
+Status: <!-- count:ready -->17<!-- /count --> of <!-- count:total -->17<!-- /count --> notebooks are ready, and so is the capstone.
 
 > This course is educational content created in a personal capacity. Nothing here is investment advice or a recommendation to buy or sell any security. All portfolio data is synthetic.
 
@@ -78,7 +78,8 @@ Each day's folder holds three files with the same name: the notebook, a short ov
 | 2 | [Multiple Regression and Dummy Variables](week1/day2/02_multiple_regression_and_dummy_variables.ipynb) | Two features and a fitted plane, then a rating as 17 dummy steps from a named reference level: a staircase against Day 1's straight line, one bond's spread built as a waterfall, the dummy trap, sector held against rating, adjusted R-squared, and residuals before and after | Ready |
 | 3 | [Coefficients, P-Values, and Multicollinearity](week1/day3/03_coefficients_p_values_and_multicollinearity.ipynb) | An error bar on every coefficient: standard errors, t, p-values and 95 percent intervals in statsmodels, a forest plot of the rating steps, what 1,000 noise columns do to a 0.05 test, the joint F-test on sector, two near-copies of a bond's length and the VIF that catches them, and error bars checked by resampling the bonds | Ready |
 | 4 | [Regression Assumptions and Log Spreads](week1/day4/04_regression_assumptions_and_log_spreads.ipynb) | The assumptions under a regression's error bars, tested on Day 3's model: linearity with a lowess line, constant variance with Breusch-Pagan, normality with a Q-Q plot, why a spread model fans in bp, a power picked with a slider, the log model scored back in bp, each rating step read as a percent, HC3 error bars checked against refits, and the distressed bonds that bend the checks | Ready |
-| 5 | [Case Study: Ridge, Lasso, and the Spread Cross-Section](week1/day5/05_case_study_ridge_lasso_and_the_spread_cross_section.ipynb) | A case study on 30 columns: one pipeline that encodes and scales, least squares against ridge and lasso, coefficient paths as the penalty rises, alpha chosen by five folds of the training bonds, which columns lasso keeps, the rating steps beside the generator's own recipe, whole issuers held back, and where the model fails | Ready |
+| 5 | [Case Study: Ridge, Lasso, and the Spread Cross-Section](week1/day5/05_case_study_ridge_lasso_and_the_spread_cross_section.ipynb) | A case study on 30 columns, part 1: one pipeline that encodes and scales, least squares scored in bp against Day 4's model, a price on every coefficient with ridge and lasso, a slider on lasso's penalty, and coefficient paths as the penalty rises | Ready |
+| 5b | [Choosing Alpha and the Split by Issuer](week1/day5b/05b_choosing_alpha_and_the_split_by_issuer.ipynb) | The case study, part 2: alpha chosen by five folds of the training bonds, three models scored in bp on every fold, which columns lasso keeps, the rating steps beside the generator's own recipe, whole issuers held back, and where the model fails | Ready |
 
 ### Week 2: Classification on the card file
 
