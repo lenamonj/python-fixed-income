@@ -1,0 +1,44 @@
+# Python for Fixed Income: one look for every chart, in the course's paper, ink and teal
+# a notebook loads it with one line: plt.style.use(DATA + "course_style.mplstyle")
+figure.figsize: 11, 6
+figure.dpi: 110
+figure.facecolor: FFFDF8
+savefig.facecolor: FFFDF8
+figure.constrained_layout.use: True
+figure.constrained_layout.h_pad: 0.12
+figure.constrained_layout.w_pad: 0.12
+axes.facecolor: FFFDF8
+font.family: sans-serif
+font.sans-serif: Segoe UI, IBM Plex Sans, DejaVu Sans
+font.size: 13
+text.color: 1B2430
+axes.labelcolor: 55606E
+axes.labelsize: 13
+axes.titlesize: 18
+axes.titleweight: bold
+axes.titlelocation: left
+axes.titlepad: 18
+axes.titlecolor: 1B2430
+axes.edgecolor: D8D0BE
+axes.spines.left: False
+axes.spines.top: False
+axes.spines.right: False
+axes.grid: True
+axes.grid.axis: y
+axes.axisbelow: True
+grid.color: EEE8DA
+grid.linewidth: 1
+xtick.color: D8D0BE
+ytick.color: D8D0BE
+xtick.labelcolor: 55606E
+ytick.labelcolor: 55606E
+xtick.labelsize: 12.5
+ytick.labelsize: 12.5
+xtick.major.size: 0
+ytick.major.size: 0
+lines.linewidth: 2.4
+lines.solid_capstyle: round
+lines.markersize: 8
+lines.markeredgecolor: FFFDF8
+legend.frameon: False
+axes.prop_cycle: cycler("color", ["008B80", "B07D12", "3D62A8", "B0452A"])

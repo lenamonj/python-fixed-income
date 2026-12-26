@@ -19,6 +19,7 @@ Every issuer, ticker, CUSIP, price, position, trade, and counterparty in the por
 | `data/project_holdings.csv` | The course project's extract: the same desk one month later, as of 2026-10-30, with new problems planted in it |
 | `data/project_cover_note.txt` | The cover note that comes with the project extract, with its control totals |
 | `data/project_answer_key.md` | Every problem planted in the project extract. Read it after you finish |
+| `data/course_style.mplstyle` | No data: the look of the course's charts (paper, type, and colours), which a notebook loads with one line |
 | `data/bondmath_excel_reference.csv` | 306 bond cases priced by desktop Excel: coupon dates, day counts, price, accrued interest, yield, duration, DV01, and bumped prices, for Course 2's tests |
 | `data/bondmath_excel_reference_tvm.csv` | 153 week 1 cases from Excel: `FV`, `PV`, `RATE`, `EFFECT`, `NOMINAL`, `PRICE`, and `YIELD`, each with the exact formula |
 | `data/course2_treasury_curve.csv` | 10 tenors of the invented Treasury curve the holdings were built on |
