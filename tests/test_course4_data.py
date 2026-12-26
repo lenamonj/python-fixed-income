@@ -28,7 +28,8 @@ def bankruptcy() -> pd.DataFrame:
 # ---- Polish bankruptcy, 5th year
 def test_polish_shape_and_columns(bankruptcy: pd.DataFrame) -> None:
     assert bankruptcy.shape == (5_910, 65)
-    assert list(bankruptcy.columns) == [f"Attr{k}" for k in range(1, 65)] + ["class"]
+    assert list(bankruptcy.columns) == polish.COLUMNS
+    assert len(set(bankruptcy.columns)) == 65
     assert b"\r\n" not in POLISH.read_bytes()
 
 
@@ -41,9 +42,9 @@ def test_polish_missing_and_duplicates(bankruptcy: pd.DataFrame) -> None:
     features = bankruptcy.drop(columns="class")
     assert int(features.isna().sum().sum()) == 4_666
     assert int((features.isna().sum() > 0).sum()) == 49
-    assert int(features["Attr37"].isna().sum()) == 2_548
-    # the provider's filter removed rows with a missing Attr20
-    assert int(features["Attr20"].isna().sum()) == 0
+    assert int(features["Quick assets / long-term liabilities"].isna().sum()) == 2_548
+    # the provider's filter removed rows with a missing Attr20, inventory days of sales
+    assert int(features["Inventory days of sales"].isna().sum()) == 0
     assert int(bankruptcy.duplicated(keep="first").sum()) == 60
     # no duplicated pair carries two different labels
     assert int(features.duplicated(keep="first").sum()) == 60

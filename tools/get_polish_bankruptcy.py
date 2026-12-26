@@ -20,7 +20,8 @@ Changes made to the original, and the only ones:
   4. Every other value is written with Python's repr of the float scipy.io.arff reads, the shortest text that
      reads back to the same number. So 15182 in the ARFF is written 15182.0 and -0.000003 is written -3e-06.
 
-All 5,910 rows and 65 columns are kept, in the file's order. Nothing is recoded, renamed, corrected, sorted, or
+All 5,910 rows and 65 columns are kept, in the file's order. The header is the one thing renamed: Attr1 to Attr64
+become the names in data/polish_ratio_names.csv. Nothing is recoded, corrected, sorted, or
 dropped (the exact duplicate rows stay; the course drops them in the notebook, as a stated step). After writing,
 every cell of the CSV is read back and compared with the ARFF parse: a number must be the same float, bit for bit.
 
@@ -46,9 +47,22 @@ URL = "https://archive.ics.uci.edu/static/public/365/polish+companies+bankruptcy
 ZIP_SHA256 = "17377929aa0b204bbf957e56462cf827c19fe4e2ce89f27dfbc77f9ea2bb16c9"
 ARFF_NAME = "5year.arff"
 ROWS = 5_910
-COLUMNS = [f"Attr{k}" for k in range(1, 65)] + ["class"]
+CODES = [f"Attr{k}" for k in range(1, 65)] + ["class"]
+NAMES = Path(__file__).resolve().parent.parent / "data" / "polish_ratio_names.csv"
 OUT = Path(__file__).resolve().parent.parent / "data" / "polish_bankruptcy_5year.csv"
 CACHE = Path.home() / ".cache" / "python-fixed-income" / "polish+companies+bankruptcy+data.zip"
+
+
+def read_columns() -> list[str]:
+    """The CSV's header: the course's name for each of the 64 codes, in order, then class."""
+    with open(NAMES, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    if [row["code"] for row in rows] != CODES[:-1]:
+        raise RuntimeError(f"{NAMES.name} must list Attr1 to Attr64 in order")
+    return [row["name"] for row in rows] + ["class"]
+
+
+COLUMNS = read_columns()
 
 
 def download_zip() -> bytes:
@@ -66,7 +80,7 @@ def read_arff(payload: bytes) -> list[list]:
     """Parse 5year.arff from the zip: one list per row, floats (nan for ?) then class as the text '0' or '1'."""
     text = zipfile.ZipFile(io.BytesIO(payload)).read(ARFF_NAME).decode("utf-8")
     data, meta = arff.loadarff(io.StringIO(text))
-    if list(meta.names()) != COLUMNS:
+    if list(meta.names()) != CODES:
         raise RuntimeError(f"unexpected attribute names in {ARFF_NAME}: {meta.names()}")
     # each record becomes a plain tuple: 64 floats, then the class as bytes
     records = [row.tolist() for row in data]
@@ -93,7 +107,7 @@ def compare_with_arff(rows: list[list], path: Path) -> None:
     with open(path, newline="", encoding="utf-8") as f:
         reader = csv.reader(f)
         if next(reader) != COLUMNS:
-            raise RuntimeError("the CSV header differs from the ARFF attribute names")
+            raise RuntimeError("the CSV header differs from the names in polish_ratio_names.csv")
         written = list(reader)
     if len(written) != len(rows):
         raise RuntimeError(f"the CSV has {len(written)} rows, the ARFF {len(rows)}")
