@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="../README.md"><img src="../assets/readme/landing/course04_machine_learning.png" width="830" alt="Python for Fixed Income. Course 4: Machine Learning. 3 weeks, 18 notebooks, free. Stage 2 of 4, Machine learning. Created by Jeff Lenamon."></a>
+<a href="../README.md"><img src="../assets/readme/landing/course04_machine_learning.png" width="830" alt="Python for Fixed Income. Course 4: Machine Learning. 3 weeks, 19 notebooks, free. Stage 2 of 4, Machine learning. Created by Jeff Lenamon."></a>
 
 [![Python](https://img.shields.io/badge/Python-3.13-17807F?style=for-the-badge&labelColor=0E1B2E&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Google%20Colab-17807F?style=for-the-badge&labelColor=0E1B2E)](../README.md#run-in-google-colab-with-nothing-to-install)
@@ -34,7 +34,7 @@ Four habits run through all of it.
 
 You need Courses 1 to 3, or the same ground: pandas and matplotlib, writing a function, and Course 3's dated data with its no-lookahead rule. This is the fourth course in [Python for Fixed Income](../README.md).
 
-Status: <!-- count:ready -->17<!-- /count --> of <!-- count:total -->17<!-- /count --> notebooks are ready, and so is the capstone.
+Status: <!-- count:ready -->18<!-- /count --> of <!-- count:total -->18<!-- /count --> notebooks are ready, and so is the capstone.
 
 > This course is educational content created in a personal capacity. Nothing here is investment advice or a recommendation to buy or sell any security. All portfolio data is synthetic.
 
@@ -87,6 +87,7 @@ Each day's folder holds three files with the same name: the notebook, a short ov
 |:---:|:---|:---|:---:|
 | 1 | [Logistic Regression and Odds](week2/day1/06_logistic_regression_and_odds.ipynb) | Why a straight line fails on a 0/1 outcome, probability, odds and log odds, the S curve fitted by eye and then by maximum likelihood, odds ratios read with their units, one account scored step by step, statsmodels and scikit-learn side by side, and a 19-column pipeline scored on validation accounts | Ready |
 | 2 | [Confusion Matrix, Precision, and Recall](week2/day2/07_confusion_matrix_precision_and_recall.ipynb) | A model that flags nobody and why accuracy flatters it, the confusion matrix with its four cells drawn to scale, precision, recall and F1 as 100 accounts, one function that scores any model, and what moving the threshold trades, cell by cell | Ready |
+| 2b | [Bayes' Theorem: What an Alarm Is Worth](week2/day2b/07b_bayes_theorem.ipynb) | A screen flags a company you own, and how worried should you be: the answer by counting dots, by formula, and in your head with odds; the same alarm in three pools; a second alarm, and the echo that only looks like one; then a classifier that learns by counting 15,000 notes and matches scikit-learn's | Ready |
 | 3 | [ROC Curves and Choosing a Threshold](week2/day3/08_roc_curves_and_choosing_a_threshold.ipynb) | The ROC curve joined by hand and then drawn at every threshold, AUC as a share of pairs, the precision-recall curve, a threshold chosen by a rule written down first, Youden's J, why the rows that choose cannot report, and one calibration chart | Ready |
 | 4 | [Decision Trees](week2/day4/09_decision_trees.ipynb) | A tree as a run of questions, Gini impurity by hand and the split a tree picks, an unlimited tree that memorises, decision-boundary maps at three depths, class weights, pre-pruning by a cross-validated grid search and post-pruning along the alpha path, and what feature importance does and does not say | Ready |
 | 4b | [Classic Models Side by Side](week2/day4b/09b_classic_models_side_by_side.ipynb) | Six models color in the same map of invented companies: nearest neighbors by hand, naive Bayes from bell curves, support vector machines as the widest street, polynomial features with bias and variance drawn, then all six with their scores on 30 fresh sets | Ready |
