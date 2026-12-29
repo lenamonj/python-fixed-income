@@ -99,6 +99,14 @@ def number(path: Path) -> int:
     return int(re.match(r"\d+", path.stem).group())
 
 
+def test_every_week_and_day_folder_names_its_topic():
+    """Jeff, 2026-12-29: a student reads the folder list and knows what is inside, week2_classification/day2b_bayes_theorem."""
+    folders = [folder for course in COURSES for week in (REPO / course).glob("week*") for folder in (week, *week.iterdir()) if folder.is_dir()]
+    unnamed = [folder.relative_to(REPO).as_posix() for folder in folders
+               if not re.fullmatch(r"(week[1-9]|day[0-9](_part2|[a-c])?)_[a-z][a-z0-9_]+", folder.name)]
+    assert folders and not unnamed
+
+
 def markdown(path: Path) -> list[str]:
     return [cell.source for cell in nbformat.read(path, as_version=4).cells if cell.cell_type == "markdown"]
 

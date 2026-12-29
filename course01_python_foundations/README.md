@@ -72,47 +72,47 @@ Each day's folder holds three files with the same name: the notebook, a short ov
 
 | Day | Notebook | You learn | Status |
 |:---:|:---|:---|:---:|
-| 0 | [Start Here: Python, Notebooks, and Libraries](week1/day0/0_start_here.ipynb) | Ground zero, for someone who has never opened a notebook: what Python is, notebooks and their code and markdown cells, `.py` files, and libraries | Ready |
-| 1, Part 1 | [Introduction to Python, Part 1](week1/day1/01_python_for_fixed_income_intro.ipynb) | Variables, f-strings, arithmetic, lists, dictionaries, strings, and working safely with an AI assistant, on four bonds | Ready |
-| 1, Part 2 | [Introduction to Python, Part 2](week1/day1_part2/01_part2_python_for_fixed_income_intro.ipynb) | Decisions, loops, list comprehensions, and functions, on the same four bonds | Ready |
-| 2 | [Files and Folders](week1/day2/02_files_and_folders.ipynb) | Finding, creating, writing, and reading the desk's holdings file | Ready |
-| 3 | [Debugging](week1/day3/03_debugging.ipynb) | Reading an error, the common error types, bugs that raise no error, and checks that stop the run with `assert` | Ready |
-| 4 | [Classes: A Bond Object](week1/day4/04_classes_a_bond_object.ipynb) | A bond that carries its own data and calculations | Ready |
-| 5 | [Case Study: Organizing a Small Portfolio](week1/day5/05_case_study_a_small_portfolio.ipynb) | One job from start to finish: an email of holdings becomes a table | Ready |
+| 0 | [Start Here: Python, Notebooks, and Libraries](week1_python_basics/day0_start_here/0_start_here.ipynb) | Ground zero, for someone who has never opened a notebook: what Python is, notebooks and their code and markdown cells, `.py` files, and libraries | Ready |
+| 1, Part 1 | [Introduction to Python, Part 1](week1_python_basics/day1_first_python/01_python_for_fixed_income_intro.ipynb) | Variables, f-strings, arithmetic, lists, dictionaries, strings, and working safely with an AI assistant, on four bonds | Ready |
+| 1, Part 2 | [Introduction to Python, Part 2](week1_python_basics/day1_part2_loops_and_functions/01_part2_python_for_fixed_income_intro.ipynb) | Decisions, loops, list comprehensions, and functions, on the same four bonds | Ready |
+| 2 | [Files and Folders](week1_python_basics/day2_files_and_folders/02_files_and_folders.ipynb) | Finding, creating, writing, and reading the desk's holdings file | Ready |
+| 3 | [Debugging](week1_python_basics/day3_debugging/03_debugging.ipynb) | Reading an error, the common error types, bugs that raise no error, and checks that stop the run with `assert` | Ready |
+| 4 | [Classes: A Bond Object](week1_python_basics/day4_classes/04_classes_a_bond_object.ipynb) | A bond that carries its own data and calculations | Ready |
+| 5 | [Case Study: Organizing a Small Portfolio](week1_python_basics/day5_case_small_portfolio/05_case_study_a_small_portfolio.ipynb) | One job from start to finish: an email of holdings becomes a table | Ready |
 
 ### Week 2: NumPy and pandas
 
 | Day | Notebook | You learn | Status |
 |:---:|:---|:---|:---:|
-| 1, Part 1 | [NumPy, Part 1](week2/day1/06_numpy.ipynb) | Arrays, arithmetic on a whole column at once, totals, a weighted average, and returns | Ready |
-| 1, Part 2 | [NumPy, Part 2](week2/day1_part2/06_part2_numpy.ipynb) | Masks, a table in one array, pricing a bond from its cash flows, and saving arrays | Ready |
-| 2, Part 1 | [pandas: Series and DataFrames, Part 1](week2/day2/07_pandas_series_and_dataframes.ipynb) | Series, DataFrames, the holdings file, and selecting columns and rows | Ready |
-| 2, Part 2 | [pandas: Series and DataFrames, Part 2](week2/day2_part2/07_part2_pandas_series_and_dataframes.ipynb) | Column statistics, filtering, sorting, changing data on a copy, and styled tables | Ready |
-| 3, Part 1 | [pandas: Combining and Loading, Part 1](week2/day3/08_pandas_combining_and_loading.ipynb) | Joining tables and guarding the join, the benchmark, stacking tables, and summaries by group | Ready |
-| 3, Part 2 | [pandas: Combining and Loading, Part 2](week2/day3_part2/08_part2_pandas_combining_and_loading.ipynb) | Weighted averages, pivot tables, saving CSV files and Excel workbooks, and dates | Ready |
-| 4 | [Case Study: A First Look at the Data](week2/day4/09_case_study_first_look_at_the_data.ipynb) | Three linked tables: positions, issuers, and ratings, checked before any join | Ready |
-| 5 | [Case Study: Joining the Tables](week2/day5/10_case_study_joining_the_tables.ipynb) | Joining the three tables, checking each join, and answering the desk's questions from the result | Ready |
+| 1, Part 1 | [NumPy, Part 1](week2_numpy_and_pandas/day1_numpy_arrays/06_numpy.ipynb) | Arrays, arithmetic on a whole column at once, totals, a weighted average, and returns | Ready |
+| 1, Part 2 | [NumPy, Part 2](week2_numpy_and_pandas/day1_part2_numpy_masks_and_tables/06_part2_numpy.ipynb) | Masks, a table in one array, pricing a bond from its cash flows, and saving arrays | Ready |
+| 2, Part 1 | [pandas: Series and DataFrames, Part 1](week2_numpy_and_pandas/day2_pandas_dataframes/07_pandas_series_and_dataframes.ipynb) | Series, DataFrames, the holdings file, and selecting columns and rows | Ready |
+| 2, Part 2 | [pandas: Series and DataFrames, Part 2](week2_numpy_and_pandas/day2_part2_pandas_filter_and_sort/07_part2_pandas_series_and_dataframes.ipynb) | Column statistics, filtering, sorting, changing data on a copy, and styled tables | Ready |
+| 3, Part 1 | [pandas: Combining and Loading, Part 1](week2_numpy_and_pandas/day3_pandas_joins_and_groups/08_pandas_combining_and_loading.ipynb) | Joining tables and guarding the join, the benchmark, stacking tables, and summaries by group | Ready |
+| 3, Part 2 | [pandas: Combining and Loading, Part 2](week2_numpy_and_pandas/day3_part2_pandas_pivots_and_excel/08_part2_pandas_combining_and_loading.ipynb) | Weighted averages, pivot tables, saving CSV files and Excel workbooks, and dates | Ready |
+| 4 | [Case Study: A First Look at the Data](week2_numpy_and_pandas/day4_case_first_look_at_data/09_case_study_first_look_at_the_data.ipynb) | Three linked tables: positions, issuers, and ratings, checked before any join | Ready |
+| 5 | [Case Study: Joining the Tables](week2_numpy_and_pandas/day5_case_joining_tables/10_case_study_joining_the_tables.ipynb) | Joining the three tables, checking each join, and answering the desk's questions from the result | Ready |
 
 ### Week 3: Visualization and exploratory data analysis
 
 | Day | Notebook | You learn | Status |
 |:---:|:---|:---|:---:|
-| 1 | [Visualization](week3/day1/11_visualization.ipynb) | Histograms, box plots, bar charts, line plots, scatter plots, pair plots, and heatmaps, on the 200 holdings | Ready |
-| 2 | [More Visualization](week3/day2/12_visualization_more.ipynb) | Regression plots, joint plots, violin, strip and swarm plots, interactive and 3D charts with plotly, and customizing a chart | Ready |
-| 3 | [Exploratory Data Analysis](week3/day3/13_exploratory_data_analysis.ipynb) | Sanity checks, missing values, distributions, outliers, and relationships, on a holdings file with problems planted in it | Ready |
-| 4 | [Case Study: Treasury Yields](week3/day4/14_case_study_treasury_yields.ipynb) | A first time series: Treasury par yields by tenor and year, a spread between two tenors, and daily changes | Ready |
-| 5 | [Case Study: A Trade Blotter](week3/day5/15_case_study_trade_blotter.ipynb) | The week's capstone: a month of trades checked, summarized, joined to the holdings, and reported | Ready |
+| 1 | [Visualization](week3_charts_and_data_analysis/day1_charts/11_visualization.ipynb) | Histograms, box plots, bar charts, line plots, scatter plots, pair plots, and heatmaps, on the 200 holdings | Ready |
+| 2 | [More Visualization](week3_charts_and_data_analysis/day2_more_charts/12_visualization_more.ipynb) | Regression plots, joint plots, violin, strip and swarm plots, interactive and 3D charts with plotly, and customizing a chart | Ready |
+| 3 | [Exploratory Data Analysis](week3_charts_and_data_analysis/day3_exploring_data/13_exploratory_data_analysis.ipynb) | Sanity checks, missing values, distributions, outliers, and relationships, on a holdings file with problems planted in it | Ready |
+| 4 | [Case Study: Treasury Yields](week3_charts_and_data_analysis/day4_case_treasury_yields/14_case_study_treasury_yields.ipynb) | A first time series: Treasury par yields by tenor and year, a spread between two tenors, and daily changes | Ready |
+| 5 | [Case Study: A Trade Blotter](week3_charts_and_data_analysis/day5_case_trade_blotter/15_case_study_trade_blotter.ipynb) | The week's capstone: a month of trades checked, summarized, joined to the holdings, and reported | Ready |
 
 ### Week 4: Consumer credit, text, and the project
 
 | Day | Notebook | You learn | Status |
 |:---:|:---|:---|:---:|
-| 1 | [Case Study: Consumer Credit](week4/day1/16_case_study_consumer_credit.ipynb) | A full analysis of a public credit card default dataset: 30,000 accounts, a yes or no outcome, and rates with their counts | Ready |
-| 2, Part 1 | [Analyzing Text, Part 1](week4/day2/17_analyzing_text.ipynb) | String tools and regular expressions on an FOMC statement, bond descriptions, and CUSIPs | Ready |
-| 2, Part 2 | [Analyzing Text, Part 2](week4/day2_part2/17_part2_analyzing_text.ipynb) | Cleaning, stopwords, stemming, and turning 46 FOMC statements into tables of counts and charts | Ready |
-| 3 | [Case Study: Statement Sentiment](week4/day3/18_case_study_statement_sentiment.ipynb) | Turning the wording of FOMC statements into a score with three word lists, and how far to trust it | Ready |
-| 4 | [From Notebook to Module](week4/day4/19_from_notebook_to_module.ipynb) | Putting the cleaning and checking steps into a `.py` file, importing it, and running the same lines on a second file | Ready |
-| 5 | [Course Project](week4/day5/course1_project.ipynb) | A new month-end extract, answered on your own, ending in a written picture of the book. A [worked version](week4/day5/course1_project_solutions.ipynb) sits beside it | Ready |
+| 1 | [Case Study: Consumer Credit](week4_credit_text_and_project/day1_case_consumer_credit/16_case_study_consumer_credit.ipynb) | A full analysis of a public credit card default dataset: 30,000 accounts, a yes or no outcome, and rates with their counts | Ready |
+| 2, Part 1 | [Analyzing Text, Part 1](week4_credit_text_and_project/day2_analyzing_text/17_analyzing_text.ipynb) | String tools and regular expressions on an FOMC statement, bond descriptions, and CUSIPs | Ready |
+| 2, Part 2 | [Analyzing Text, Part 2](week4_credit_text_and_project/day2_part2_counting_words/17_part2_analyzing_text.ipynb) | Cleaning, stopwords, stemming, and turning 46 FOMC statements into tables of counts and charts | Ready |
+| 3 | [Case Study: Statement Sentiment](week4_credit_text_and_project/day3_case_statement_sentiment/18_case_study_statement_sentiment.ipynb) | Turning the wording of FOMC statements into a score with three word lists, and how far to trust it | Ready |
+| 4 | [From Notebook to Module](week4_credit_text_and_project/day4_notebook_to_module/19_from_notebook_to_module.ipynb) | Putting the cleaning and checking steps into a `.py` file, importing it, and running the same lines on a second file | Ready |
+| 5 | [Course Project](week4_credit_text_and_project/day5_course_project/course1_project.ipynb) | A new month-end extract, answered on your own, ending in a written picture of the book. A [worked version](week4_credit_text_and_project/day5_course_project/course1_project_solutions.ipynb) sits beside it | Ready |
 
 <!-- map:end -->
 
@@ -124,9 +124,9 @@ You hand in four things: a cleaning function with checks that stop the run, an E
 
 | File | What it is |
 |:---|:---|
-| [`course1_project.ipynb`](week4/day5/course1_project.ipynb) | The brief, the questions, and a check cell for every answer that can be checked. A check says correct or not yet, and never shows the answer |
-| [`course1_project_overview.pdf`](week4/day5/course1_project_overview.pdf) | The brief as slides: the scenario, the files, the rules, and how the checks work |
-| [`course1_project_solutions.ipynb`](week4/day5/course1_project_solutions.ipynb) | The worked version, with every decision stated. Open it after you finish |
+| [`course1_project.ipynb`](week4_credit_text_and_project/day5_course_project/course1_project.ipynb) | The brief, the questions, and a check cell for every answer that can be checked. A check says correct or not yet, and never shows the answer |
+| [`course1_project_overview.pdf`](week4_credit_text_and_project/day5_course_project/course1_project_overview.pdf) | The brief as slides: the scenario, the files, the rules, and how the checks work |
+| [`course1_project_solutions.ipynb`](week4_credit_text_and_project/day5_course_project/course1_project_solutions.ipynb) | The worked version, with every decision stated. Open it after you finish |
 
 The conclusion you write describes the data. It never recommends, ranks, or forecasts a bond, an issuer, or a sector.
 

@@ -34,7 +34,7 @@ os.environ["GRADIO_ANALYTICS_ENABLED"] = "False"
 REPO = Path(__file__).resolve().parent.parent
 COURSE = REPO / "course_bonus_coding_agent"
 DEPLOY = COURSE / "deploy"
-NOTEBOOK = COURSE / "week1" / "day1" / "01_build_your_own_coding_agent.ipynb"
+NOTEBOOK = COURSE / "week1_coding_agent" / "day1_build_your_agent" / "01_build_your_own_coding_agent.ipynb"
 KEY_LIKE = re.compile(r"\bsk-[A-Za-z0-9_-]{16,}|\bhf_[A-Za-z0-9]{16,}|Bearer\s+[A-Za-z0-9._-]{12,}")
 DISCLAIMER = ("This course is educational content created in a personal capacity. Nothing here is investment advice or "
               "a recommendation to buy or sell any security. All portfolio data is synthetic.")

@@ -9,10 +9,10 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
 from plain_prose import plain_prose  # noqa: E402
 
-WEEK1 = REPO / "course01_python_foundations" / "week1"
-DAY0 = WEEK1 / "day0" / "0_start_here.ipynb"
-PART1 = WEEK1 / "day1" / "01_python_for_fixed_income_intro.ipynb"
-PART2 = WEEK1 / "day1_part2" / "01_part2_python_for_fixed_income_intro.ipynb"
+WEEK1 = REPO / "course01_python_foundations" / "week1_python_basics"
+DAY0 = WEEK1 / "day0_start_here" / "0_start_here.ipynb"
+PART1 = WEEK1 / "day1_first_python" / "01_python_for_fixed_income_intro.ipynb"
+PART2 = WEEK1 / "day1_part2_loops_and_functions" / "01_part2_python_for_fixed_income_intro.ipynb"
 
 
 def markdown(path: Path) -> list[str]:

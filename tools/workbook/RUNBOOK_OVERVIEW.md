@@ -1,6 +1,6 @@
 # Overview runbook: one notebook's overview PDF
 
-The job of making one notebook's overview: the short deck, saved as a PDF beside the notebook, that introduces the day. The standard it has to meet is in [README.md](README.md) under "The overview PDF". The reference is Day 0's, `course01_python_foundations/week1/day0/0_start_here_overview.pdf`.
+The job of making one notebook's overview: the short deck, saved as a PDF beside the notebook, that introduces the day. The standard it has to meet is in [README.md](README.md) under "The overview PDF". The reference is Day 0's, `course01_python_foundations/week1_python_basics/day0_start_here/0_start_here_overview.pdf`.
 
 > This course is educational content created in a personal capacity. Nothing here is investment advice or a recommendation to buy or sell any security. All portfolio data is synthetic.
 
@@ -47,7 +47,7 @@ sys.path.insert(0, str(REPO / "tools"))
 from workbook import slides as s  # noqa: E402
 from workbook.overview import Deck, inline, last_bold, line  # noqa: E402
 
-deck = Deck(REPO / "course01_python_foundations" / "week1" / "day2" / "02_files_and_folders.ipynb")
+deck = Deck(REPO / "course01_python_foundations" / "week1_python_basics" / "day2_files_and_folders" / "02_files_and_folders.ipynb")
 deck.front()
 
 deck.scenario(r"^## The Desk Lead's Fourth Note")   # the cell with the desk lead's quoted note; in a case study, r"^## Problem Definition"

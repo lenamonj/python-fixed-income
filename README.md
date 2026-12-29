@@ -28,15 +28,15 @@ Three notebooks to begin, in this order. If you choose Colab, there is nothing t
 
 <p align="center">
 <a href="course01_python_foundations/setup/setup_your_computer.ipynb"><img src="assets/readme/landing/step1.png" width="32%" alt="Step 1: Setup. Colab in your browser, or Python and VS Code on Windows."></a>
-<a href="course01_python_foundations/week1/day0/0_start_here.ipynb"><img src="assets/readme/landing/step2.png" width="32%" alt="Step 2: Day 0, Start Here. Python, a notebook, a library. Your first lines of code."></a>
-<a href="course01_python_foundations/week1/day1/01_python_for_fixed_income_intro.ipynb"><img src="assets/readme/landing/step3.png" width="32%" alt="Step 3: Day 1, Introduction. The first full lesson, on a desk of four bonds."></a>
+<a href="course01_python_foundations/week1_python_basics/day0_start_here/0_start_here.ipynb"><img src="assets/readme/landing/step2.png" width="32%" alt="Step 2: Day 0, Start Here. Python, a notebook, a library. Your first lines of code."></a>
+<a href="course01_python_foundations/week1_python_basics/day1_first_python/01_python_for_fixed_income_intro.ipynb"><img src="assets/readme/landing/step3.png" width="32%" alt="Step 3: Day 1, Introduction. The first full lesson, on a desk of four bonds."></a>
 </p>
 
 [Setup](course01_python_foundations/setup/setup_your_computer.ipynb) has a picture of every step. After Day 1, follow the [Course 1 map](course01_python_foundations/README.md#course-map).
 
 **How long it takes.** Most notebooks take an hour to an hour and a half with their exercises. The whole series is about 250 hours, or 35 weeks at about seven hours a week.
 
-**Already use pandas at work?** Try the [Course 1 project](course01_python_foundations/week4/day5/course1_project.ipynb) first. If it goes smoothly, read [The Python You Will Meet Later](course01b_python_tricks/week1/day1b/01b_the_python_you_will_meet_later.ipynb) and start at [Course 2](course02_bond_math/README.md). If it does not, the parts that slow you down tell you which days of Course 1 to take.
+**Already use pandas at work?** Try the [Course 1 project](course01_python_foundations/week4_credit_text_and_project/day5_course_project/course1_project.ipynb) first. If it goes smoothly, read [The Python You Will Meet Later](course01b_python_tricks/week1_desk_tricks/day1b_python_you_will_meet_later/01b_the_python_you_will_meet_later.ipynb) and start at [Course 2](course02_bond_math/README.md). If it does not, the parts that slow you down tell you which days of Course 1 to take.
 
 ## The courses
 
@@ -77,9 +77,9 @@ Every route starts with the same five courses, because what comes after is built
 | **Quant and risk** | 1, 2, 3, 4, 5, then 5B and 5C | Models of time series, defaults and credit losses, each tested on data it never saw |
 | **Everything** | The table above, top to bottom | All of it, neural networks included |
 
-Course 7 opens up language models, so the AI route takes three notebooks of Course 6 first: [Your First Neuron](course06_neural_networks/week1/day0/0_your_first_neuron.ipynb), [Backpropagation by Hand, Then PyTorch](course06_neural_networks/week1/day3b/03b_backpropagation_by_hand_then_pytorch.ipynb) and [Build a Small Transformer](course06_neural_networks/week3/day3b/13b_build_a_small_transformer.ipynb). It leaves out the rest of Course 6, and Courses 5B and 5C, and you can come back for them at any time.
+Course 7 opens up language models, so the AI route takes three notebooks of Course 6 first: [Your First Neuron](course06_neural_networks/week1_neurons_and_layers/day0_your_first_neuron/0_your_first_neuron.ipynb), [Backpropagation by Hand, Then PyTorch](course06_neural_networks/week1_neurons_and_layers/day3b_backpropagation/03b_backpropagation_by_hand_then_pytorch.ipynb) and [Build a Small Transformer](course06_neural_networks/week3_sequences_and_transformers/day3b_transformer/13b_build_a_small_transformer.ipynb). It leaves out the rest of Course 6, and Courses 5B and 5C, and you can come back for them at any time.
 
-On every route, read one notebook of the first bonus before Course 4: [The Python You Will Meet Later](course01b_python_tricks/week1/day1b/01b_the_python_you_will_meet_later.ipynb). The later courses use what it teaches. The bonus's other two notebooks are a break: take them whenever you want one.
+On every route, read one notebook of the first bonus before Course 4: [The Python You Will Meet Later](course01b_python_tricks/week1_desk_tricks/day1b_python_you_will_meet_later/01b_the_python_you_will_meet_later.ipynb). The later courses use what it teaches. The bonus's other two notebooks are a break: take them whenever you want one.
 
 ### A look inside
 

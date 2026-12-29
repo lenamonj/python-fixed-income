@@ -1,6 +1,6 @@
 """Check one converted notebook: what it now says about itself, its tests, and every drawn picture on one sheet.
 
-    python tools/workbook/check.py course01_python_foundations/week1/day1/01_python_for_fixed_income_intro.ipynb --sheet <folder>
+    python tools/workbook/check.py course01_python_foundations/week1_python_basics/day1_first_python/01_python_for_fixed_income_intro.ipynb --sheet <folder>
 
 It prints the sections with their goals and minutes, runs the design and standard tests for this notebook and its
 solutions, and saves both notebooks' pictures, in order, as sheets to look at. The exit code is 0 only when the

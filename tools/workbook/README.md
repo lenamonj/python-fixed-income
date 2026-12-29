@@ -2,7 +2,7 @@
 
 What every notebook in Python for Fixed Income looks and feels like, and the code that draws it.
 
-The reference is [Day 0: Start Here](../../course01_python_foundations/week1/day0/0_start_here.ipynb). When a rule here and that notebook disagree, the notebook is wrong: fix it.
+The reference is [Day 0: Start Here](../../course01_python_foundations/week1_python_basics/day0_start_here/0_start_here.ipynb). When a rule here and that notebook disagree, the notebook is wrong: fix it.
 
 > This course is educational content created in a personal capacity. Nothing here is investment advice or a recommendation to buy or sell any security. All portfolio data is synthetic.
 

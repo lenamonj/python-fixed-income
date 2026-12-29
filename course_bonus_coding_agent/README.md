@@ -90,7 +90,7 @@ Every step is shown, not only printed: charts and pictures among them a trust bo
 
 | Day | Notebook | You learn | Status |
 |:---:|:---|:---|:---:|
-| 1 | [Build Your Own Coding Agent](week1/day1/01_build_your_own_coding_agent.ipynb) | A coding agent built cell by cell on the Responses API: a conversation carried as a list, a fence around one folder, three file tools and the loop that runs them, bond math the agent writes checked against prices worked by hand, a refusal rule that acts before anything is sent, the bill for every request, a chat page, and how a private ZeroGPU Space keeps the key as a secret | Ready |
+| 1 | [Build Your Own Coding Agent](week1_coding_agent/day1_build_your_agent/01_build_your_own_coding_agent.ipynb) | A coding agent built cell by cell on the Responses API: a conversation carried as a list, a fence around one folder, three file tools and the loop that runs them, bond math the agent writes checked against prices worked by hand, a refusal rule that acts before anything is sent, the bill for every request, a chat page, and how a private ZeroGPU Space keeps the key as a secret | Ready |
 
 <!-- map:end -->
 

@@ -8,12 +8,12 @@ VS Code and Colab without the repo being public. A copy is saved in assets/heade
 
 Usage (from the repo root, with Pillow and nbformat installed):
 
-    python tools/notebook_header.py course01_python_foundations/week1/day2/02_files_and_folders.ipynb --week 1 --day 2 --title "Files and Folders"
+    python tools/notebook_header.py course01_python_foundations/week1_python_basics/day2_files_and_folders/02_files_and_folders.ipynb --week 1 --day 2 --title "Files and Folders"
 
 Course 1 is the default. A later course passes --course, which changes the course line, the alt text,
 and the saved copy's name (assets/headers/course2_<notebook>.png), so it cannot collide with Course 1's:
 
-    python tools/notebook_header.py course02_bond_math/week1/day1/01_time_value_of_money.ipynb --course 2 --week 1 --day 1 --title "Time Value of Money"
+    python tools/notebook_header.py course02_bond_math/week1_price_and_yield/day1_time_value_of_money/01_time_value_of_money.ipynb --course 2 --week 1 --day 1 --title "Time Value of Money"
 
 Courses 1 to 10 are known (course 4 added 2026-10-04, course 5 added 2026-10-05, course 6 added 2026-10-06, course 7
 added 2026-10-07, course 8 added 2026-10-08, course 9 added 2026-10-12, course 10 added 2026-10-12; the banners of
@@ -21,7 +21,7 @@ the earlier courses are unchanged). Course 5B is --course 5b (added 2026-10-20; 
 assets/headers/course5b_<notebook>.png; every earlier banner is unchanged). Course 5C is --course 5c (added 2026-10-22; its saved copies are
 assets/headers/course5c_<notebook>.png; every earlier banner is unchanged). The Bonus course is --course bonus (added 2026-10-12; its saved copies are assets/headers/bonus_<notebook>.png):
 
-    python tools/notebook_header.py course_bonus_coding_agent/week1/day1/01_build_your_own_coding_agent.ipynb --course bonus --week 1 --day 1 --title "Build Your Own Coding Agent"
+    python tools/notebook_header.py course_bonus_coding_agent/week1_coding_agent/day1_build_your_agent/01_build_your_own_coding_agent.ipynb --course bonus --week 1 --day 1 --title "Build Your Own Coding Agent"
 """
 import argparse
 import base64

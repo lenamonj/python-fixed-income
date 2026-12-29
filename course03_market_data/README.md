@@ -86,31 +86,31 @@ Each day's folder holds three files with the same name: the notebook, a short ov
 
 | Day | Notebook | You learn | Status |
 |:---:|:---|:---|:---:|
-| 1 | [APIs, Keys, and Secrets](week1/day1/01_apis_keys_and_secrets.ipynb) | What an API request is, a FRED key and why it is a password, environment variables, `.env` and `.gitignore`, `get_secret`, Colab's Secrets panel, and a leak drill that ends in rotation | Ready |
-| 2 | [JSON and the FRED API](week1/day2/02_json_and_the_fred_api.ipynb) | JSON, FRED's response and its `.` for a missing value, `fred_series` with errors that never show the key, and Power Query on the same file | Ready |
-| 3 | [Market Calendars and Cleaning](week1/day3/03_market_calendars_and_cleaning.ipynb) | The Treasury file as its own market calendar, why a holiday calendar is not it, inner and outer joins, forward fill for display only, and stale values, beside `WORKDAY` and `NETWORKDAYS` | Ready |
-| 4 | [Resampling and the As-Of Value](week1/day4/04_resampling_and_the_as_of_value.ipynb) | Month-end and week-end levels labelled by their real date, the week of Good Friday, and the as-of value, beside `EOMONTH`, `MAXIFS`, and `XLOOKUP` | Ready |
-| 5 | [Case Study: The Market Dataset](week1/day5/05_case_study_the_market_dataset.ipynb) | A cache that never stores a licensed series, then the course's daily dataset built from the Treasury file and synthetic spreads with every check of the week | Ready |
+| 1 | [APIs, Keys, and Secrets](week1_getting_the_data/day1_apis_and_keys/01_apis_keys_and_secrets.ipynb) | What an API request is, a FRED key and why it is a password, environment variables, `.env` and `.gitignore`, `get_secret`, Colab's Secrets panel, and a leak drill that ends in rotation | Ready |
+| 2 | [JSON and the FRED API](week1_getting_the_data/day2_json_and_fred/02_json_and_the_fred_api.ipynb) | JSON, FRED's response and its `.` for a missing value, `fred_series` with errors that never show the key, and Power Query on the same file | Ready |
+| 3 | [Market Calendars and Cleaning](week1_getting_the_data/day3_calendars_and_cleaning/03_market_calendars_and_cleaning.ipynb) | The Treasury file as its own market calendar, why a holiday calendar is not it, inner and outer joins, forward fill for display only, and stale values, beside `WORKDAY` and `NETWORKDAYS` | Ready |
+| 4 | [Resampling and the As-Of Value](week1_getting_the_data/day4_resampling/04_resampling_and_the_as_of_value.ipynb) | Month-end and week-end levels labelled by their real date, the week of Good Friday, and the as-of value, beside `EOMONTH`, `MAXIFS`, and `XLOOKUP` | Ready |
+| 5 | [Case Study: The Market Dataset](week1_getting_the_data/day5_case_market_dataset/05_case_study_the_market_dataset.ipynb) | A cache that never stores a licensed series, then the course's daily dataset built from the Treasury file and synthetic spreads with every check of the week | Ready |
 
 ### Week 2: Time series measures
 
 | Day | Notebook | You learn | Status |
 |:---:|:---|:---|:---:|
-| 1 | [Changes in bp and Percent](week2/day1/06_changes_in_bp_and_percent.ipynb) | Changes in bp over rows and over calendar periods, why a percent change of a yield misleads, a price return from `bondmath`, and rounding before you rank | Ready |
-| 2 | [Rolling Windows and Volatility](week2/day2/07_rolling_windows_and_volatility.ipynb) | Windows in rows, trailing and full, volatility with `STDEV.S`, annualising as a labelled choice, and the no-lookahead test | Ready |
-| 3 | [Z-Scores and Percentile Ranks](week2/day3/08_z_scores_and_percentile_ranks.ipynb) | Where today sits in its own history with `STANDARDIZE` and `COUNTIF`, why `PERCENTRANK.INC` is a different measure, and words that describe against words that forecast | Ready |
-| 4 | [Slopes and Butterflies](week2/day4/09_slopes_and_butterflies.ipynb) | 2s10s, 5s30s, 3m10y, and two butterflies with their signs, and DV01-neutral fly weights from your own `bondmath` | Ready |
-| 5 | [Case Study: Three Years of Curve and Spreads](week2/day5/10_case_study_three_years_of_curve_and_spreads.ipynb) | `summary_table`, every measure as of one date and nothing after it, then three years of the curve and the synthetic spreads described | Ready |
+| 1 | [Changes in bp and Percent](week2_time_series_measures/day1_changes_in_bp/06_changes_in_bp_and_percent.ipynb) | Changes in bp over rows and over calendar periods, why a percent change of a yield misleads, a price return from `bondmath`, and rounding before you rank | Ready |
+| 2 | [Rolling Windows and Volatility](week2_time_series_measures/day2_rolling_volatility/07_rolling_windows_and_volatility.ipynb) | Windows in rows, trailing and full, volatility with `STDEV.S`, annualising as a labelled choice, and the no-lookahead test | Ready |
+| 3 | [Z-Scores and Percentile Ranks](week2_time_series_measures/day3_z_scores_and_percentiles/08_z_scores_and_percentile_ranks.ipynb) | Where today sits in its own history with `STANDARDIZE` and `COUNTIF`, why `PERCENTRANK.INC` is a different measure, and words that describe against words that forecast | Ready |
+| 4 | [Slopes and Butterflies](week2_time_series_measures/day4_slopes_and_butterflies/09_slopes_and_butterflies.ipynb) | 2s10s, 5s30s, 3m10y, and two butterflies with their signs, and DV01-neutral fly weights from your own `bondmath` | Ready |
+| 5 | [Case Study: Three Years of Curve and Spreads](week2_time_series_measures/day5_case_curve_and_spreads/10_case_study_three_years_of_curve_and_spreads.ipynb) | `summary_table`, every measure as of one date and nothing after it, then three years of the curve and the synthetic spreads described | Ready |
 
 ### Week 3: SQL, AI, and the snapshot
 
 | Day | Notebook | You learn | Status |
 |:---:|:---|:---|:---:|
-| 1 | [SQL With sqlite3](week3/day1/11_sql_with_sqlite3.ipynb) | A database in one file, `SELECT` to `HAVING` beside pandas, parameters instead of pasted values, and a weighted OAS checked against `bondmath` | Ready |
-| 2 | [SQL Joins and Time Series](week3/day2/12_sql_joins_and_time_series.ipynb) | Joins, the join that duplicates rows, dates as text, and window functions for daily changes and month ends | Ready |
-| 3 | [Working With an AI Assistant](week3/day3/13_working_with_an_ai_assistant.ipynb) | The prompt as a spec, AI-style code reviewed with tests, a chart checked against its numbers, what never to paste, a package that does not exist, and JSON replies | Ready |
-| 4 | [The Daily Market Snapshot](week3/day4/14_the_daily_market_snapshot.ipynb) | One function for any date, a book section with DV01 and a what-if, an HTML page and an Excel workbook, and `snapshot.py` run from the command line | Ready |
-| 5 | [Course 3 Capstone](week3/day5/course3_capstone.ipynb) | A vendor extract tested, cleaned, listed line by line for the vendor to put right, appended to history, and turned into the snapshot on two dates. A [worked version](week3/day5/course3_capstone_solutions.ipynb) sits beside it | Ready |
+| 1 | [SQL With sqlite3](week3_sql_ai_and_snapshot/day1_sql/11_sql_with_sqlite3.ipynb) | A database in one file, `SELECT` to `HAVING` beside pandas, parameters instead of pasted values, and a weighted OAS checked against `bondmath` | Ready |
+| 2 | [SQL Joins and Time Series](week3_sql_ai_and_snapshot/day2_sql_joins/12_sql_joins_and_time_series.ipynb) | Joins, the join that duplicates rows, dates as text, and window functions for daily changes and month ends | Ready |
+| 3 | [Working With an AI Assistant](week3_sql_ai_and_snapshot/day3_working_with_ai/13_working_with_an_ai_assistant.ipynb) | The prompt as a spec, AI-style code reviewed with tests, a chart checked against its numbers, what never to paste, a package that does not exist, and JSON replies | Ready |
+| 4 | [The Daily Market Snapshot](week3_sql_ai_and_snapshot/day4_daily_snapshot/14_the_daily_market_snapshot.ipynb) | One function for any date, a book section with DV01 and a what-if, an HTML page and an Excel workbook, and `snapshot.py` run from the command line | Ready |
+| 5 | [Course 3 Capstone](week3_sql_ai_and_snapshot/day5_capstone/course3_capstone.ipynb) | A vendor extract tested, cleaned, listed line by line for the vendor to put right, appended to history, and turned into the snapshot on two dates. A [worked version](week3_sql_ai_and_snapshot/day5_capstone/course3_capstone_solutions.ipynb) sits beside it | Ready |
 
 <!-- map:end -->
 
@@ -122,9 +122,9 @@ You hand in your module with its tests passing, a cleaning function that logs ev
 
 | File | What it is |
 |:---|:---|
-| [`course3_capstone.ipynb`](week3/day5/course3_capstone.ipynb) | The brief, the questions, and a check cell for every answer that can be checked. A check says correct or not yet, and never shows the answer |
-| [`course3_capstone_overview.pdf`](week3/day5/course3_capstone_overview.pdf) | The brief as slides: the scenario, the files, the deliverables, and how the checks work |
-| [`course3_capstone_solutions.ipynb`](week3/day5/course3_capstone_solutions.ipynb) | The worked version, with every decision stated. Open it after you finish |
+| [`course3_capstone.ipynb`](week3_sql_ai_and_snapshot/day5_capstone/course3_capstone.ipynb) | The brief, the questions, and a check cell for every answer that can be checked. A check says correct or not yet, and never shows the answer |
+| [`course3_capstone_overview.pdf`](week3_sql_ai_and_snapshot/day5_capstone/course3_capstone_overview.pdf) | The brief as slides: the scenario, the files, the deliverables, and how the checks work |
+| [`course3_capstone_solutions.ipynb`](week3_sql_ai_and_snapshot/day5_capstone/course3_capstone_solutions.ipynb) | The worked version, with every decision stated. Open it after you finish |
 
 The description you write covers levels, changes, where each series sits in its one-year history, the book's DV01 and its mechanical what-if, and the data problems you found. It never recommends, ranks, or forecasts a security, a sector, or a market. The snapshot holds only public and synthetic data, so you can share it.
 

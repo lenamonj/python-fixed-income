@@ -86,9 +86,9 @@ Four exercises close Day 1, with the AI check last: a check-digit function writt
 
 | Day | Notebook | You learn | Status |
 |:---:|:---|:---|:---:|
-| 1 | [Python Tricks for the Desk](week1/day1/01_python_tricks_for_the_desk.ipynb) | Sixteen desk jobs in a few lines each: a QR code, a voice, a slide, a live curve, a 3D surface, a slider pricer, a fuzzy match, a CUSIP hunt and its check digit, numbers in words, settlement days, a synthetic blotter, a PDF read back, the Command Prompt's jobs, a speed race, and a word cloud | Ready |
-| 1b | [The Python You Will Meet Later](week1/day1b/01b_the_python_you_will_meet_later.ipynb) | Six small desk jobs, each done the long way and then the short way: dictionary comprehensions, `break` and `yield`, a function that calls itself, decorators, inheritance and dataclasses, `with` and logging | Ready |
-| 2 | [Where This Goes](week1/day2/02_where_this_goes.ipynb) | A look ahead at the later courses: a model that learns from 150 bonds, a bond you invent for it, and an AI agent whose answer you check | Ready |
+| 1 | [Python Tricks for the Desk](week1_desk_tricks/day1_python_tricks/01_python_tricks_for_the_desk.ipynb) | Sixteen desk jobs in a few lines each: a QR code, a voice, a slide, a live curve, a 3D surface, a slider pricer, a fuzzy match, a CUSIP hunt and its check digit, numbers in words, settlement days, a synthetic blotter, a PDF read back, the Command Prompt's jobs, a speed race, and a word cloud | Ready |
+| 1b | [The Python You Will Meet Later](week1_desk_tricks/day1b_python_you_will_meet_later/01b_the_python_you_will_meet_later.ipynb) | Six small desk jobs, each done the long way and then the short way: dictionary comprehensions, `break` and `yield`, a function that calls itself, decorators, inheritance and dataclasses, `with` and logging | Ready |
+| 2 | [Where This Goes](week1_desk_tricks/day2_where_this_goes/02_where_this_goes.ipynb) | A look ahead at the later courses: a model that learns from 150 bonds, a bond you invent for it, and an AI agent whose answer you check | Ready |
 
 <!-- map:end -->
 
