@@ -63,7 +63,7 @@ def where(cells: list) -> tuple:
     title = title_cell(cells).source
     if re.search(r"^Before week 1\.", title, re.M):
         return "BEFORE WEEK 1 · SETUP", "Setup"
-    found = re.search(r"^Week (\d+), Day (\d+)(?:, Part (\d+))?\.", title, re.M)
+    found = re.search(r"^Week (\d+), Day (\d+[a-c]?)(?:, Part (\d+))?\.", title, re.M)
     if not found:
         raise PlanError("the title cell has no purpose line starting 'Week W, Day D.'")
     week, day, part = found.groups()
@@ -373,10 +373,10 @@ def next_card(draw: Drawer, cells: list, after: Path, plan: dict, notebook: Path
         # what this notebook's closing says comes next, or failing that the next notebook's own purpose line
         closing = next((cell.source for cell in reversed(cells) if cell.source.startswith("## Congratulations!")), "")
         said = re.search(r"^Next, (?:on|in) [^,]+, (.+)$", closing, re.M)
-        purpose = re.search(r"^Week \d+, Day \d+(?:, Part \d+)?\. (.+)$", title_cell(theirs).source, re.M)
+        purpose = re.search(r"^Week \d+, Day \d+[a-c]?(?:, Part \d+)?\. (.+)$", title_cell(theirs).source, re.M)
         line = said.group(1) if said else purpose.group(1) if purpose else ""
         line = re.sub(r"[`*]", "", line[:1].upper() + line[1:])
-    spoken = plate.title().replace(" · ", ", ")
+    spoken = f"{plate.split(' · ')[0].title()}, {label}"
     card = as_markdown(draw.png(c.next_step("NEXT", plate, heading, line), "next"), f"Next: {spoken}. {heading}.")
     link = Path(os.path.relpath(after, notebook.parent)).as_posix()
     return f"[{card}]({link})\n\n[Open {label} in Colab]({COLAB}{after.relative_to(REPO).as_posix()})"

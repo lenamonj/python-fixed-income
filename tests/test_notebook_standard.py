@@ -117,6 +117,9 @@ def headings(path: Path, level: int) -> list[str]:
 
 def expected_label(path: Path) -> str:
     week = re.search(r"week(\d)", str(path)).group(1)
+    lettered = re.match(r"day(\d[a-c])_", path.parent.name)
+    if lettered and f"Week {week}, Day {lettered[1]}." in markdown(path)[1]:
+        return f"Week {week}, Day {lettered[1]}."
     day, part = re.search(r"day(\d)(_part2)?", str(path).replace("\\", "/").split("/week")[1]).groups()
     if "_part" in path.stem or "Part 1" in markdown(path)[1].split("\n")[0]:
         return f"Week {week}, Day {day}, Part {2 if part else 1}."
@@ -125,6 +128,20 @@ def expected_label(path: Path) -> str:
         folders = sorted(folder.name for folder in path.parents[1].glob(f"day{day}*"))
         return f"Week {week}, Day {day}, Part {folders.index(path.parent.name) + 1}."
     return f"Week {week}, Day {day}."
+
+
+# the courses whose lessons name days the way the folders do; a course joins when its lessons are converted
+FOLDER_DAYS = ("course01_", "course01b_", "course02_", "course03_", "course04_")
+
+
+@pytest.mark.parametrize("path", [path for path in TEACHING if path.relative_to(REPO).parts[0].startswith(FOLDER_DAYS)], ids=ids)
+def test_a_lesson_names_a_day_by_its_folder(path):
+    """Jeff, 2026-12-30: "Technically there is no course 4 day 7 but I see it in week 2 day 2". No week has a Day 6."""
+    for file in (path, path.with_name(f"{path.stem}_solutions.ipynb")):
+        text = "\n".join(cell.source for cell in nbformat.read(file, as_version=4).cells)
+        text = re.sub(r"\(data:[^)]*\)|(Labor|Veterans) Day \d+", "", text)
+        past = re.findall(r"\bDays? (?:\d+[a-c]?(?:, | and | to ))*(?:[6-9]|[1-9]\d)\b(?!\.\d)[^\n]{0,40}", text)
+        assert not past, f"{file.name}: {past}"
 
 
 def title_cased(heading: str) -> bool:
