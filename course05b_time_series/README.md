@@ -37,8 +37,8 @@ Five habits run through all of it.
 
 | Habit | What it means |
 |:---|:---|
-| **The past only** | The cut at 2022-12-30 is set on Day 2 before a value is read. Every model is fitted, scored, and chosen on the development years, 2015 to 2022, and the held-out years, 2023 to 2026, are opened once, in the capstone. Every lag, change, trailing statistic, and fill a model reads passes the cut test, and dated rows are never shuffled. |
-| **One bar, five folds** | Day 2 cuts the development years into five walk-forward folds of 252 dates and scores the last value carried forward on them. Every later model is scored on the same folds, as MASE against that bar, and is called better only when the 95 percent interval of its average daily gain, on the same dates, sits wholly above zero. |
+| **The past only** | The cut at 2022-12-30 is set on Week 1, Day 2 before a value is read. Every model is fitted, scored, and chosen on the development years, 2015 to 2022, and the held-out years, 2023 to 2026, are opened once, in the capstone. Every lag, change, trailing statistic, and fill a model reads passes the cut test, and dated rows are never shuffled. |
+| **One bar, five folds** | Week 1, Day 2 cuts the development years into five walk-forward folds of 252 dates and scores the last value carried forward on them. Every later model is scored on the same folds, as MASE against that bar, and is called better only when the 95 percent interval of its average daily gain, on the same dates, sits wholly above zero. |
 | **Predict, then run** | Four times a notebook stops and asks you to write down a number or sketch a chart before the cell that answers it. The answer is never on the page before the question. |
 | **The same answer on every run** | One seed, `SEED = 42`, one generator for every simulated series, one thread for the maths libraries, and `n_jobs=1` on LightGBM, so a rerun prints the same numbers. |
 | **Describe, never forecast** | Every output has a plain name, said once: a fitted change, a one-step value, a fitted volatility, a residual. Case studies end with where the models miss, not with a recommendation. |
@@ -58,7 +58,7 @@ Course 5B runs in the same `.venv` as Courses 1 to 5.
 | Step | What to do |
 |:---|:---|
 | **Install the course's packages** | With the course's `.venv` active, run the install line below. It adds `arch`, the GARCH library, to the libraries of Courses 4 and 5, and changes none of their versions. |
-| **No API key** | This course needs no key and no account. Every dataset is in the repo. An optional exercise on Day 9 and in the capstone shows a student with Course 3's FRED key how to run the same steps on licensed ICE BofA spread series on their own screen, never saved. |
+| **No API key** | This course needs no key and no account. Every dataset is in the repo. An optional exercise on Week 2, Day 4 and in the capstone shows a student with Course 3's FRED key how to run the same steps on licensed ICE BofA spread series on their own screen, never saved. |
 | **Or use Colab** | Open any notebook in the [course map](#course-map) and click the **Open in Colab** badge. Colab's library versions can differ from the pins, so a printed number may differ in its last digits. |
 
 ```powershell
@@ -104,18 +104,18 @@ Every teaching day has a slider to move, with a still picture under it for where
 | 2 | [Volatility Clustering and GARCH](week2_beyond_arima/day2_garch/07_volatility_clustering_and_garch.ipynb) | Where the largest days fall, the GARCH(1,1) recursion with a slider, half-lives of persistence, GARCH fitted on five series with arch, three volatilities through 2020, normal against Student's t and seven variance models by BIC, the news-impact curve, and the size of a change scored walk-forward two ways, where the verdict on GARCH depends on whether the score is an average miss or one made for a volatility | Ready |
 | 3 | [Lag Features and Gradient Boosting](week2_beyond_arima/day3_lags_and_boosting/08_lag_features_and_gradient_boosting.ipynb) | Fifteen lag features built from past rows only and passed through the cut test, a weekday and correlation read, LightGBM on lags walked over five folds, one leaky column caught, four settings swept with early stopping, every rule scored on five series with an interval on its daily gain, shuffled importance against five noise columns, and the size with partial dependence | Ready |
 | 4 | [Two Series: Cointegration and Mean Reversion](week2_beyond_arima/day4_cointegration/09_two_series_cointegration_and_mean_reversion.ipynb) | Two pairs drawn together, a hedge ratio by eye with a slider and by least squares, the gap and its bands, a map of each pair's past 20-row moves, the Engle-Granger test on each pair's gap, the half-life of a gap beside random walks, and the hedge ratio rolled through the years and tested on each fold | Ready |
-| 5 | [Course 5B Capstone](week2_beyond_arima/day5_capstone/course5b_capstone.ipynb) | The course's workflow on the 2s10s and the synthetic HY spread: a planted copy repaired with a log, stationarity and memory, Day 2's folds and bar, ARIMA, smoothing and LightGBM on lags, GARCH for the size, four choices by an interval on each model's daily gain, and the held-out years opened once on three refitted blocks | Ready |
+| 5 | [Course 5B Capstone](week2_beyond_arima/day5_capstone/course5b_capstone.ipynb) | The course's workflow on the 2s10s and the synthetic HY spread: a planted copy repaired with a log, stationarity and memory, Week 1, Day 2's folds and bar, ARIMA, smoothing and LightGBM on lags, GARCH for the size, four choices by an interval on each model's daily gain, and the held-out years opened once on three refitted blocks | Ready |
 
 <!-- map:end -->
 
 ## The capstone
 
-Day 5 of week 2 is yours.
-A colleague hands you a copy of the 2 Yr and 10 Yr yields and a synthetic HY spread, with blank days and a few wrong prints planted in it by a seeded generator, as on Day 1, and the true values kept aside to check your repair.
+Week 2, Day 5 is yours.
+A colleague hands you a copy of the 2 Yr and 10 Yr yields and a synthetic HY spread, with blank days and a few wrong prints planted in it by a seeded generator, as on Week 1, Day 1, and the true values kept aside to check your repair.
 You repair the copy with a corrections table, a change log, and a capped fill, build the 2s10s slope and the HY in bp, and ask the course's two questions of each: does any model of the change get closer than the last value carried forward, and does any rule for the size of a change get closer than a constant?
 
 You test both series for a unit root and read the memory in the change and in its size.
-You score ARIMA, exponential smoothing, and LightGBM on lag features for the change, and an EWMA and GARCH for the size, all on Day 2's five folds, and you write the choice rule down before a held-out value is read.
+You score ARIMA, exponential smoothing, and LightGBM on lag features for the change, and an EWMA and GARCH for the size, all on Week 1, Day 2's five folds, and you write the choice rule down before a held-out value is read.
 Then you open the held-out years once, refit every model block by block as a fold was refitted, score each one there, and read where the misses fall with a Bland-Altman plot, a hanging rootogram, and a wedge plot.
 
 | File | What it is |
@@ -145,13 +145,13 @@ The file also pins a few libraries from Course 5 that no notebook here imports, 
 | Data | Kind | Used in |
 |:---|:---|:---|
 | Daily Treasury par yield curve rates, 2015-01-02 to 2026-10-02, 14 tenors | Real, public: U.S. Department of the Treasury, public domain | Every day |
-| 2,940 daily investment grade and high yield spreads in bp, one per date of the Treasury file | Synthetic: invented for Course 3 by its generator, not ICE, Moody's, or any index | Days 2 to 9, and the capstone |
+| 2,940 daily investment grade and high yield spreads in bp, one per date of the Treasury file | Synthetic: invented for Course 3 by its generator, not ICE, Moody's, or any index | Week 1, Days 2 to 5; Week 2, Days 1 to 4; and the capstone |
 
 The course's five series, all in bp, are the 2 Yr and 10 Yr yields, the 2s10s slope, and the synthetic IG and HY spreads.
-Day 2 cuts them at 2022-12-30.
+Week 1, Day 2 cuts them at 2022-12-30.
 The 2,001 rows from 2015 to 2022 are the development years, where every model is fitted, scored, and chosen on five walk-forward folds of 252 dates with the last value carried forward as the bar.
 The 939 rows from 2023 on are the held-out years, opened once, in the capstone.
-Day 1's blanks, outage, and wrong prints, and the capstone's blanks and wrong prints, are planted in a copy by a seeded generator inside the notebook, and the notebook says so; the true values are kept aside to check every repair against.
+Week 1, Day 1's blanks, outage, and wrong prints, and the capstone's blanks and wrong prints, are planted in a copy by a seeded generator inside the notebook, and the notebook says so; the true values are kept aside to check every repair against.
 Course 5B adds no data file.
 Sources and terms for every file are in [the data page](../data/README.md).
 
