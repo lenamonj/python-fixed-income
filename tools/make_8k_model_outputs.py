@@ -1,7 +1,7 @@
 """Compute the course's two pinned models on the 8-K sections once: data/course7_8k_minilm.npy and
 data/course7_8k_zero_shot.csv.
 
-Days 7 and 10 need the embeddings of every section and the zero-shot scores of every validation and test section,
+Week 2, Days 2 and 5 need the embeddings of every section and the zero-shot scores of every validation and test section,
 which take far longer than a notebook's budget on one thread; so they are computed here, once, with the reference
 textkit (the same functions, models, revisions, labels, and template the notebooks use), and each notebook recomputes
 a seeded sample live and checks it against these files (COURSE7_SPEC.md, "Run-time budget").

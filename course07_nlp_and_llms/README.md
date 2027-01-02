@@ -39,7 +39,7 @@ Five habits run through all of it.
 | Habit | What it means |
 |:---|:---|
 | **Check against the source** | Every quote a model returns is searched for in the cited section of the indenture, and every number in an extracted value is searched for inside its own quote. A value that fails is kept, shown, and marked as failing, never repaired. |
-| **Closed rows stay closed** | The 8-K sections are split by filing date: training 2019 to 2023, validation 2024, and the 2025 test sections opened once, on Day 10. The FOMC classifier is scored walk-forward one calendar year at a time. The capstone's indenture is opened by no earlier notebook. |
+| **Closed rows stay closed** | The 8-K sections are split by filing date: training 2019 to 2023, validation 2024, and the 2025 test sections opened once, on Week 2, Day 5. The FOMC classifier is scored walk-forward one calendar year at a time. The capstone's indenture is opened by no earlier notebook. |
 | **Predict, then run** | Four or five times a notebook stops and asks you to write down a number or sketch a chart before the cell that answers it. The answer is never on the page before the question. |
 | **The same answer on every run** | One seed, `SEED = 42`, one thread for the maths libraries and PyTorch, both models loaded at pinned revisions, and each list of texts embedded once. Week 3 replays the course's saved responses, so a run with no key prints exactly what the saved notebook shows. |
 | **Describe, never judge** | Every output has a plain name, said once: the item the model assigns, a cosine, a cluster and its count, the response, the extracted value. Case studies and the capstone end with what the work shows and where it fails, not with a recommendation. |
@@ -60,10 +60,10 @@ Course 7 runs in the same `.venv` as Courses 1 to 6.
 | Step | What to do |
 |:---|:---|
 | **Install the course's packages** | With the course's `.venv` active, run the install line below. It adds PyTorch, transformers, sentence-transformers, the `openai` package, pydantic, beautifulsoup4, pypdf, and pypdfium2 to the earlier courses' libraries. PyTorch is the large one: its Windows CPU wheel downloads from PyPI with no extra index. |
-| **The Hugging Face cache** | Week 2 runs two small pretrained models on your CPU: a sentence model (`sentence-transformers/all-MiniLM-L6-v2`) and a zero-shot classifier (`MoritzLaurer/xtremedistil-l6-h256-zeroshot-v1.1-all-33`), each at a pinned revision. The first notebook that needs one downloads it from huggingface.co into the Hugging Face cache, `~\.cache\huggingface\hub` on Windows, and every later run reads it from there. Day 6 shows where the files sit and how `hf cache ls` and `hf cache rm` list and remove them. |
-| **No GPU needed** | Every model runs on the CPU, on one thread. The slow model outputs on all 5,126 8-K sections were computed once and committed; Days 7 and 10 recompute a sample live and check it against the file before using it. |
-| **A key only for live requests** | Weeks 1 and 2 need no key and no account. Week 3 replays the course's saved responses with no key; with a free OpenRouter key of your own, Days 11 to 13 can send their requests live. See [Your OpenRouter key](#your-openrouter-key). |
-| **Or use Colab** | Open any notebook in the [course map](#course-map) and click the **Open in Colab** badge. Colab has its own PyTorch: do not install the course's `torch` pin there. Colab has no pypdf or pypdfium2, so Day 13's imports cell installs them in Colab only. Colab's library versions can differ from the pins, so a printed number may differ in its last digits. A new runtime downloads the models again. Put a key in Colab's Secrets panel, never in a cell. |
+| **The Hugging Face cache** | Week 2 runs two small pretrained models on your CPU: a sentence model (`sentence-transformers/all-MiniLM-L6-v2`) and a zero-shot classifier (`MoritzLaurer/xtremedistil-l6-h256-zeroshot-v1.1-all-33`), each at a pinned revision. The first notebook that needs one downloads it from huggingface.co into the Hugging Face cache, `~\.cache\huggingface\hub` on Windows, and every later run reads it from there. Week 2, Day 1 shows where the files sit and how `hf cache ls` and `hf cache rm` list and remove them. |
+| **No GPU needed** | Every model runs on the CPU, on one thread. The slow model outputs on all 5,126 8-K sections were computed once and committed; Week 2, Days 2 and 5 recompute a sample live and check it against the file before using it. |
+| **A key only for live requests** | Weeks 1 and 2 need no key and no account. Week 3 replays the course's saved responses with no key; with a free OpenRouter key of your own, Week 3, Days 1 to 3 can send their requests live. See [Your OpenRouter key](#your-openrouter-key). |
+| **Or use Colab** | Open any notebook in the [course map](#course-map) and click the **Open in Colab** badge. Colab has its own PyTorch: do not install the course's `torch` pin there. Colab has no pypdf or pypdfium2, so Week 3, Day 3's imports cell installs them in Colab only. Colab's library versions can differ from the pins, so a printed number may differ in its last digits. A new runtime downloads the models again. Put a key in Colab's Secrets panel, never in a cell. |
 
 ```powershell
 Set-Location "$HOME\projects\python-fixed-income"
@@ -72,7 +72,7 @@ python -m pip install -r course07_nlp_and_llms\requirements.txt
 ```
 
 Each notebook reads its data from the repo's `data` folder, or from GitHub in Colab, and writes no file.
-A file that is not a table (an indenture's text, a filing's HTML, the word vectors, a PDF, a saved response) is read through one short function, `data_file`, which Day 1 explains: on your machine it returns the file's path in the repo, and in Colab it downloads the file once.
+A file that is not a table (an indenture's text, a filing's HTML, the word vectors, a PDF, a saved response) is read through one short function, `data_file`, which Week 1, Day 1 explains: on your machine it returns the file's path in the repo, and in Colab it downloads the file once.
 
 Each day's folder holds three files with the same name: the notebook, a short overview PDF to read first, and a solutions notebook.
 [How a day works](../README.md#how-a-day-works) explains the pattern.
@@ -88,11 +88,11 @@ One account and one key reach many models through the request format OpenAI's AP
 | Question | Answer |
 |:---|:---|
 | **Do I need one?** | No. Without a key every week 3 notebook runs top to bottom in replay: each request is turned into a fingerprint, the course's saved response with that fingerprint is read from `data/course7_llm_responses/`, and the notebook prints exactly what the saved notebook shows, with "replayed (no key loaded)" in the line under each response. |
-| **Where it goes** | In `my_bondmath\.env`, the file Course 3 made for your FRED key, on a line of its own: `OPENROUTER_API_KEY=` followed by the key. In Colab, in the Secrets panel under the same name. Day 11's key cell reads it from your environment, then Colab's Secrets panel, then that file, and prints only whether a key loaded. Never in a notebook cell, a prompt, a command line, or the course repo. |
-| **What a key changes** | With a key, Days 11 to 13 send their requests live and run the same checks on what comes back, kept in memory; nothing is written to disk. A live response's text can differ from the saved one. Day 14 and the capstone were recorded on OpenAI's `gpt-4.1-mini`, so they replay their saved responses even when a key is loaded. OpenAI shuts down `gpt-4.1-mini` on January 14, 2027 and names `gpt-6-luna` as its replacement ([deprecations page](https://developers.openai.com/api/docs/deprecations), read 2026-12-22). Those two days always replay, so the shutdown does not change them. |
-| **What the free models cost** | Nothing. A model whose id ends in `:free` has a price of 0, and the course's text model is one. Day 11 prices every request at the list price of a paid fallback, `google/gemini-2.5-flash-lite`, so Days 11 to 13 and the capstone share one scale (Day 14 uses the list price of the model that answered it); at that price the capstone's 15 requests come to about US$0.016. |
-| **What limits them** | OpenRouter's [limits page](https://openrouter.ai/docs/api-reference/limits) caps a free model at 20 requests a minute and a daily number of requests. A cap answers with HTTP 429; Day 11 shows the difference between waiting out the minute cap and the daily one, on a stand-in that answers 429. |
-| **The OpenAI route** | Day 11's last section moves the same request to OpenAI by changing the address and the key's name and nothing else, shown on a stand-in client. A request on that route goes to your OpenAI account, under OpenAI's prices and limits. |
+| **Where it goes** | In `my_bondmath\.env`, the file Course 3 made for your FRED key, on a line of its own: `OPENROUTER_API_KEY=` followed by the key. In Colab, in the Secrets panel under the same name. Week 3, Day 1's key cell reads it from your environment, then Colab's Secrets panel, then that file, and prints only whether a key loaded. Never in a notebook cell, a prompt, a command line, or the course repo. |
+| **What a key changes** | With a key, Week 3, Days 1 to 3 send their requests live and run the same checks on what comes back, kept in memory; nothing is written to disk. A live response's text can differ from the saved one. Week 3, Day 4 and the capstone were recorded on OpenAI's `gpt-4.1-mini`, so they replay their saved responses even when a key is loaded. OpenAI shuts down `gpt-4.1-mini` on January 14, 2027 and names `gpt-6-luna` as its replacement ([deprecations page](https://developers.openai.com/api/docs/deprecations), read 2026-12-22). Those two days always replay, so the shutdown does not change them. |
+| **What the free models cost** | Nothing. A model whose id ends in `:free` has a price of 0, and the course's text model is one. Week 3, Day 1 prices every request at the list price of a paid fallback, `google/gemini-2.5-flash-lite`, so Week 3, Days 1 to 3 and the capstone share one scale (Week 3, Day 4 uses the list price of the model that answered it); at that price the capstone's 15 requests come to about US$0.016. |
+| **What limits them** | OpenRouter's [limits page](https://openrouter.ai/docs/api-reference/limits) caps a free model at 20 requests a minute and a daily number of requests. A cap answers with HTTP 429; Week 3, Day 1 shows the difference between waiting out the minute cap and the daily one, on a stand-in that answers 429. |
+| **The OpenAI route** | Week 3, Day 1's last section moves the same request to OpenAI by changing the address and the key's name and nothing else, shown on a stand-in client. A request on that route goes to your OpenAI account, under OpenAI's prices and limits. |
 
 ## The three weeks
 
@@ -135,21 +135,21 @@ One account and one key reach many models through the request format OpenAI's AP
 | 3 | [Covenants 2: Baskets, Carve-Outs, and Two Vintages](week3_llms_and_covenants/day3_covenant_baskets/13_covenants_2_baskets_carve_outs_and_two_vintages.ipynb) | A covenant read as a prohibition, a ratio test, permissions and a carve-out, every dollar amount and grower basket of an indenture listed with a regular expression, three baskets of two indentures fifteen years apart drawn to scale on one US$ axis, two prompt sentences rechecked on four covenants, the 2006 indenture run through the same schema and checks with a written form of a number it needs, a rejected quote traced word by word, one comparable table, and a PDF page read as text and as an image with every row checked | Ready |
 | 4 | [RAG Over an Indenture](week3_llms_and_covenants/day4_rag_over_an_indenture/14_rag_over_an_indenture.ipynb) | Write ten questions and their answer keys first, retrieve five chunks of the Boyd indenture for each, replay cited answers, judge every number against the chunks sent, and see how often the search misses the answer and when sending the whole document is the better first try | Ready |
 | 4b | [Fine-Tuning With LoRA](week3_llms_and_covenants/day4b_fine_tuning_lora/14b_fine_tuning_with_lora.ipynb) | Build LoRA by hand, teach MiniLM a desk rule on your own computer, test it in new words and on its old job, see how little a few more wordings help, then save, swap and merge adapters | Ready |
-| 5 | [Course 7 Capstone](week3_llms_and_covenants/day5_capstone/course7_capstone.ipynb) | A covenant tool built on the 2021 indenture from its filed HTML, Article 4 mapped by title and one checked request per covenant set beside Day 12's table, every choice written down before a 2007 indenture no notebook had opened is read by code into a key, the tool run once on it with a check widened and the prompt left alone, a request for a ranking replayed alone and with a section, the fifteen requests priced, and where the tool fails drawn on a fishbone diagram | Ready |
+| 5 | [Course 7 Capstone](week3_llms_and_covenants/day5_capstone/course7_capstone.ipynb) | A covenant tool built on the 2021 indenture from its filed HTML, Article 4 mapped by title and one checked request per covenant set beside Day 2's table, every choice written down before a 2007 indenture no notebook had opened is read by code into a key, the tool run once on it with a check widened and the prompt left alone, a request for a ranking replayed alone and with a section, the fifteen requests priced, and where the tool fails drawn on a fishbone diagram | Ready |
 
 <!-- map:end -->
 
 RAG, retrieval-augmented generation, runs through the course in three places.
-Day 6 cuts an indenture into chunks and searches it by meaning with sentence embeddings.
-Day 14 builds RAG over an indenture: the questions and their answer keys written first, retrieval scored with no model, a prompt that must cite a chunk after each sentence, and a judge that checks each answer's numbers against the chunks it was sent, with what that judge cannot see said plainly.
+Week 2, Day 1 cuts an indenture into chunks and searches it by meaning with sentence embeddings.
+Week 3, Day 4 builds RAG over an indenture: the questions and their answer keys written first, retrieval scored with no model, a prompt that must cite a chunk after each sentence, and a judge that checks each answer's numbers against the chunks it was sent, with what that judge cannot see said plainly.
 The capstone's tool finds each covenant's section in an indenture it has never seen by its title, extracts the terms, and checks every value against that section's text.
 Course 10, Implementing RAG, takes the retrieval side further.
 
 ## The capstone
 
-Day 5 of week 3 is yours.
+Week 3, Day 5 is yours.
 A colleague on the desk asks for a tool that takes an indenture as filed on EDGAR and gives back its covenant terms in a table anyone can check: every number with its section and its quote, and a flag on anything the checks could not confirm.
-You build the tool on the 2021 indenture that Days 1 to 14 read, from its filed HTML: a loader, a map of Article 4 by section title, one request per covenant, and a checked table, set beside Day 12's.
+You build the tool on the 2021 indenture that every day before this one read, from its filed HTML: a loader, a map of Article 4 by section title, one request per covenant, and a checked table, set beside Week 3, Day 2's.
 
 Then you write down every choice before the new document is opened: Lamar Media Corp.'s 2007 indenture for its 6-5/8% Senior Subordinated Notes due 2015, Series C, which no earlier notebook opens.
 You read it by code into a key before any request, run the tool on it once, and set its table against that key, widening a check where the document needs it and leaving the prompt alone.
@@ -184,18 +184,18 @@ It is not a credit view on the notes or the issuer, and the tool's system prompt
 Exact versions are pinned in [`requirements.txt`](requirements.txt).
 The file pins only what this course's notebooks import; the series' `requirements.txt` at the top of the repo installs every course at once.
 The two Hugging Face models are loaded at pinned revisions, so a later upload to their pages cannot change a notebook's numbers.
-No framework and no vector database: retrieval over one indenture's 454 chunks is a matrix product on one numpy array, as Day 14 says.
+No framework and no vector database: retrieval over one indenture's 454 chunks is a matrix product on one numpy array, as Week 3, Day 4 says.
 
 | Data | Kind | Used in |
 |:---|:---|:---|
-| FOMC post-meeting statements, 226 from 2000-02-02 to 2026-09-16 | Real, public: Board of Governors of the Federal Reserve System, federalreserve.gov, public domain | Days 1, 2, 5, and 11 |
-| Boyd Gaming Corporation, indenture for the 4.750% Senior Notes due 2031, Exhibit 4.1 to the 8-K filed 2021-06-08, as filed, with its text, a PDF print and a picture of one page made by the course | Real, a public record on sec.gov, quoted for descriptive extraction only | Days 1, 2, 4, 6, 9, and 11 to 14, and the capstone |
-| Levi Strauss & Co., indenture for the 8-7/8% Senior Notes due 2016, Exhibit 4.1 to the 8-K filed 2006-03-17 | Real, a public record on sec.gov, quoted for descriptive extraction only | Day 13 |
+| FOMC post-meeting statements, 226 from 2000-02-02 to 2026-09-16 | Real, public: Board of Governors of the Federal Reserve System, federalreserve.gov, public domain | Week 1, Days 1, 2, and 5, and Week 3, Day 1 |
+| Boyd Gaming Corporation, indenture for the 4.750% Senior Notes due 2031, Exhibit 4.1 to the 8-K filed 2021-06-08, as filed, with its text, a PDF print and a picture of one page made by the course | Real, a public record on sec.gov, quoted for descriptive extraction only | Week 1, Days 1, 2, and 4; Week 2, Days 1 and 4; Week 3, Days 1 to 4; and the capstone |
+| Levi Strauss & Co., indenture for the 8-7/8% Senior Notes due 2016, Exhibit 4.1 to the 8-K filed 2006-03-17 | Real, a public record on sec.gov, quoted for descriptive extraction only | Week 3, Day 3 |
 | Lamar Media Corp., indenture for the 6-5/8% Senior Subordinated Notes due 2015, Series C, Exhibit 4.1 to the 8-K filed 2007-10-16 | Real, a public record on sec.gov, quoted for descriptive extraction only | The capstone only |
-| 8-K item sections: 5,126 sections of current reports filed 2019 to 2025, each labelled by the item its filer chose | Real, public records on sec.gov; a sample drawn by the course, the bodies cut at 300 words | Days 3, 4, 7, 9, and 10 |
-| Boyd Gaming Corporation's Form 10-K for fiscal 2025, as filed, and 99 Item 1A risk factors from the fiscal 2025 10-Ks of Boyd Gaming Corporation, Levi Strauss & Co., and Lamar Media Corp. | Real, public records on sec.gov | Days 8 and 9 |
-| GloVe 6B word vectors, a subset of 44,558 words at 100 numbers each | Real, public domain: Pennington, Socher, and Manning (2014), https://nlp.stanford.edu/projects/glove/, Public Domain Dedication and License v1.0 | Day 4 |
-| The two models' outputs on the 8-K sections, and the course's saved LLM responses (66 files) | The course's own, computed once by the course and committed under its MIT license | Days 7, 10, and 11 to 15 |
+| 8-K item sections: 5,126 sections of current reports filed 2019 to 2025, each labelled by the item its filer chose | Real, public records on sec.gov; a sample drawn by the course, the bodies cut at 300 words | Week 1, Days 3 and 4, and Week 2, Days 2, 4, and 5 |
+| Boyd Gaming Corporation's Form 10-K for fiscal 2025, as filed, and 99 Item 1A risk factors from the fiscal 2025 10-Ks of Boyd Gaming Corporation, Levi Strauss & Co., and Lamar Media Corp. | Real, public records on sec.gov | Week 2, Days 3 and 4 |
+| GloVe 6B word vectors, a subset of 44,558 words at 100 numbers each | Real, public domain: Pennington, Socher, and Manning (2014), https://nlp.stanford.edu/projects/glove/, Public Domain Dedication and License v1.0 | Week 1, Day 4 |
+| The two models' outputs on the 8-K sections, and the course's saved LLM responses (66 files) | The course's own, computed once by the course and committed under its MIT license | Week 2, Days 2 and 5, and Week 3 |
 
 The rare 8-K items are rare in the file by the course's sampling design, and the notebooks say so.
 Item 5.02 sections name officers and directors; they are counted by item only and no name is printed.
@@ -206,7 +206,7 @@ Sources, terms, and changes for every file are in [the data page](../data/README
 [Course 8 is Implementing Agentic AI](../course08_agentic_ai/README.md): three weeks from one tool request sent by hand to a desk of agents that writes a morning brief, with every number traced to the tool request that produced it and every request for a view refused.
 It reuses this course's first LLM request, replay, pydantic schemas, sentence embeddings, and the three indentures.
 
-For retrieval, [Course 10 is Implementing RAG](../course10_rag/README.md), and it follows Day 14 of this course directly: three weeks from five questions a model cannot answer about a 10-K to a question-answering tool over a folder of public filings, where every sentence names the document and page it came from.
+For retrieval, [Course 10 is Implementing RAG](../course10_rag/README.md), and it follows Week 3, Day 4 of this course directly: three weeks from five questions a model cannot answer about a 10-K to a question-answering tool over a folder of public filings, where every sentence names the document and page it came from.
 You can take it right after this course.
 
 ---
