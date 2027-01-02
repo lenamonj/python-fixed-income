@@ -1,6 +1,6 @@
 """Write data/course9_desk_snapshot.json: Course 8's capstone brief and three recorded answers, frozen as data.
 
-Course 9 (Deployment) serves this file on Days 8, 9, 10, 14 and the capstone. It is read from Course 8's capstone
+Course 9 (Deployment) serves this file on Week 2, Days 3 to 5, on Week 3, Day 4, and in the capstone. It is read from Course 8's capstone
 saved runs exactly as they stand at public commit f03b38e (each file read with `git show f03b38e:<path>`), so a later
 re-recording or prune of Course 8's folder never changes it. Nothing here sends a request, reads a key, or imports
 openai, agents or mcp: the saved runs are JSON files and are read as JSON.
