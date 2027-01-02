@@ -37,10 +37,10 @@ Five habits run through all of it.
 
 | Habit | What it means |
 |:---|:---|
-| **Closed rows stay closed** | Course 4's and Course 5's splits are rebuilt on screen, and a row an earlier course kept for its test is never scored. Every choice is made on stopping rows carved from the training rows or by five folds inside them, and the card file's validation accounts report once per chosen model. On the Treasury curve, Day 11 sets the held-out years, 2023-01-03 to 2026-10-02, before any network is fitted, and Day 14 opens them once. |
-| **The seed is the yardstick** | Day 4 measures how far a new seed alone moves a network. From then on a change is kept only when it beats the current model by more than that spread on the stopping rows. When two models are scored on the same held-out rows, the new one is kept only when the whole 95 percent interval of its paired gain sits above zero. The rule is written as a function before any change is scored. |
+| **Closed rows stay closed** | Course 4's and Course 5's splits are rebuilt on screen, and a row an earlier course kept for its test is never scored. Every choice is made on stopping rows carved from the training rows or by five folds inside them, and the card file's validation accounts report once per chosen model. On the Treasury curve, Week 3, Day 1 sets the held-out years, 2023-01-03 to 2026-10-02, before any network is fitted, and Week 3, Day 4 opens them once. |
+| **The seed is the yardstick** | Week 1, Day 4 measures how far a new seed alone moves a network. From then on a change is kept only when it beats the current model by more than that spread on the stopping rows. When two models are scored on the same held-out rows, the new one is kept only when the whole 95 percent interval of its paired gain sits above zero. The rule is written as a function before any change is scored. |
 | **Predict, then run** | Four or five times a notebook stops and asks you to write down a number or sketch a chart before the cell that answers it. The answer is never on the page before the question. |
-| **The same answer on every run** | One seed, `SEED = 42`, set again right before every network is built, and one thread for TensorFlow and the maths libraries, so a rerun prints the same digits. Every notebook was run on one thread and on every core and saved only when both printed the same digits. On Day 10 one fold of the Polish file can still come out one of two ways from run to run, and the notebook says so. |
+| **The same answer on every run** | One seed, `SEED = 42`, set again right before every network is built, and one thread for TensorFlow and the maths libraries, so a rerun prints the same digits. Every notebook was run on one thread and on every core and saved only when both printed the same digits. On Week 2, Day 5 one fold of the Polish file can still come out one of two ways from run to run, and the notebook says so. |
 | **Describe, never forecast** | Every output has a plain name, said once: the model's probability of default in this file, the model's score, a fitted spread, a fitted change. Case studies end with where the networks miss, not with a recommendation. |
 
 You need Course 5, or the same ground: train, validation, and test rows, five folds, thresholds from out-of-fold outputs, early stopping on stopping rows, class weights, bootstrap intervals, and LightGBM; and for week 3, Course 5B's development and held-out years and its walk-forward folds.
@@ -59,7 +59,7 @@ Course 6 runs in the same `.venv` as Courses 1 to 5C.
 |:---|:---|
 | **Install the course's packages** | With the course's `.venv` active, run the install line below. It adds TensorFlow, Keras and PyTorch to Course 5's libraries and changes none of the versions they share. TensorFlow is large: the download is about 350 MB and it takes about 1.5 GB once installed, so allow time and disk space. |
 | **If `import tensorflow` fails** | If the last line below stops with an `ImportError` or `OSError` about a DLL that could not be loaded, Windows is missing the Microsoft Visual C++ runtime, which TensorFlow's files rely on and pip does not install. Install the Microsoft Visual C++ Redistributable for x64, a free download from Microsoft, and run the line again. The course has not tested this on a machine without that runtime. |
-| **No GPU needed** | Every notebook runs on the CPU. TensorFlow has no GPU support on native Windows, and Day 1 says so. Colab offers a GPU runtime; Day 1 names the switch and no notebook needs it. |
+| **No GPU needed** | Every notebook runs on the CPU. TensorFlow has no GPU support on native Windows, and Week 1, Day 1 says so. Colab offers a GPU runtime; Week 1, Day 1 names the switch and no notebook needs it. |
 | **No API key** | This course needs no key and no account. Every dataset is in the repo. |
 | **Or use Colab** | Open any notebook in the [course map](#course-map) and click the **Open in Colab** badge. Colab's library versions can differ from the pins (its Keras is a little older), so a printed number may differ in its last digits. |
 
@@ -118,7 +118,7 @@ Every teaching day has a slider to move, with a still picture under it for where
 | Day | Notebook | You learn | Status |
 |:---:|:---|:---|:---:|
 | 1 | [Windows and Walk-Forward on the Yield Curve](week3_sequences_and_transformers/day1_windows_on_the_curve/11_windows_and_walk_forward_on_the_yield_curve.ipynb) | Set the held-out years before any fit, build 20-day windows of the 10 Yr's changes and prove none holds its own date, score zero change and the training mean on five walk-forward folds, walk a small network over them, then read its saliency, a levels refit and a Taylor diagram | Ready |
-| 2 | [Recurrent Networks: LSTM and GRU](week3_sequences_and_transformers/day2_lstm_and_gru/12_recurrent_networks_lstm_and_gru.ipynb) | Carry a recurrent step along a window by hand and match Keras, open the LSTM's four blocks and the GRU's gates and count each layer's weights, send one pulse through three hand-set units, walk SimpleRNN, LSTM and GRU over Day 11's five folds against zero change, then read how far their fitted changes move, which days they lean on, and a narrower and a wider GRU | Ready |
+| 2 | [Recurrent Networks: LSTM and GRU](week3_sequences_and_transformers/day2_lstm_and_gru/12_recurrent_networks_lstm_and_gru.ipynb) | Carry a recurrent step along a window by hand and match Keras, open the LSTM's four blocks and the GRU's gates and count each layer's weights, send one pulse through three hand-set units, walk SimpleRNN, LSTM and GRU over Day 1's five folds against zero change, then read how far their fitted changes move, which days they lean on, and a narrower and a wider GRU | Ready |
 | 3 | [One-Dimensional Convolutions and Many Tenors](week3_sequences_and_transformers/day3_convolutions/13_one_dimensional_convolutions_and_many_tenors.ipynb) | Slide a filter along a window by hand and match Keras's Conv1D, find the desk's 5-day average inside it, measure which waves a filter keeps, count outputs for width, padding, stride and pooling, walk convolutions on the 10 Yr and on all 11 tenors forward against zero change, read which days and tenors they lean on, and see why every window stops the day before its date | Ready |
 | 3a | [Networks That Read Pictures](week3_sequences_and_transformers/day3a_reading_pictures/13a_networks_that_read_pictures.ipynb) | Type a yield curve as a table of numbers, slide a filter over it by hand, train a small convolutional network beside a dense one on drawn curves, make more pictures from the ones you have, and teach it new shapes from a few examples | Ready |
 | 3b | [Build a Small Transformer](week3_sequences_and_transformers/day3b_transformer/13b_build_a_small_transformer.ipynb) | Work attention out by hand on four words, cover the future with a mask, lose the word order and get it back, then train a 10,635-weight language model on invented desk sentences and see where its two heads look | Ready |
@@ -131,7 +131,7 @@ Every teaching day has a slider to move, with a still picture under it for where
 
 ## The capstone
 
-Day 5 of week 3 is yours.
+Week 3, Day 5 is yours.
 The analyst from Course 5's capstone ranked the Taiwanese companies by their risk of bankruptcy and chose LightGBM.
 The PM now asks whether a neural network would rank them better, and with only 176 bankrupt companies among the 5,455 training rows, how sure anyone can be of the answer.
 
@@ -155,7 +155,7 @@ It is not a credit view on any company, and nothing you build is a rating, a cre
 | TensorFlow | Tensors, `tf.GradientTape`, and the engine Keras runs on | Week 1, Day 1 |
 | pandas, numpy, matplotlib, and seaborn | Tables, hand computations, and every chart | Week 1, Day 1 |
 | scikit-learn | The splits, scalers and transformers fitted on the fit rows only, the folds, the metrics, and logistic regression | Week 1, Day 1 |
-| statsmodels | Course 4's logistic regression on Days 1 and 7, and the autocorrelation of the 10 Yr's changes on Day 11 | Week 1, Day 1 |
+| statsmodels | Course 4's logistic regression on Week 1, Day 1 and Week 2, Day 2, and the autocorrelation of the 10 Yr's changes on Week 3, Day 1 | Week 1, Day 1 |
 | ipywidgets | The sliders | Week 1, Day 1 |
 | Keras | Nearly every network: dense, recurrent, and convolutional layers, losses, optimizers, schedules, and early stopping | Week 1, Day 2 |
 | PyTorch | Backpropagation checked against the hand version, and the small transformer | Week 1, Day 3b |
@@ -167,14 +167,14 @@ The file pins only what this course's notebooks import; the series' `requirement
 
 | Data | Kind | Used in |
 |:---|:---|:---|
-| Default of Credit Card Clients: 30,000 accounts in Taiwan in 2005 | Real, public: Yeh, I. (2009). Default of Credit Card Clients [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C55S3H. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Days 1 to 5, 7, and 8 |
-| The benchmark: 821 bonds of 150 issuers, with the rating scale | Synthetic: invented for this series, spreads generated by `tools/make_holdings.py` | Day 6 |
-| Polish Companies Bankruptcy, 5th year: 5,910 financial statements | Real, public: Tomczak, S. (2016). Polish Companies Bankruptcy [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5F600. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Days 9 and 10 |
-| Daily Treasury par yield curve rates, 2015-01-02 to 2026-10-02 | Real, public: U.S. Department of the Treasury, public domain | Days 11 to 14 |
+| Default of Credit Card Clients: 30,000 accounts in Taiwan in 2005 | Real, public: Yeh, I. (2009). Default of Credit Card Clients [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C55S3H. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Week 1 and Week 2, Days 2 and 3 |
+| The benchmark: 821 bonds of 150 issuers, with the rating scale | Synthetic: invented for this series, spreads generated by `tools/make_holdings.py` | Week 2, Day 1 |
+| Polish Companies Bankruptcy, 5th year: 5,910 financial statements | Real, public: Tomczak, S. (2016). Polish Companies Bankruptcy [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5F600. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Week 2, Days 4 and 5 |
+| Daily Treasury par yield curve rates, 2015-01-02 to 2026-10-02 | Real, public: U.S. Department of the Treasury, public domain | Week 3, Days 1 to 4 |
 | The UCI Taiwanese bankruptcy file: 6,819 rows of company financial ratios, 1999 to 2009 | Real, public: Taiwanese Bankruptcy Prediction [Dataset]. (2020). UCI Machine Learning Repository. https://doi.org/10.24432/C5004D. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | The capstone |
 
 Course 6 rebuilds Course 4's splits of the card, benchmark, and Polish files and Course 5's split of the Taiwanese file, and never scores a row an earlier course kept for its test.
-On the Treasury file it uses Course 5B's cut: the 2,001 rows from 2015 to 2022 are the development years, where every network is fitted, scored, and chosen on five walk-forward folds of 252 dates, and the 939 rows from 2023 on are the held-out years, opened once, on Day 14.
+On the Treasury file it uses Course 5B's cut: the 2,001 rows from 2015 to 2022 are the development years, where every network is fitted, scored, and chosen on five walk-forward folds of 252 dates, and the 939 rows from 2023 on are the held-out years, opened once, on Week 3, Day 4.
 The card accounts describe people, so the four columns about them (sex, education, marriage, age) are never model features and no output is grouped by them.
 Consumer credit in Taiwan in 2005 differs from US credit, and the Polish and Taiwanese companies are each one market and period; the notebooks that use them say so.
 Course 6 adds no data file.
