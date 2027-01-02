@@ -23,7 +23,7 @@ Last, you refuse a request for a view before anything is sent, price every reque
 
 **That is the course: an agent built from short functions you can read in one sitting, that runs no code, never leaves its folder, and describes only what its files hold.**
 
-Every request to the model was sent once by the course on 2026-10-12 and replays from the repo with no key, through the record-and-replay transport of Course 8's Day 1.
+Every request to the model was sent once by the course on 2026-10-12 and replays from the repo with no key, through the record-and-replay transport of Course 8's Week 1, Day 1.
 Every Hugging Face step was run once on the course's own account and is shown as a masked transcript, as in Course 9.
 The notebook runs top to bottom, offline, for free, and writes nothing outside a temporary folder.
 
@@ -53,7 +53,7 @@ The Bonus course runs in the same `.venv` as Courses 1 to 10.
 | **Nothing new to install** | Every library this notebook uses is already in Course 9's environment. If you installed Course 9, you are done. If not, run the install line below. |
 | **No key needed** | Every request replays the course's saved response, and no cell reads a key. |
 | **Your OpenAI key, to go live** | The notebook's section "Your Own Key, for Live Answers" gives the two lines that make a live client from `my_bondmath\.env` or from Colab's Secrets panel. A live answer can differ from the saved one, and each request is billed to your own account. |
-| **Your Hugging Face account** | The one from Course 9's Day 1, with its token in `my_bondmath\.env`. The Space is the last step, typed on your own machine, and nothing else in the notebook needs the account. |
+| **Your Hugging Face account** | The one from Course 9's Week 1, Day 1, with its token in `my_bondmath\.env`. The Space is the last step, typed on your own machine, and nothing else in the notebook needs the account. |
 | **Or use Colab** | Open the notebook in the [course map](#course-map) and click the **Open in Colab** badge. Colab's Gradio version can differ from the pin, so the chat page's parts may differ there. |
 
 ```powershell
