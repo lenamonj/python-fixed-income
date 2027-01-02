@@ -130,18 +130,30 @@ def expected_label(path: Path) -> str:
     return f"Week {week}, Day {day}."
 
 
-# the courses whose lessons name days the way the folders do; a course joins when its lessons are converted
-FOLDER_DAYS = ("course01_", "course01b_", "course02_", "course03_", "course04_")
+# lines whose days are not lessons: holidays, and the days of a 20-day window of yields in Course 6's convolution lesson
+NOT_LESSONS = r"\(data:[^)]*\)|(?:Labor|Veterans) Day \d+|Days \d+ to \d+(?=: \{| Alike| are nearly identical)"
 
 
-@pytest.mark.parametrize("path", [path for path in TEACHING if path.relative_to(REPO).parts[0].startswith(FOLDER_DAYS)], ids=ids)
+LESSONS = sorted(path for path in REPO.glob("course*/week*/day*/*.ipynb") if not path.stem.endswith("_solutions"))
+
+
+@pytest.mark.parametrize("path", LESSONS, ids=lambda path: f"{path.relative_to(REPO).parts[0]}-{path.stem}")
 def test_a_lesson_names_a_day_by_its_folder(path):
-    """Jeff, 2026-12-30: "Technically there is no course 4 day 7 but I see it in week 2 day 2". No week has a Day 6."""
+    """Jeff, 2026-12-30: "Technically there is no course 4 day 7 but I see it in week 2 day 2". No week has a Day 6,
+    and a day of another course names its week."""
     for file in (path, path.with_name(f"{path.stem}_solutions.ipynb")):
         text = "\n".join(cell.source for cell in nbformat.read(file, as_version=4).cells)
-        text = re.sub(r"\(data:[^)]*\)|(Labor|Veterans) Day \d+", "", text)
-        past = re.findall(r"\bDays? (?:\d+[a-c]?(?:, | and | to ))*(?:[6-9]|[1-9]\d)\b(?!\.\d)[^\n]{0,40}", text)
+        text = re.sub(NOT_LESSONS, "", text)
+        past = re.findall(r"\bDay(?:s (?:\d+[a-c]?(?:, | and | to ))*| )(?:[6-9]|[1-9]\d)\b(?!\.\d)[^\n]{0,40}", text)
         assert not past, f"{file.name}: {past}"
+        weekless = re.findall(r"\bCourse \d+[A-C]?(?:'s)?,? Days? [1-9][^\n]{0,40}", text)
+        assert not weekless, f"{file.name}: {weekless}"
+
+
+@pytest.mark.parametrize("page", sorted(REPO.glob("course*/README.md")), ids=lambda page: page.parent.name)
+def test_a_course_page_names_a_day_by_its_folder(page):
+    page = page.read_text(encoding="utf-8")
+    assert not re.findall(r"\bDays? (?:\d+[a-c]?(?:,? and |, | to ))*(?:[6-9]|1\d)\b[^\n]{0,40}", page)
 
 
 def title_cased(heading: str) -> bool:
