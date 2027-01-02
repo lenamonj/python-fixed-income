@@ -80,7 +80,7 @@ Every teaching day has a slider to move, with a still picture under it for where
 | 1 | Simulation and default | Run a seeded Monte Carlo and state its error; replay past days on the book and read VaR and expected shortfall, then backtest a rolling VaR; simulate correlated defaults and read the book's loss tail against the Vasicek formula; estimate survival curves with censoring; and fit Cox and discrete-time hazard models and score them walk-forward by study year |
 | 2 | Unusual data and drift | Screen trades, curve days, and bonds with robust rules, the Mahalanobis distance, isolation forest, and local outlier factor, scored on planted labels; measure drift with PSI beside the KS test and Jensen-Shannon; monitor a frozen credit model year by year with stated bands; and open the held-out years once in the capstone |
 
-Days are numbered through the course: Day 6 is week 2's first day, and the capstone is week 2's fifth.
+Day numbers start again each week, as the folders do, and the capstone is Week 2, Day 5.
 
 ## Course map
 
@@ -104,20 +104,20 @@ Days are numbered through the course: Day 6 is week 2's first day, and the capst
 | 1 | [Outliers: Robust Rules](week2_outliers_and_drift/day1_outliers/06_outliers_robust_rules.ipynb) | A month of trades measured against each bond's month-end price per year of duration, bad prints planted in a copy with their labels kept for scoring only, the z-score, the robust z-score from the median and the scaled MAD, and Tukey's fences, sensitivity and breakdown curves for each yardstick, four screens scored by precision and recall with the threshold on a slider and again over 200 plantings, and each trade scored on the 60 trades before it | Ready |
 | 2 | [Isolation Forest and Local Outlier Factor](week2_outliers_and_drift/day2_isolation_forest/07_isolation_forest_and_local_outlier_factor.ipynb) | Two curve days the same distance apart in bp measured again in the cloud's own units, a covariance matrix and its inverse with a chi-squared cutoff, classical and robust yardsticks on four tenors with the unusual days listed as history, field errors planted in a copy of the book, bonds isolated by random cuts by hand and by an isolation forest with its settings swept, local outlier factor read from a bond's neighbours, four screens scored on planted labels and on the untouched book, and contamination set without the labels | Ready |
 | 3 | [Population Stability and Drift](week2_outliers_and_drift/day3_population_drift/08_population_stability_and_drift.ipynb) | A reference and its decile bins fixed before the compared years are read, PSI built from shares, terms, and their sum and then as a function, the 10 Yr level set beside its daily change on P-P plots, the empty bin and its floor, the bin count and binning method swept, every quarter read against one reference beside the reference's own quarters, the cohort's entering firms measured input by input and entry year by entry year with a shift function showing where in each distribution the move sits, and PSI set beside the KS test and Jensen-Shannon on six pairs and two planted moves | Ready |
-| 4 | [Case Study: Monitoring a Credit Model](week2_outliers_and_drift/day4_case_model_monitoring/09_case_study_monitoring_a_credit_model.ipynb) | Day 5's hazard model frozen on study years 1 to 10 and watched over 11 to 14, with a clock of which checks run at a year's start and which at its end, the fitted chances summed against the counted defaults, AUC and counted over fitted year by year, each year's count set beside its Poisson range on a count ladder and beside a range for years that move together, the PSI of the score and each input on edges fixed on the reference, the stock of firm-years against the flow of new firms on diverging stacked bars, the robust rule on the inputs, `monitoring_report` with green, amber, and red bands run on every year, a case study of the firms entering after the freeze and of a copy with its ratings shuffled, traced on an alluvial, and the frozen model set beside one refitted each year | Ready |
+| 4 | [Case Study: Monitoring a Credit Model](week2_outliers_and_drift/day4_case_model_monitoring/09_case_study_monitoring_a_credit_model.ipynb) | Week 1, Day 5's hazard model frozen on study years 1 to 10 and watched over 11 to 14, with a clock of which checks run at a year's start and which at its end, the fitted chances summed against the counted defaults, AUC and counted over fitted year by year, each year's count set beside its Poisson range on a count ladder and beside a range for years that move together, the PSI of the score and each input on edges fixed on the reference, the stock of firm-years against the flow of new firms on diverging stacked bars, the robust rule on the inputs, `monitoring_report` with green, amber, and red bands run on every year, a case study of the firms entering after the freeze and of a copy with its ratings shuffled, traced on an alluvial, and the frozen model set beside one refitted each year | Ready |
 | 5 | [Course 5C Capstone](week2_outliers_and_drift/day5_capstone/course5c_capstone.ipynb) | A risk report on the synthetic book and cohort built on the development rows: the curve's quarters drawn as candlesticks against a decile ruler, the historical VaR replayed and backtested on a rolling window, the credit loss simulated on a quantile dot plot with its percentiles' spread across spawned runs, three hazard models walked forward and one chosen by a rule written first, which moves up to a larger model only when the interval of its gain clears zero, and frozen, a month of planted prints screened by two published rules, every choice and bin edge printed, then the held-out years opened once to score both VaRs and rank each day's loss in its window, the frozen model year by year on a count ladder and a status grid, the credit loss rerun at the counted default level, and drift in the curve and the cohort measured by PSI | Ready |
 
 <!-- map:end -->
 
 ## The capstone
 
-Day 5 of week 2 is yours: one risk report on the synthetic book, 200 bonds worth US$490.8m as of 2026-09-30, and on the synthetic cohort of firms.
-It has five pieces: the book's market risk (Day 2), its credit loss (Day 3), a hazard model (Day 5), a screen of September's trades with prints planted in a copy (Day 6), and drift (Day 8), read with Day 9's bands.
+Week 2, Day 5 is yours: one risk report on the synthetic book, 200 bonds worth US$490.8m as of 2026-09-30, and on the synthetic cohort of firms.
+It has five pieces: the book's market risk (Week 1, Day 2), its credit loss (Week 1, Day 3), a hazard model (Week 1, Day 5), a screen of September's trades with prints planted in a copy (Week 2, Day 1), and drift (Week 2, Day 3), read with Week 2, Day 4's bands.
 
 You make every choice on the development rows, 2015 to 2022 and study years 1 to 14: the VaR's levels and window, the default probabilities, the correlation, and the LGD draw, the hazard model by a rule written as a plain function, an interval on each candidate's AUC gain that redraws whole firms and whole years, the screen's two rules, the monitoring bands, and every PSI bin edge.
 All of them go into one dictionary that is printed before a held-out value is read.
 Then you open the held-out years once: the 939 curve days from 2023 on and study years 15 to 20.
-You score both VaRs there and rank each day's loss in its window, watch the frozen hazard model year by year with Day 9's report, rerun the credit loss at the counted default level, and measure drift in the curve and the cohort by PSI.
+You score both VaRs there and rank each day's loss in its window, watch the frozen hazard model year by year with Week 2, Day 4's report, rerun the credit loss at the counted default level, and measure drift in the curve and the cohort by PSI.
 
 | File | What it is |
 |:---|:---|
@@ -144,16 +144,16 @@ The file also pins a few libraries from Courses 5 and 5B that no notebook here i
 
 | Data | Kind | Used in |
 |:---|:---|:---|
-| The course's book of 200 bonds as of 2026-09-30, with the rating scale | Synthetic: invented issuers and CUSIPs | Days 1, 2, 3, 6, and 7, and the capstone |
-| Daily Treasury par yield curve rates, 2015-01-02 to 2026-10-02, 14 tenors | Real, public: U.S. Department of the Treasury, public domain | Days 2, 7, and 8, and the capstone |
-| 2,940 daily investment grade and high yield spreads in bp, one per date of the Treasury file | Synthetic: invented for Course 3 by its generator, not ICE, Moody's, or any index | Day 2 and the capstone |
-| The desk's 374 trades in September 2026 | Synthetic: invented trades and counterparties | Day 6 and the capstone |
-| 4,000 invented firms followed over 20 study years, 29,615 firm-years | Synthetic: ids only, no names, no calendar years, and no agency statistic | Days 3, 4, 5, 8, and 9, and the capstone |
+| The course's book of 200 bonds as of 2026-09-30, with the rating scale | Synthetic: invented issuers and CUSIPs | Week 1, Days 1 to 3; Week 2, Days 1 and 2; and the capstone |
+| Daily Treasury par yield curve rates, 2015-01-02 to 2026-10-02, 14 tenors | Real, public: U.S. Department of the Treasury, public domain | Week 1, Day 2; Week 2, Days 2 and 3; and the capstone |
+| 2,940 daily investment grade and high yield spreads in bp, one per date of the Treasury file | Synthetic: invented for Course 3 by its generator, not ICE, Moody's, or any index | Week 1, Day 2 and the capstone |
+| The desk's 374 trades in September 2026 | Synthetic: invented trades and counterparties | Week 2, Day 1 and the capstone |
+| 4,000 invented firms followed over 20 study years, 29,615 firm-years | Synthetic: ids only, no names, no calendar years, and no agency statistic | Week 1, Days 3 to 5; Week 2, Days 3 and 4; and the capstone |
 
 The curve and the spreads are cut at 2022-12-30.
 The 2,001 rows from 2015 to 2022 are the development years, where every VaR is replayed and backtested on a rolling 500-day window, and the 939 rows from 2023 on are the held-out years, opened once, in the capstone.
-The cohort is cut by study year on Day 3, before any default rate is counted: years 1 to 14 are development and years 15 to 20 are held out, opened once, in the capstone.
-Day 6's bad prints, Day 7's field errors, Day 9's shuffled ratings, and the capstone's planted month are made in a copy by a seeded generator inside the notebook, and the notebook says so; the labels only score, and nothing planted is written to disk.
+The cohort is cut by study year on Week 1, Day 3, before any default rate is counted: years 1 to 14 are development and years 15 to 20 are held out, opened once, in the capstone.
+Week 2, Day 1's bad prints, Week 2, Day 2's field errors, Week 2, Day 4's shuffled ratings, and the capstone's planted month are made in a copy by a seeded generator inside the notebook, and the notebook says so; the labels only score, and nothing planted is written to disk.
 The cohort file, `course5c_cohort.csv`, is the one file Course 5C adds.
 Its generator and the shift planted in it from study year 11 are described on [the data page](../data/README.md), with the sources and terms for every file.
 
