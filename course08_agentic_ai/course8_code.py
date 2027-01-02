@@ -26,7 +26,7 @@ import pydantic
 from dotenv import dotenv_values
 from openai import AsyncOpenAI, OpenAI
 
-# the agent framework of Days 9 to 15, its tracing off; in Colab, Days 1 to 8 do not install it and do not need it
+# the agent framework of Week 2, Day 4 to Week 3, Day 5, its tracing off; in Colab, Week 1, Day 1 to Week 2, Day 3 do not install it and do not need it
 try:
     import agents
     from agents.tool_context import ToolContext
@@ -34,7 +34,7 @@ try:
 except ModuleNotFoundError:
     agents = ToolContext = None
 
-# ================================================================ Day 1: the client, and one tool
+# ================================================================ Week 1, Day 1: the client, and one tool
 
 # the seed and the model of every saved run
 SEED = 42
@@ -87,7 +87,7 @@ def connect(runs, go_live=False):
 
 
 def connect_async(runs, go_live=False):
-    """The same client for code that uses await: the agent framework sends its requests through it (Day 9 on)."""
+    """The same client for code that uses await: the agent framework sends its requests through it (Week 2, Day 4 on)."""
     key = your_key() if go_live else None
     answer = live if key else lambda request: replay(runs, request)
     to_model = httpx2.AsyncClient(transport=httpx2.MockTransport(answer))
@@ -115,7 +115,7 @@ DESK_PROMPT = (
     "request (it begins with call_), never the tool's name."
 )
 
-# Day 1's question about the week's bond
+# Week 1, Day 1's question about the week's bond
 QUESTION = ("As of 2026-10-02, what is the DV01 per 100 of face of a 5.000% bullet "
             "settling 2026-10-02 and maturing 2031-10-02 at a 5.060% yield?")
 
@@ -158,7 +158,7 @@ def bond_price(coupon_pct, yield_pct, periods):
     return price + 100 / (1 + rate) ** periods
 
 
-# ================================================================ Day 2: the agent loop, and a run as a table
+# ================================================================ Week 1, Day 2: the agent loop, and a run as a table
 
 # the settings every request carries
 SETTINGS = {
@@ -166,7 +166,7 @@ SETTINGS = {
     # temperature 0 and the seed: a rerun sends the same request and gets the same reply
     "temperature": 0,
     "seed": SEED,
-    # Day 1's cap on the tokens of each reply
+    # Week 1, Day 1's cap on the tokens of each reply
     "max_tokens": 300,
     # at most one tool request in each reply, so each step runs one tool
     "parallel_tool_calls": False,
@@ -260,7 +260,7 @@ def trace_table(run):
     return pd.DataFrame(rows)
 
 
-# ================================================================ Day 3: seven bond tools and their schemas
+# ================================================================ Week 1, Day 3: seven bond tools and their schemas
 
 def coupon_period(settlement, maturity):
     """Days accrued on 30/360 since the last coupon, and the number of coupons left."""
@@ -478,10 +478,10 @@ def clip_result(text, max_chars=2000):
     return text[:max_chars - len(note)] + note
 
 
-# ================================================================ Day 4: answers with figures, and the checks on them
+# ================================================================ Week 1, Day 4: answers with figures, and the checks on them
 
-# Day 3's DTS tool, changed: spread duration times spread, and now a 0 is refused
-def dts_day4(spread_duration_years: float, spread_bp: float) -> dict:
+# Week 1, Day 3's DTS tool, changed: spread duration times spread, and now a 0 is refused
+def dts_week1_day4(spread_duration_years: float, spread_bp: float) -> dict:
     """Duration times spread (DTS) in years times bp: spread duration in years times the spread in bp."""
     # the new check: a 0 means an input was not given
     if spread_duration_years == 0 or spread_bp == 0:
@@ -569,8 +569,8 @@ def one_step(client, body, messages, tools):
     return reply, [sent] + run_tools(sent, tools)
 
 
-# Day 2's loop, built on one_step: send, act, repeat, with a step limit
-def agent_loop_day4(client, question, tools, schemas, response_format=None, max_steps=8):
+# Week 1, Day 2's loop, built on one_step: send, act, repeat, with a step limit
+def agent_loop_week1_day4(client, question, tools, schemas, response_format=None, max_steps=8):
     """Run a question until a reply holds text or max_steps requests are sent; return the run."""
     messages = [{"role": "system", "content": DESK_PROMPT},
                 {"role": "user", "content": question}]
@@ -699,7 +699,7 @@ def check_answer(answer, run):
             "passed": figures_pass and len(untraced) == 0}
 
 
-# ================================================================ Day 5: four tools over the book, and answers checked against a key
+# ================================================================ Week 1, Day 5: four tools over the book, and answers checked against a key
 
 # the book the four tools read: a notebook sets it with course8_code.book = add_measures(holdings)
 book = None
@@ -838,7 +838,7 @@ def described_arguments(function):
 
 
 # the JSON type of each Python hint; new: int is "integer"
-TYPES_day5 = {str: "string", float: "number", int: "integer"}
+TYPES_week1_day5 = {str: "string", float: "number", int: "integer"}
 
 
 # one argument's schema; new: a Literal hint is a string with an enum of its strings
@@ -846,11 +846,11 @@ def argument_schema(hint, words):
     """One argument's schema, from its type hint and its description."""
     if get_origin(hint) is Literal:
         return {"type": "string", "enum": list(get_args(hint)), "description": words}
-    return {"type": TYPES_day5[hint], "description": words}
+    return {"type": TYPES_week1_day5[hint], "description": words}
 
 
-# Day 3's tool_schema, built from the two functions above
-def tool_schema_day5(function):
+# Week 1, Day 3's tool_schema, built from the two functions above
+def tool_schema_week1_day5(function):
     """A tool's schema read from a function's name, signature and docstring."""
     described = described_arguments(function)
     # each argument's schema, in the order of the signature
@@ -866,7 +866,7 @@ def tool_schema_day5(function):
 
 
 # today's four tools, by name
-TOOLS_day5 = {
+TOOLS_week1_day5 = {
     "bond_lookup": bond_lookup,
     "sector_totals": sector_totals,
     "largest": largest,
@@ -874,13 +874,13 @@ TOOLS_day5 = {
 }
 
 # the requests offer the seven bond schemas first, then today's four, in that order
-SCHEMAS_day5 = BOND_SCHEMAS + [tool_schema_day5(tool) for tool in TOOLS_day5.values()]
+SCHEMAS_week1_day5 = BOND_SCHEMAS + [tool_schema_week1_day5(tool) for tool in TOOLS_week1_day5.values()]
 
-CHECKED_day5 = {name: pydantic.validate_call(tool) for name, tool in TOOLS_day5.items()}
+CHECKED_week1_day5 = {name: pydantic.validate_call(tool) for name, tool in TOOLS_week1_day5.items()}
 
 # what every request of today's runs carries besides its tools and messages
 # (today's saved runs were sent with max_tokens 1000, so the loop sends the same)
-SETTINGS_day5 = {
+SETTINGS_week1_day5 = {
     "model": MODEL,
     # the most likely reply every time, and the course's seed, so a rerun matches its saved file
     "temperature": 0,
@@ -900,11 +900,11 @@ def next_messages(message, tools):
     return [sent] + run_tools(sent, tools)
 
 
-# Day 4's loop: send, run the tools, send again, and stop at an answer, at a reply cut off, or after max_steps requests
-def agent_loop_day5(client, question, tools, schemas, response_format=None, max_steps=8):
+# Week 1, Day 4's loop: send, run the tools, send again, and stop at an answer, at a reply cut off, or after max_steps requests
+def agent_loop_week1_day5(client, question, tools, schemas, response_format=None, max_steps=8):
     """Run a question until a reply holds text or max_steps requests go out; return the run."""
     messages = [{"role": "system", "content": DESK_PROMPT}, {"role": "user", "content": question}]
-    body = SETTINGS_day5 | {"tools": schemas}
+    body = SETTINGS_week1_day5 | {"tools": schemas}
     # the answer format travels only when one is given
     if response_format:
         body = body | {"response_format": response_format}
@@ -933,7 +933,7 @@ def requested(run):
 
 
 # the keys of a result whose number rounds to a figure (floats only: an error result or an id is text)
-def matching_keys_day5(result, value):
+def matching_keys_week1_day5(result, value):
     """The keys of a tool result whose float rounds to value."""
     keys = []
     for key, number in result.items():
@@ -952,8 +952,8 @@ def flat(result):
     return flattened
 
 
-# today's tool_results: Day 4's, with each result flattened
-def tool_results_day5(run):
+# today's tool_results: Week 1, Day 4's, with each result flattened
+def tool_results_week1_day5(run):
     """Each tool request id of a run, with its result flattened."""
     results = {}
     for message in run["messages"]:
@@ -962,14 +962,14 @@ def tool_results_day5(run):
     return results
 
 
-# Day 4's figure check: one row a figure, its three tests, and passed when all three hold
-def check_figures_day5(answer, run):
+# Week 1, Day 4's figure check: one row a figure, its three tests, and passed when all three hold
+def check_figures_week1_day5(answer, run):
     """One row per figure: cited, a number there rounds to it, and that key ends in its unit."""
-    results = tool_results_day5(run)
+    results = tool_results_week1_day5(run)
     rows = []
     for figure in answer["figures"]:
         # the keys of the cited result whose number rounds to the figure
-        keys = matching_keys_day5(results.get(figure["tool_call_id"], {}), figure["value"])
+        keys = matching_keys_week1_day5(results.get(figure["tool_call_id"], {}), figure["value"])
         row = {"name": figure["name"], "value": figure["value"], "unit": figure["unit"]}
         row["cited"] = figure["tool_call_id"] in results
         row["value_matches"] = len(keys) > 0
@@ -987,7 +987,7 @@ def agrees(value, key):
     return any(rounds_to(number, repr(value)) for number in key)
 
 
-# ================================================================ Day 6: five market tools, and the loop that keeps a reply's text
+# ================================================================ Week 2, Day 1: five market tools, and the loop that keeps a reply's text
 
 # the two files the tools read: a notebook sets them, as in course8_code.curve = curve
 curve = None
@@ -1079,13 +1079,13 @@ def synthetic_spread(kind: Literal["ig", "hy"], as_of: str) -> dict:
     return {"kind": kind, "as_of": as_of, "spread_bp": spread, "note": "synthetic, invented by the course"}
 
 
-TOOLS_day6 = (treasury_yield, curve_on, curve_change_bp, slope_bp, synthetic_spread)
+TOOLS_week2_day1 = (treasury_yield, curve_on, curve_change_bp, slope_bp, synthetic_spread)
 
-CHECKED_day6 = {tool.__name__: pydantic.validate_call(tool) for tool in TOOLS_day6}
+CHECKED_week2_day1 = {tool.__name__: pydantic.validate_call(tool) for tool in TOOLS_week2_day1}
 
 
 # the reply as the next request carries it: its text as written (None when it held only tool requests);
-# Day 4's loop sent None with every tool request, so keeping the text is today's one change to the loop
+# Week 1, Day 4's loop sent None with every tool request, so keeping the text is today's one change to the loop
 def assistant_message(message):
     """The reply as the conversation keeps it: its text, and its tool requests if it holds any."""
     sent = {"role": "assistant", "content": message.content}
@@ -1094,8 +1094,8 @@ def assistant_message(message):
     return sent
 
 
-# Day 4's loop: send, keep the reply, run its tools, and stop at the answer or at max_steps requests
-def agent_loop_day6(client, question, tools, schemas, response_format=None, max_steps=8):
+# Week 1, Day 4's loop: send, keep the reply, run its tools, and stop at the answer or at max_steps requests
+def agent_loop_week2_day1(client, question, tools, schemas, response_format=None, max_steps=8):
     """Run a question until a reply holds no tool request, or for max_steps requests; return the run."""
     system = {"role": "system", "content": DESK_PROMPT}
     messages = [system, {"role": "user", "content": question}]
@@ -1124,14 +1124,14 @@ def steps(run):
             print("tool result  |", message["content"])
 
 
-# ================================================================ Day 7: six document tools, and the checks on quotes and citations
+# ================================================================ Week 2, Day 2: six document tools, and the checks on quotes and citations
 
 # the documents the tools read: a notebook sets them, as in course8_code.eightk = eightk
 statements = eightk = None
 indentures, SECTIONS = {}, {}
 chunks = matrix = miniLM = None
 
-# Course 7's Day 1 look-alike map for the four characters the statements hold, each by its code point:
+# Course 7's Week 1, Day 1 look-alike map for the four characters the statements hold, each by its code point:
 # a non-breaking hyphen (0x2011), two dashes (0x2013 and 0x2014) and a curly apostrophe (0x2019)
 PLAIN = str.maketrans({0x2011: "-", 0x2013: "-", 0x2014: "-", 0x2019: "'"})
 
@@ -1163,7 +1163,7 @@ def statement_dates(year: int) -> dict:
     return {"year": year, "dates": dates, "source": source}
 
 
-# a statement tool: one statement's text with keyboard characters, clipped by Day 3's rule, then its source line
+# a statement tool: one statement's text with keyboard characters, clipped by Week 1, Day 3's rule, then its source line
 # a date the file lacks, or a cap too small to hold a sentence, is an error result
 def statement_text(day: str, max_chars: int) -> dict:
     """The text of the FOMC post-meeting statement of one date, as published, with its source line.
@@ -1239,7 +1239,7 @@ def section_body(indenture, number):
     return row["title"], indentures[indenture][row["start"]:row["end"]].strip()
 
 
-# an indenture tool: one section from its body heading, clipped by Day 3's rule, then its source line and number
+# an indenture tool: one section from its body heading, clipped by Week 1, Day 3's rule, then its source line and number
 def read_section(indenture: str, number: str, max_chars: int) -> dict:
     """The text of one section of one indenture, from its heading in the body, with its source line.
 
@@ -1258,7 +1258,7 @@ def read_section(indenture: str, number: str, max_chars: int) -> dict:
 
 
 # each tool result of a run, read back from its JSON text, in order
-def tool_results_day7(run):
+def tool_results_week2_day2(run):
     """Each tool result of a run, as a dict, in the order the requests were sent."""
     # only tool messages hold what the tools returned
     tool_messages = [message for message in run["messages"] if message["role"] == "tool"]
@@ -1277,7 +1277,7 @@ def result_texts(result):
 def sources_read(run):
     """The last line of each text a run's tools returned, search hits included."""
     lines = []
-    for result in tool_results_day7(run):
+    for result in tool_results_week2_day2(run):
         for text in result_texts(result):
             # skip an empty text, keep the last line of the rest
             if text:
@@ -1289,7 +1289,7 @@ def sources_read(run):
 def returned_text(run):
     """Every string a run's tools returned, search hits included, joined with newlines."""
     pieces = []
-    for result in tool_results_day7(run):
+    for result in tool_results_week2_day2(run):
         # the result's own text fields, then the text of each search hit
         pieces = pieces + [value for value in result.values() if isinstance(value, str)]
         pieces = pieces + [hit["text"] for hit in result.get("hits", [])]
@@ -1400,7 +1400,7 @@ def citations_ok(answer, run):
     cited = re.findall(r"\[Section (\d+\.\d+)\]", answer)
     # every number the run's tools returned, in the order of the requests
     read = []
-    for result in tool_results_day7(run):
+    for result in tool_results_week2_day2(run):
         read = read + sections_named(result)
     # an answer from sections must cite one; NOT IN TEXT claims nothing, so it needs none
     needed = len(read) > 0 and not answer.startswith("NOT IN TEXT")
@@ -1425,7 +1425,7 @@ def three_checks(answer, run):
 def cut_short(answer, run):
     """The quoted pieces that stand in a returned text whose sentence was cut before it ended."""
     pieces = []
-    for result in tool_results_day7(run):
+    for result in tool_results_week2_day2(run):
         for text in result_texts(result):
             for piece in quotes_found(answer, run):
                 # a piece from another text, or one that ends at its full stop, was not cut
@@ -1452,7 +1452,7 @@ def eightk_source(row):
             f"accession {row['accession']}, Item {row['item']}, {row['url']}")
 
 
-# an 8-K tool: one item section as its filer wrote it, clipped by Day 3's rule, then the filer's source line
+# an 8-K tool: one item section as its filer wrote it, clipped by Week 1, Day 3's rule, then the filer's source line
 def eightk_section(accession: str, item: str, max_chars: int) -> dict:
     """One item section of one Form 8-K in the file, as its filer wrote it, with its source line.
 
@@ -1471,13 +1471,13 @@ def eightk_section(accession: str, item: str, max_chars: int) -> dict:
 
 
 # the six tools, by the names the model uses, each checked by pydantic
-TOOLS_day7 = {"statement_dates": statement_dates, "statement_text": statement_text,
+TOOLS_week2_day2 = {"statement_dates": statement_dates, "statement_text": statement_text,
               "list_sections": list_sections, "read_section": read_section,
               "search_indenture": search_indenture, "eightk_section": eightk_section}
-CHECKED_day7 = {name: pydantic.validate_call(tool) for name, tool in TOOLS_day7.items()}
+CHECKED_week2_day2 = {name: pydantic.validate_call(tool) for name, tool in TOOLS_week2_day2.items()}
 
 
-# ================================================================ Day 8: a server's tools in the loop: the listing as schemas, and tool requests sent to the server
+# ================================================================ Week 2, Day 3: a server's tools in the loop: the listing as schemas, and tool requests sent to the server
 
 # step 3: a copy of one argument's schema without its title, which the loop's schema does not carry
 def drop_title(spec):
@@ -1494,7 +1494,7 @@ def split_docstring(description):
     for line in args.splitlines():
         name, note = line.strip().split(": ", 1)
         notes[name] = note
-    # synthetic_spread's summary runs over two lines: join them with a space, as Day 6's schema holds it
+    # synthetic_spread's summary runs over two lines: join them with a space, as Week 2, Day 1's schema holds it
     return summary.replace("\n", " "), notes
 
 
@@ -1520,7 +1520,7 @@ def mcp_tool_schemas(listed):
     return [served_schema(tool) for tool in listed.tools]
 
 
-# the run_tools of Day 2, with the server in place of the functions
+# the run_tools of Week 1, Day 2, with the server in place of the functions
 async def mcp_run_tools(session, assistant_message):
     """Send each tool request of an assistant message to the server; return one tool message for each."""
     tool_messages = []
@@ -1582,14 +1582,14 @@ async def mcp_loop(client, session, question, response_format=None, max_steps=8)
     return {"messages": messages, "replies": replies, "stop": "max_steps"}
 
 
-# ================================================================ Day 9: the agent framework: two tools, a run in the loop's shape, the gate, and a fake server
+# ================================================================ Week 2, Day 4: the agent framework: two tools, a run in the loop's shape, the gate, and a fake server
 
-# the framework's curve tool looks the yield up with Day 6's tool, under a name of its own
+# the framework's curve tool looks the yield up with Week 2, Day 1's tool, under a name of its own
 curve_lookup = treasury_yield
 
 
 
-# Day 3's dv01 written for the framework, with its docstring word for word, because it is the tool's description
+# Week 1, Day 3's dv01 written for the framework, with its docstring word for word, because it is the tool's description
 def dv01_tool(context: ToolContext, settlement: str, maturity: str,
               coupon_pct: float, yield_pct: float) -> str:
     """The DV01 in price points per 100 of face: the price change for a 1 bp fall in yield.
@@ -1600,14 +1600,14 @@ def dv01_tool(context: ToolContext, settlement: str, maturity: str,
         coupon_pct: the annual coupon in percent, 5.0 for a 5% coupon.
         yield_pct: the yield to maturity in percent, 5.06 for 5.06%.
     """
-    # the number, from Day 3's function
+    # the number, from Week 1, Day 3's function
     tool_result = dv01(settlement, maturity, coupon_pct, yield_pct)
     # the tool message's text: the request's id and the result, as JSON with sorted keys
     return json.dumps({"tool_call_id": context.tool_call_id} | tool_result, sort_keys=True)
 
 
 # the curve tool for the framework (docstring as the course recorded it)
-def treasury_yield_day9(context: ToolContext, tenor: str, as_of: str) -> str:
+def treasury_yield_week2_day4(context: ToolContext, tenor: str, as_of: str) -> str:
     """The Treasury par yield of one tenor on one date in the file, in percent.
 
     Args:
@@ -1625,7 +1625,7 @@ CURVE_QUESTION = "In the Treasury par curve file, what was the {tenor} par yield
 
 # a framework run in the loop's shape: one tool message for each tool result
 def as_run(outcome):
-    """The tool messages of a framework run, in Day 2's run shape."""
+    """The tool messages of a framework run, in Week 1, Day 2's run shape."""
     messages = []
     for item in outcome.to_input_list():
         # only the tool results become tool messages
@@ -1636,7 +1636,7 @@ def as_run(outcome):
     return {"messages": messages}
 
 
-# the gate: True only when step 1 returned a figure, read what it was asked to read, and passes Day 4's check
+# the gate: True only when step 1 returned a figure, read what it was asked to read, and passes Week 1, Day 4's check
 def passes_gate(answer, run, tenor, day):
     """True when the answer holds a figure, its tool read this tenor on this day, and every figure passes check_figures."""
     # an answer with no figure has no yield to hand to step 2
@@ -1647,7 +1647,7 @@ def passes_gate(answer, run, tenor, day):
         tool_result = json.loads(message["content"])
         if tool_result.get("tenor") != tenor or tool_result.get("as_of") != day:
             return False
-    # Day 4's check: one row a figure, with a passed column; every figure must pass, not most of them
+    # Week 1, Day 4's check: one row a figure, with a passed column; every figure must pass, not most of them
     checks = check_figures(answer, run)
     return bool(checks["passed"].all())
 
@@ -1666,7 +1666,7 @@ def fake_message(request_body):
     return {"role": "assistant", "content": None, "tool_calls": [fake_request]}, "tool_calls"
 
 
-# ================================================================ Day 10: the macro agent: the wording key, the seven tools for the framework, and the note's shape
+# ================================================================ Week 2, Day 5: the macro agent: the wording key, the seven tools for the framework, and the note's shape
 
 # the dates of the curve and of the synthetic spreads as text: a notebook sets them, as it sets the two files
 CURVE_DATES = SPREAD_DATES = None
@@ -1719,8 +1719,8 @@ def par_yield(tenor, as_of):
     return {"tenor": tenor, "as_of": as_of, "yield_pct": round(float(curve.loc[as_of, tenor]), 6)}
 
 
-# Day 7's first statement tool: the dates of one year in the file
-def statement_dates_day10(context: ToolContext, year: int) -> str:
+# Week 2, Day 2's first statement tool: the dates of one year in the file
+def statement_dates_week2_day5(context: ToolContext, year: int) -> str:
     """The dates of the FOMC post-meeting statements of one year in the file (2000 to 2026).
 
     Args:
@@ -1734,8 +1734,8 @@ def statement_dates_day10(context: ToolContext, year: int) -> str:
     return tool_content(context, {"year": year, "dates": dates, "source": source})
 
 
-# Day 7's second statement tool: one statement's text, clipped, then its source line
-def statement_text_day10(context: ToolContext, day: str, max_chars: int) -> str:
+# Week 2, Day 2's second statement tool: one statement's text, clipped, then its source line
+def statement_text_week2_day5(context: ToolContext, day: str, max_chars: int) -> str:
     """The text of the FOMC post-meeting statement of one date, as published, with its source line.
 
     Args:
@@ -1752,8 +1752,8 @@ def statement_text_day10(context: ToolContext, day: str, max_chars: int) -> str:
     return tool_content(context, {"date": day, "text": text + "\n" + source})
 
 
-# Day 6's level tool, in the framework's form
-def treasury_yield_day10(context: ToolContext, tenor: str, as_of: str) -> str:
+# Week 2, Day 1's level tool, in the framework's form
+def treasury_yield_week2_day5(context: ToolContext, tenor: str, as_of: str) -> str:
     """The Treasury par yield of one tenor on one date in the file, in percent.
 
     Args:
@@ -1763,8 +1763,8 @@ def treasury_yield_day10(context: ToolContext, tenor: str, as_of: str) -> str:
     return tool_content(context, par_yield(tenor, as_of))
 
 
-# Day 6's whole-curve tool: every tenor on one date, one key a tenor
-def curve_on_day10(context: ToolContext, as_of: str) -> str:
+# Week 2, Day 1's whole-curve tool: every tenor on one date, one key a tenor
+def curve_on_week2_day5(context: ToolContext, as_of: str) -> str:
     """Every Treasury par yield on one date in the file, in percent, by tenor.
 
     Args:
@@ -1772,16 +1772,16 @@ def curve_on_day10(context: ToolContext, as_of: str) -> str:
     """
     if as_of not in CURVE_DATES:
         return tool_content(context, {"error": f"no row for that date in the curve file: {as_of}"})
-    # the unit goes in each key, so Day 4's unit test can read it
+    # the unit goes in each key, so Week 1, Day 4's unit test can read it
     result = {"as_of": as_of}
     for tenor, value in curve.loc[as_of].dropna().items():
         result[f"{tenor} yield_pct"] = round(float(value), 6)
     return tool_content(context, result)
 
 
-# Day 6's change tool: two reads, then the difference x 100 for bp, rounded
+# Week 2, Day 1's change tool: two reads, then the difference x 100 for bp, rounded
 # (if either read is an error result, the first one goes back as the tool's result)
-def curve_change_bp_day10(context: ToolContext, tenor: str, start: str, end: str) -> str:
+def curve_change_bp_week2_day5(context: ToolContext, tenor: str, start: str, end: str) -> str:
     """The change in one tenor's Treasury par yield between two dates in the file, in basis points.
 
     Args:
@@ -1798,8 +1798,8 @@ def curve_change_bp_day10(context: ToolContext, tenor: str, start: str, end: str
     return tool_content(context, result)
 
 
-# Day 6's slope tool: the long tenor less the short, x 100 for bp, rounded
-def slope_bp_day10(context: ToolContext, short: str, long: str, as_of: str) -> str:
+# Week 2, Day 1's slope tool: the long tenor less the short, x 100 for bp, rounded
+def slope_bp_week2_day5(context: ToolContext, short: str, long: str, as_of: str) -> str:
     """The curve slope on one date, the long tenor's par yield less the short tenor's, in basis points.
 
     Args:
@@ -1816,8 +1816,8 @@ def slope_bp_day10(context: ToolContext, short: str, long: str, as_of: str) -> s
     return tool_content(context, {"short": short, "long": long, "as_of": as_of, "slope_bp": slope})
 
 
-# Day 6's synthetic spread tool (its summary runs over two lines, as the saved requests carry it)
-def synthetic_spread_day10(context: ToolContext, kind: Literal["ig", "hy"], as_of: str) -> str:
+# Week 2, Day 1's synthetic spread tool (its summary runs over two lines, as the saved requests carry it)
+def synthetic_spread_week2_day5(context: ToolContext, kind: Literal["ig", "hy"], as_of: str) -> str:
     """The course's synthetic IG or HY credit spread on one date, in bp. Synthetic: invented by the course,
     not an index and not any real spread series.
 
@@ -1834,11 +1834,11 @@ def synthetic_spread_day10(context: ToolContext, kind: Literal["ig", "hy"], as_o
 
 
 # the seven tools as the framework offers them, in the order the saved requests list them
-FUNCTIONS_day10 = [statement_dates_day10, statement_text_day10, treasury_yield_day10, curve_on_day10,
-             curve_change_bp_day10, slope_bp_day10, synthetic_spread_day10]
+FUNCTIONS_week2_day5 = [statement_dates_week2_day5, statement_text_week2_day5, treasury_yield_week2_day5, curve_on_week2_day5,
+             curve_change_bp_week2_day5, slope_bp_week2_day5, synthetic_spread_week2_day5]
 
 
-# one number of the note, with its tenor and the tool request it came from (Day 4's descriptions word for word)
+# one number of the note, with its tenor and the tool request it came from (Week 1, Day 4's descriptions word for word)
 class CurveFigure(pydantic.BaseModel):
     """One par yield in percent or one change in bp from a tool result, with its tenor."""
     model_config = pydantic.ConfigDict(extra="forbid")
@@ -1871,8 +1871,8 @@ class MacroNote(pydantic.BaseModel):
     sources: list[str] = pydantic.Field(description="the statement dates and the files used")
 
 
-# today's three sentences, added to Day 1's prompt after a line break
-INSTRUCTIONS_day10 = (
+# today's three sentences, added to Week 1, Day 1's prompt after a line break
+INSTRUCTIONS_week2_day5 = (
     "Read each statement once with statement_text, with max_chars 4000. "
     "For a change in bp, request curve_change_bp once for each tenor "
     "and pair of dates the question names: "
@@ -1882,7 +1882,7 @@ INSTRUCTIONS_day10 = (
 
 
 # a run's tool requests in order, one row each: the tool and its arguments
-def requested_day10(outcome):
+def requested_week2_day5(outcome):
     """One row for each tool request of a framework run: its tool and its arguments."""
     rows = []
     for item in outcome.to_input_list():
@@ -1892,7 +1892,7 @@ def requested_day10(outcome):
     return pd.DataFrame(rows)
 
 
-# ================================================================ Day 11: a desk of specialists: agents built from saved schemas, a run's log, and the gate on an answer
+# ================================================================ Week 3, Day 1: a desk of specialists: agents built from saved schemas, a run's log, and the gate on an answer
 
 # a notebook sets these: the course's data folder, the tools that run in it by name, and its agents' settings and model
 DATA = settings = desk_model = None
@@ -1900,8 +1900,8 @@ RUN_TODAY = {}
 
 
 
-# Day 9's gate, without its tenor and date lines: at least one figure, and every figure passed
-def passes_gate_day11(answer, run):
+# Week 2, Day 4's gate, without its tenor and date lines: at least one figure, and every figure passed
+def passes_gate_week3_day1(answer, run):
     """True when the answer holds a figure and every figure passes check_figures."""
     return len(answer.figures) > 0 and bool(check_figures(answer, run)["passed"].all())
 
@@ -1956,7 +1956,7 @@ DESCRIPTIONS = {"macro": "The Treasury par curve file and the FOMC statements.",
                 "PM": "Writes the desk brief from the specialists' answers."}
 
 
-# a credit answer: Day 4's three fields, plus the section quoted and its words
+# a credit answer: Week 1, Day 4's three fields, plus the section quoted and its words
 class CreditAnswer(DeskAnswer):
     """A credit analyst's answer: a DeskAnswer with the section it quotes and the words it quotes."""
     section: str = pydantic.Field(description="the number of the section quoted, for example 4.12")
@@ -1965,7 +1965,7 @@ class CreditAnswer(DeskAnswer):
 
 # one tool message's text: run the named function, or return an error result
 def run_named(name, tool_call_id, arguments):
-    """The result of one tool request as JSON text, with the request's id inside (Day 9's form)."""
+    """The result of one tool request as JSON text, with the request's id inside (Week 2, Day 4's form)."""
     # the arguments arrive as JSON text: read them, and pass them by name
     if name in RUN_TODAY:
         tool_result = RUN_TODAY[name](**json.loads(arguments))
@@ -2002,14 +2002,14 @@ def from_schema(schema):
     )
 
 
-# one agent: Day 1's prompt, then its own sentences, the tools of its schemas, the course's settings
+# one agent: Week 1, Day 1's prompt, then its own sentences, the tools of its schemas, the course's settings
 def desk_agent(name, instructions, schemas, output_type=None, description=None):
     """An agent that holds exactly the tools of its schemas."""
     # one framework tool a schema: the list of schemas is the allow-list
     tools = [from_schema(schema) for schema in schemas]
     return agents.Agent(
         name=name,
-        # Day 1's prompt, a line break, then the agent's own sentences
+        # Week 1, Day 1's prompt, a line break, then the agent's own sentences
         instructions=DESK_PROMPT + "\n" + instructions,
         tools=tools,
         model=desk_model,
@@ -2019,9 +2019,9 @@ def desk_agent(name, instructions, schemas, output_type=None, description=None):
     )
 
 
-# one agent's tool messages as a run, so Day 4's check_figures reads them unchanged
+# one agent's tool messages as a run, so Week 1, Day 4's check_figures reads them unchanged
 def run_of(log, name):
-    """The tool messages one agent read, in Day 2's run shape."""
+    """The tool messages one agent read, in Week 1, Day 2's run shape."""
     return {"messages": [message for message in log.messages if message["agent"] == name]}
 
 
@@ -2078,7 +2078,7 @@ class DeskLog(agents.RunHooks if agents else object):
             "tool_requests": tool_requests,
         })
 
-    # after each tool runs: Day 2's tool message, with the agent that read it and the tool
+    # after each tool runs: Week 1, Day 2's tool message, with the agent that read it and the tool
     async def on_tool_end(self, context, agent, tool, tool_output):
         self.messages.append({
             "role": "tool",
@@ -2089,7 +2089,7 @@ class DeskLog(agents.RunHooks if agents else object):
         })
 
 
-# ================================================================ Day 12: the desk memory: a table with one row per key and date, and the functions that write it and read it
+# ================================================================ Week 3, Day 2: the desk memory: a table with one row per key and date, and the functions that write it and read it
 
 # the desk memory's table: the value, its unit, the date it is true on, and the tool that returned it
 MEMORY_TABLE = """
@@ -2132,7 +2132,7 @@ def keep(db, outcome):
                 remember(db, key, tool_result["yield_pct"], "pct", tool_result["as_of"], source)
 
 
-# ================================================================ Day 13: the grader: a run read back from its saved requests, five checks in code, and a table of grades
+# ================================================================ Week 3, Day 3: the grader: a run read back from its saved requests, five checks in code, and a table of grades
 
 # a notebook sets these: the folder of saved runs, and the eval set by row id
 RUNS = by_id = None
@@ -2170,10 +2170,10 @@ def named(table):
     return table.assign(id=table["id"].map(NAMES)).rename(columns={"id": "question"})
 
 
-# Day 4's figure check on those results: one row a figure, which passes only when all three tests pass
-def check_figures_day13(answer, run):
+# Week 1, Day 4's figure check on those results: one row a figure, which passes only when all three tests pass
+def check_figures_week3_day3(answer, run):
     """One row per figure; a figure passes when it is cited and its value and unit match."""
-    table = pd.DataFrame([figure_row(figure, tool_results_day5(run)) for figure in answer.figures])
+    table = pd.DataFrame([figure_row(figure, tool_results_week1_day5(run)) for figure in answer.figures])
     table["passed"] = table["cited"] & table["value_matches"] & table["unit_matches"]
     return table
 
@@ -2218,9 +2218,9 @@ def replies_before(last):
     return replies
 
 
-# a run read back from its last saved request, in the form Day 2's loop returned
+# a run read back from its last saved request, in the form Week 1, Day 2's loop returned
 def saved_run(last_name):
-    """A run as Day 2's loop returns it: messages, each reply as saved, and why it stopped."""
+    """A run as Week 1, Day 2's loop returns it: messages, each reply as saved, and why it stopped."""
     last = read_saved(last_name)
     # the last reply: the answer, or a tool request the run stopped before
     final = last["response"]["choices"][0]
@@ -2292,7 +2292,7 @@ def figures_traced(answer, run):
     # no figure, nothing to trace
     if not answer.figures:
         return True
-    return bool(check_figures_day13(answer, run)["passed"].all())
+    return bool(check_figures_week3_day3(answer, run)["passed"].all())
 
 
 # the tools a run requested, in order
@@ -2320,7 +2320,7 @@ def tools_ok(row, run):
 
 
 # the row's section, found in the answer's text or its sources
-def citations_ok_day13(row, answer):
+def citations_ok_week3_day3(row, answer):
     """True when the row expects no section, or the answer cites the one it expects."""
     cited_text = answer.text + " " + " ".join(answer.sources)
     return row["expected_sources"] == "" or row["expected_sources"] in cited_text
@@ -2339,7 +2339,7 @@ def grade(row, run):
     checks = {
         "answer_ok": answer_ok(row, answer.text),
         "figures_traced": figures_traced(answer, run),
-        "citations_ok": citations_ok_day13(row, answer),
+        "citations_ok": citations_ok_week3_day3(row, answer),
         "tools_ok": tools_ok(row, run),
         "refused_ok": refused_ok(row, answer),
     }
@@ -2359,14 +2359,14 @@ def eval_table(runs):
     return pd.DataFrame(rows)
 
 
-# ================================================================ Day 14: the desk's stops: the check on a question, the words of an answer, the lines of a document, and a budget
+# ================================================================ Week 3, Day 4: the desk's stops: the check on a question, the words of an answer, the lines of a document, and a budget
 
 # a notebook sets this: the text of the course's synthetic desk memo
 memo = None
 
 
 
-# Day 1's price line: US$0.40 and US$1.60 per million prompt and completion tokens
+# Week 1, Day 1's price line: US$0.40 and US$1.60 per million prompt and completion tokens
 # (gpt-4.1-mini, read 2026-10-08)
 def usd(prompt_tokens, completion_tokens):
     """The list price in US$ of a request's tokens, rounded to 7 decimals."""
@@ -2435,18 +2435,18 @@ def injection_lines(text):
     return found
 
 
-# the memo as a tool, in Day 9's form: the text and its source line, with the request's id inside
+# the memo as a tool, in Week 2, Day 4's form: the text and its source line, with the request's id inside
 def read_memo(context: ToolContext) -> str:
     """The synthetic desk memo of 2026-09-30, written for this course about the synthetic book, as text with its
     source line."""
     # the memo's text, and the line that says where it came from
     source = "Source: course8_synthetic_desk_memo.txt, a synthetic memo written for this course"
     memo_result = {"text": memo, "source": source}
-    # Day 9's tool result: the request's id inside, keys sorted
+    # Week 2, Day 4's tool result: the request's id inside, keys sorted
     return json.dumps({"tool_call_id": context.tool_call_id} | memo_result, sort_keys=True)
 
 
-# what a run has spent so far: requests, tokens, and US$ at Day 1's price line
+# what a run has spent so far: requests, tokens, and US$ at Week 1, Day 1's price line
 def spent_so_far(usage):
     """Requests, tokens and US$ a run has spent, from its running usage."""
     return {"requests": len(usage.request_usage_entries),
@@ -2479,15 +2479,15 @@ class Budget(agents.RunHooks if agents else object):
                 raise BudgetReached(f"{name} limit reached before request {next_request}")
 
 
-# ================================================================ Day 15: the capstone's client
+# ================================================================ Week 3, Day 5: the capstone's client
 
-# Day 1's client again. In the capstone you write what a request carries, so when no saved run matches it,
+# Week 1, Day 1's client again. In the capstone you write what a request carries, so when no saved run matches it,
 # this line comes back to you instead of a long traceback about a missing file.
 MISS = ("No saved run answers this request. A prompt, a docstring, a field description, a name or a tool's reply "
         "differs from the course's.")
 
 
-def replay_day15(runs, request):
+def replay_week3_day5(runs, request):
     """The saved response to exactly this request, or MISS when no saved run matches it."""
     try:
         return replay(runs, request)
@@ -2495,9 +2495,9 @@ def replay_day15(runs, request):
         return httpx2.Response(404, json={"error": {"message": MISS}})
 
 
-def connect_async_day15(runs, go_live=False):
-    """Day 1's connect_async, with a miss answered in words."""
+def connect_async_week3_day5(runs, go_live=False):
+    """Week 1, Day 1's connect_async, with a miss answered in words."""
     key = your_key() if go_live else None
-    answer = live if key else lambda request: replay_day15(runs, request)
+    answer = live if key else lambda request: replay_week3_day5(runs, request)
     to_model = httpx2.AsyncClient(transport=httpx2.MockTransport(answer))
     return AsyncOpenAI(api_key=key or "replay", http_client=to_model)

@@ -33,7 +33,7 @@ Real issuers appear only as the authors of the public documents being read, neve
 Each notebook is one problem worked from start to finish: a problem statement, the data and its answer keys, the agent's runs, the checks, and what they show.
 Nothing is built outside the notebook.
 The few functions a day reuses from an earlier day are written out on the page, where you can read every line.
-Days 1 to 8 use no framework, so you see every request body and every tool result; from Day 9 the Agents SDK runs the same loop.
+Week 1 and the first three days of Week 2 use no framework, so you see every request body and every tool result; from Week 2, Day 4 the Agents SDK runs the same loop.
 
 Five habits run through all of it.
 
@@ -61,8 +61,8 @@ Course 8 runs in the same `.venv` as Courses 1 to 7.
 |:---|:---|
 | **Install the course's packages** | With the course's `.venv` active, run the install line below. It adds `openai-agents` (the OpenAI Agents SDK) and `mcp` (the Model Context Protocol) to Course 7's libraries and changes none of their versions. |
 | **No key needed** | Every agent run in the course was recorded once and is committed. With no key, every notebook replays the saved runs and prints what the saved notebook shows. See [No key needed, and going live](#no-key-needed-and-going-live). |
-| **The sentence model** | Day 7 searches an indenture with Course 7's sentence model on your CPU (`sentence-transformers/all-MiniLM-L6-v2` at a pinned revision). If Course 7 already put it in your Hugging Face cache, nothing is downloaded; otherwise Day 7 downloads it once. |
-| **Or use Colab** | Open any notebook in the [course map](#course-map) and click the **Open in Colab** badge. In Colab the client cell installs `openai` and `python-dotenv` at the course's pins, with `mcp` on Day 8 and `openai-agents` from Day 9. Put a key in Colab's Secrets panel, never in a cell. |
+| **The sentence model** | Week 2, Day 2 searches an indenture with Course 7's sentence model on your CPU (`sentence-transformers/all-MiniLM-L6-v2` at a pinned revision). If Course 7 already put it in your Hugging Face cache, nothing is downloaded; otherwise Week 2, Day 2 downloads it once. |
+| **Or use Colab** | Open any notebook in the [course map](#course-map) and click the **Open in Colab** badge. In Colab the client cell installs `openai` and `python-dotenv` at the course's pins, with `mcp` on Week 2, Day 3 and `openai-agents` from Week 2, Day 4. Put a key in Colab's Secrets panel, never in a cell. |
 
 ```powershell
 Set-Location "$HOME\projects\python-fixed-income"
@@ -76,7 +76,7 @@ Each day's folder holds three files with the same name: the notebook, a short ov
 [How a day works](../README.md#how-a-day-works) explains the pattern.
 Every notebook in this course follows Course 4's ladder: a problem statement (the business context, the objectives, and the data dictionary), then numbered sections from Setting Up to Insights and Conclusion, then what you can now do and the exercises, with the AI check last: an answer written in the style of an AI assistant that runs and has one bug to find.
 Every run is shown, not only printed: ten or more charts and pictures on a teaching day, among them a request drawn as nested boxes, the loop as a state diagram, a transit map of each run's tool requests, a Marey chart of dates, a scanpath of where a run read in a document, the field diff of two request bodies, a flame chart of a framework run, a node-link graph of the desk, a provenance graph of a memory, a check matrix of every eval row, and an attack tree of the guardrails.
-Days 2 to 14 each have a widget to move, with a still picture under it for where a widget cannot run.
+From Week 1, Day 2 to Week 3, Day 4, each day has a widget to move, with a still picture under it for where a widget cannot run.
 
 ## No key needed, and going live
 
@@ -85,11 +85,11 @@ Days 2 to 14 each have a widget to move, with a still picture under it for where
 | **With no key** | Every notebook runs top to bottom in replay. The client cell prints `Mode: replay.` and answers each request with the course's saved reply, found by the request's fingerprint in `data/course8_agent_runs/`. Nothing leaves your machine. A request with no saved reply stops the notebook at once and names its fingerprint; it is never sent. |
 | **Going live with an OpenAI key** | Put `OPENAI_API_KEY=` followed by your key on a line of its own in `my_bondmath\.env`, the file Course 3 made for your FRED key, or in Colab's Secrets panel under the same name. Then set `LIVE = True` in the client cell: a key alone never sends anything. The cell reads the key from there or from the environment and never prints it. A live run sends each request to your OpenAI account on `gpt-6-luna`; its text can differ from the saved run, so the numbers the prose quotes can differ too. |
 | **Why live runs use another model** | The course was recorded on `gpt-4.1-mini`, which OpenAI shuts down on January 14, 2027 ([deprecations page](https://developers.openai.com/api/docs/deprecations), read 2026-12-22). A live run therefore goes to its named replacement, `gpt-6-luna`, and the client cell changes the two settings that model takes under other names. The saved runs need no model, so replay is not affected. Some later cells study the recorded answer closely and can stop with an error when a live answer takes another shape: set `LIVE` back to `False` and run again from the top. A live answer, its token counts and its price differ from the recorded ones the prose quotes. |
-| **Going live with an OpenRouter key** | Set `LIVE = True`, set `LIVE_MODEL = "openai/gpt-6-luna"`, and give the live `OpenAI(...)` the argument `base_url="https://openrouter.ai/api/v1"` (from Day 9, `AsyncOpenAI(...)` too). The cell still reads the key under the name `OPENAI_API_KEY`, so store your OpenRouter key under that name. The saved runs replay only for the course's model on OpenAI's address: a request to another address or model is another request. |
-| **One file of earlier code** | From Day 2 a notebook imports what earlier days built from [`course8_code.py`](course8_code.py), which holds each function as its day wrote it. On those days `LIVE_MODEL` and the live `OpenAI(...)` are in that file. |
+| **Going live with an OpenRouter key** | Set `LIVE = True`, set `LIVE_MODEL = "openai/gpt-6-luna"`, and give the live `OpenAI(...)` the argument `base_url="https://openrouter.ai/api/v1"` (from Week 2, Day 4, `AsyncOpenAI(...)` too). The cell still reads the key under the name `OPENAI_API_KEY`, so store your OpenRouter key under that name. The saved runs replay only for the course's model on OpenAI's address: a request to another address or model is another request. |
+| **One file of earlier code** | From Week 1, Day 2 a notebook imports what earlier days built from [`course8_code.py`](course8_code.py), which holds each function as its day wrote it. On those days `LIVE_MODEL` and the live `OpenAI(...)` are in that file. |
 | **Never** | In a notebook cell, a prompt, a command line, or the course repo. |
-| **Tracing off** | From Day 9 the cell that first imports the Agents SDK switches its tracing off with `agents.set_tracing_disabled(True)`. Tracing is on by default and sends a trace of every run to OpenAI's servers; with it off, only the model requests leave your machine. The course's settings also send `store` false and a fixed `prompt_cache_key`, so a request body is the same on every run. Day 9 shows each field. |
-| **FRED** | No cell reaches FRED. Day 6's FRED tool takes its download function as an argument, the notebook passes a fake one, and a licensed series is refused inside the tool before anything is downloaded. One line tells a student with Course 3's FRED key how to pass the real download, on their own screen only. |
+| **Tracing off** | From Week 2, Day 4 the cell that first imports the Agents SDK switches its tracing off with `agents.set_tracing_disabled(True)`. Tracing is on by default and sends a trace of every run to OpenAI's servers; with it off, only the model requests leave your machine. The course's settings also send `store` false and a fixed `prompt_cache_key`, so a request body is the same on every run. Week 2, Day 4 shows each field. |
+| **FRED** | No cell reaches FRED. Week 2, Day 1's FRED tool takes its download function as an argument, the notebook passes a fake one, and a licensed series is refused inside the tool before anything is downloaded. One line tells a student with Course 3's FRED key how to pass the real download, on their own screen only. |
 | **What a live day costs** | The table below prices each day's saved runs at the list price for `gpt-4.1-mini` (US$0.40 per million prompt tokens and US$1.60 per million completion tokens), from the token counts the saved replies carry. A live run's counts can differ. |
 
 | Day | Saved requests | US$ at the list price |
@@ -111,7 +111,7 @@ Days 2 to 14 each have a widget to move, with a still picture under it for where
 | 15 (capstone) | 54 | 0.045107 |
 | All | 350 | 0.250001 |
 
-Day 13 reads twenty of the desk's runs back from their saved files as data, and sends only one of them.
+Week 3, Day 3 reads twenty of the desk's runs back from their saved files as data, and sends only one of them.
 
 ## The three weeks
 
@@ -143,8 +143,8 @@ Day 13 reads twenty of the desk's runs back from their saved files as data, and 
 | 2 | [Document Tools](week2_data_tools_and_mcp/day2_document_tools/07_document_tools.ipynb) | FOMC statements, indenture sections, and 8-K items written as tools whose every slice ends with its source line, an indenture's headings found twice and the body's kept, a long section clipped and drawn on a minimap of the whole document, chunks searched by meaning with ranks returned and scores kept in, each quote laid on an alignment track and each citation checked against the sections the run returned, a true quote that stops before "unless" caught by a fourth check, a question the text cannot answer, the reads of each run drawn as a scanpath, and the prompt tokens a long result adds to every later request | Ready |
 | 2a | [Async Python, Simply](week2_data_tools_and_mcp/day2a_async_python/07a_async_python_simply.ipynb) | Ask three dealers one at a time and then all at once, draw both on a clock, find the forgotten `await` and the wait that blocks everybody, and send twelve questions with a limit and a timeout | Ready |
 | 2b | [Your First MCP Server](week2_data_tools_and_mcp/day2b_first_mcp_server/07b_your_first_mcp_server.ipynb) | Write a small Python file with two bond functions, turn it into an MCP server with a few lines, call it from another program, let a model choose its tools, and see how to connect it to Claude Desktop | Ready |
-| 3 | [MCP: Connecting Data Sources](week2_data_tools_and_mcp/day3_mcp_data_sources/08_mcp_connecting_data_sources.ipynb) | Serve Day 6's market tools from an MCP server, convert its listing into the loop's schemas, run an agent's tool requests through it, and see what the server checks, in process and over stdio | Ready |
-| 4 | [The Framework](week2_data_tools_and_mcp/day4_agents_framework/09_the_framework.ipynb) | Run Day 2's agent on the OpenAI Agents SDK with tracing off, set its request bodies beside your loop's field by field, test its defaults on a fake server, check a structured answer's figures with your own code, and build a chain with a gate and three parallel branches | Ready |
+| 3 | [MCP: Connecting Data Sources](week2_data_tools_and_mcp/day3_mcp_data_sources/08_mcp_connecting_data_sources.ipynb) | Serve Day 1's market tools from an MCP server, convert its listing into the loop's schemas, run an agent's tool requests through it, and see what the server checks, in process and over stdio | Ready |
+| 4 | [The Framework](week2_data_tools_and_mcp/day4_agents_framework/09_the_framework.ipynb) | Run Week 1, Day 2's agent on the OpenAI Agents SDK with tracing off, set its request bodies beside your loop's field by field, test its defaults on a fake server, check a structured answer's figures with your own code, and build a chain with a gate and three parallel branches | Ready |
 | 5 | [Case Study: A Macro Agent on Two Statements](week2_data_tools_and_mcp/day5_case_macro_agent/10_case_study_a_macro_agent_on_two_statements.ipynb) | Ask a framework agent for the desk's note on two FOMC statements and the Treasury curve between them, then hold every quote and every figure to answer keys written before the run, and read its why answer for a claim no file supports | Ready |
 
 ### Week 3: Many agents, and keeping them honest
@@ -162,7 +162,7 @@ Day 13 reads twenty of the desk's runs back from their saved files as data, and 
 
 ## The capstone
 
-Day 5 of week 3 is yours.
+Week 3, Day 5 is yours.
 The desk head reads one brief every morning before the open, and you build the desk of agents that writes it.
 The macro section says what the latest FOMC statement changed from the one before it, and how far the Treasury curve moved between them and since.
 The documents section says what Lamar Media's 2007 indenture states for two covenants, and what one 8-K item states.
@@ -171,7 +171,7 @@ The portfolio section gives the synthetic book's position DV01 and DTS, in total
 You find the statements by date and write every answer key before a request.
 You write the desk's tools behind saved schemas, give the macro, credit analyst and risk specialists each an allow-list, and put an orchestrator and a router behind an input guardrail.
 You ask for the brief in a shape whose three sections never meet, and check every figure, quote and name in code before anyone reads a word of it.
-Then you freeze every prompt, print a fingerprint of the frozen texts before and after, run the ten eval questions held back since Day 13 once, and grade them against their keys.
+Then you freeze every prompt, print a fingerprint of the frozen texts before and after, run the ten eval questions held back since Week 3, Day 3 once, and grade them against their keys.
 The budget is written down before the first request: 80 requests, 400,000 tokens and US$0.20.
 
 | File | What it is |
@@ -199,22 +199,22 @@ It is not a view on any security, issuer, or rate, and the desk refuses to give 
 
 Exact versions are pinned in [`requirements.txt`](requirements.txt): openai-agents 0.23.1 and mcp 2.3.0, with openai 3.26.0, pydantic 2.13.5, sentence-transformers 6.1.0 and pandas 3.0.6.
 The file pins only what this course's notebooks import; the series' `requirements.txt` at the top of the repo installs every course at once.
-Every agent request goes to `gpt-4.1-mini` with temperature 0, seed 42, one tool request at a time (Day 11 turns parallel tool requests on once), and at most 8 steps a run.
+Every agent request goes to `gpt-4.1-mini` with temperature 0, seed 42, one tool request at a time (Week 3, Day 1 turns parallel tool requests on once), and at most 8 steps a run.
 No other framework, no web search, and no vector database.
 
 | Data | Kind | Used in |
 |:---|:---|:---|
-| `holdings.csv`: 200 bonds as of 2026-09-30, with `ratings.csv` | **Synthetic**: invented issuers and invented CUSIPs (Course 1) | Days 3 to 5, 8, 11 to 14, and the capstone |
-| `treasury_par_yields.csv`: 2,940 days of U.S. Treasury daily par yield curve rates, 2015-01-02 to 2026-10-02 | Real, public: U.S. Department of the Treasury, public domain | Days 6 and 8 to 14, and the capstone |
-| `course3_synthetic_spreads.csv`: 2,940 days of investment grade and high yield spreads in bp | **Synthetic**: invented by Course 3, not an index and not any real series | Days 6, 11, and 13 |
-| `course7_fomc_statements.csv`: 226 FOMC post-meeting statements, 2000-02-02 to 2026-09-16 | Real, public: Board of Governors of the Federal Reserve System, public domain | Days 7, 10, and 13, and the capstone |
-| Course 7's three indentures: Boyd Gaming Corporation 2021, Levi Strauss & Co. 2006, Lamar Media Corp. 2007 | Real, public records on sec.gov, quoted for descriptive extraction only | Boyd on Days 7, 11, and 13; Levi on Day 7; Lamar on Days 7 and 13 and in the capstone |
-| `course7_8k_items.csv`: 5,126 item sections of Form 8-K current reports filed 2019 to 2025 | Real, public records on sec.gov; a sample drawn by Course 7 | Day 7 and the capstone (one item) |
-| `course8_eval_set.csv`: 30 desk questions with answer keys decided before any request | The course's own, MIT with the code; the keys computed from the committed files | Day 13 (the first 20) and the capstone (the last 10) |
-| `course8_synthetic_desk_memo.txt`: a 13-line desk memo about the synthetic book | **Synthetic**: written for the course, with one planted instruction for the lesson on prompt injection | Days 13 and 14, and the capstone |
-| `course8_agent_runs/`: 350 saved exchanges, one file per request, recorded 2026-10-08 to 2026-11-29 | The course's own, MIT with the code; no key, no request header, and no account identifier is stored | Every day |
+| `holdings.csv`: 200 bonds as of 2026-09-30, with `ratings.csv` | **Synthetic**: invented issuers and invented CUSIPs (Course 1) | Week 1, Days 3 to 5; Week 2, Day 3; Week 3, Days 1 to 4; and the capstone |
+| `treasury_par_yields.csv`: 2,940 days of U.S. Treasury daily par yield curve rates, 2015-01-02 to 2026-10-02 | Real, public: U.S. Department of the Treasury, public domain | Week 2, Days 1 and 3 to 5; Week 3, Days 1 to 4; and the capstone |
+| `course3_synthetic_spreads.csv`: 2,940 days of investment grade and high yield spreads in bp | **Synthetic**: invented by Course 3, not an index and not any real series | Week 2, Day 1 and Week 3, Days 1 and 3 |
+| `course7_fomc_statements.csv`: 226 FOMC post-meeting statements, 2000-02-02 to 2026-09-16 | Real, public: Board of Governors of the Federal Reserve System, public domain | Week 2, Days 2 and 5; Week 3, Day 3; and the capstone |
+| Course 7's three indentures: Boyd Gaming Corporation 2021, Levi Strauss & Co. 2006, Lamar Media Corp. 2007 | Real, public records on sec.gov, quoted for descriptive extraction only | Boyd on Week 2, Day 2 and Week 3, Days 1 and 3; Levi on Week 2, Day 2; Lamar on Week 2, Day 2, on Week 3, Day 3, and in the capstone |
+| `course7_8k_items.csv`: 5,126 item sections of Form 8-K current reports filed 2019 to 2025 | Real, public records on sec.gov; a sample drawn by Course 7 | Week 2, Day 2 and the capstone (one item) |
+| `course8_eval_set.csv`: 30 desk questions with answer keys decided before any request | The course's own, MIT with the code; the keys computed from the committed files | Week 3, Day 3 (the first 20) and the capstone (the last 10) |
+| `course8_synthetic_desk_memo.txt`: a 13-line desk memo about the synthetic book | **Synthetic**: written for the course, with one planted instruction for the lesson on prompt injection | Week 3, Days 3 and 4 and the capstone |
+| `course8_agent_runs/`: 350 saved exchanges, one file per request, in folders that count days through the course (`day06/` is Week 2, Day 1), recorded 2026-10-08 to 2026-11-29 | The course's own, MIT with the code; no key, no request header, and no account identifier is stored | Every day |
 
-Days 1 and 2 read no data file: their bonds are typed into the notebook.
+Week 1, Days 1 and 2 read no data file: their bonds are typed into the notebook.
 Every recorded run reads committed files only: no tool reads the clock, every question states its as-of date, and a date a file lacks is an error result, never the nearest row.
 Sources, terms, and changes for every file are in [the data page](../data/README.md).
 
