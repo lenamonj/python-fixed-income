@@ -2,7 +2,7 @@
 data/course10_prompts.json.
 
 Course 10's notebooks replay saved requests (data/course10_rag_runs/) whose user messages quote chunks byte for byte,
-so every notebook after Day 3 reads its chunks from these tables instead of re-running the chunker, and every
+so every notebook after Week 1, Day 3 reads its chunks from these tables instead of re-running the chunker, and every
 notebook after the day that teaches a prompt reads that prompt from the JSON. The tables are made exactly as
 tools/make_course10_embeddings.py made the chunks it embedded (its chunk_sets, with the reference ragkit of
 tools/course10_reference.py, from the committed documents), so they belong to the committed embeddings:
@@ -17,8 +17,8 @@ unless the SHA-256 of a table's texts joined by "\\n" equals the chunk_text_sha2
 from that set (data/course10_embeddings/<set>_<model>.json), and its row count their chunk count.
 
 course10_prompts.json keeps, in this key order: system_prompt (Course 7's, the first system message of every request),
-citation_rule (Day 5's), citation_rule_without_not_in_corpus (Day 5's exercise: the rule with its NOT IN CORPUS
-sentence removed), prompt_only_rule (Day 1's), grounded_prompt and relevant_prompt (Day 12's two judges),
+citation_rule (Week 1, Day 5's), citation_rule_without_not_in_corpus (Week 1, Day 5's exercise: the rule with its NOT IN CORPUS
+sentence removed), prompt_only_rule (Week 1, Day 1's), grounded_prompt and relevant_prompt (Week 3, Day 2's two judges),
 verdict_format (the judges' response_format). The tool refuses to write unless each string is a system message, and
 verdict_format the response_format, of at least one saved request.
 

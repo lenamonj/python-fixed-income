@@ -42,7 +42,7 @@ Five habits run through all of it.
 | Habit | What it means |
 |:---|:---|
 | **Cite or refuse** | Every sentence of an answer ends with the label of a chunk that was sent, such as `[boyd10k; Item 7; p. 37; c0412]`, and the citation check rejects a sentence that has none. A question the documents do not answer gets `NOT IN CORPUS`. A request for a view is refused before anything is retrieved, and no request is sent for it. |
-| **Keys first, held-out questions opened once** | The 75 questions and their answer keys were written from the documents' pages before any request. Every setting is chosen on the 25 development questions. The 20 test questions are opened once, on Day 11, and the capstone's 25 only in the capstone. |
+| **Keys first, held-out questions opened once** | The 75 questions and their answer keys were written from the documents' pages before any request. Every setting is chosen on the 25 development questions. The 20 test questions are opened once, on Week 3, Day 1, and the capstone's 25 only in the capstone. |
 | **Predict, then run** | Several times a notebook stops and asks you to write down a number or sketch a result before the cell that answers it. The answer is never on the page before the question. |
 | **The same answer on every run** | Each request has a fingerprint, the SHA-256 of its method, path and body, and the saved reply is filed under it, so a changed request fails at once. Seed 42, one thread for the maths libraries, every model at a pinned revision on the CPU, and one rule for breaking tied scores hold on every run. |
 | **Describe, never judge** | An answer states what a filing says and the date its figure stands at. Nothing predicts, forecasts, recommends, ranks, or decides. Real issuers appear only as the authors of their public documents. |
@@ -63,9 +63,9 @@ Course 10 runs in the same `.venv` as Courses 1 to 9.
 |:---|:---|
 | **Install the course's packages** | With the course's `.venv` active, run the install line below. It adds `faiss-cpu` and `rank-bm25` to the libraries of the earlier courses and changes none of their versions. |
 | **No key needed** | Every answer and judge verdict replays from `data/course10_rag_runs/`, so every notebook runs top to bottom with no key and no account. |
-| **Going live is optional** | Day 1's note "Your Own Key, for Live Answers" gives the short cell that makes a live client from an OpenAI key of your own in `my_bondmath\.env` or in Colab's Secrets panel, never in a cell. A live answer can differ from the saved one, and each request is billed to your own account. The course was recorded on `gpt-4.1-mini`, which OpenAI shuts down on January 14, 2027 ([deprecations page](https://developers.openai.com/api/docs/deprecations), read 2026-12-22), so the live cell sends to its named replacement, `gpt-6-luna`. The saved answers need no model and are not affected. Some later cells study the recorded answers closely and can stop with an error on a different one: leave the live cell out and run again from the top. |
-| **The models** | Four models run on your CPU at pinned revisions: MiniLM, bge-small, gte-small and a cross-encoder. If an earlier course put MiniLM in your Hugging Face cache, nothing is downloaded for it; the others download once, the first time Days 3, 4 and 7 load them. |
-| **Or use Colab** | Open any notebook in the [course map](#course-map) and click the **Open in Colab** badge. In Colab the first cells install `faiss-cpu`, `rank-bm25`, `pypdf` and `openai` at the course's pins on the days that use them. The `t4-only` cells on Days 5, 12 and 14 and in the capstone need the T4 GPU runtime (Runtime, Change runtime type, T4 GPU); the course never requires it. |
+| **Going live is optional** | Week 1, Day 1's note "Your Own Key, for Live Answers" gives the short cell that makes a live client from an OpenAI key of your own in `my_bondmath\.env` or in Colab's Secrets panel, never in a cell. A live answer can differ from the saved one, and each request is billed to your own account. The course was recorded on `gpt-4.1-mini`, which OpenAI shuts down on January 14, 2027 ([deprecations page](https://developers.openai.com/api/docs/deprecations), read 2026-12-22), so the live cell sends to its named replacement, `gpt-6-luna`. The saved answers need no model and are not affected. Some later cells study the recorded answers closely and can stop with an error on a different one: leave the live cell out and run again from the top. |
+| **The models** | Four models run on your CPU at pinned revisions: MiniLM, bge-small, gte-small and a cross-encoder. If an earlier course put MiniLM in your Hugging Face cache, nothing is downloaded for it; the others download once, the first time Week 1, Days 3 and 4, and Week 2, Day 2 load them. |
+| **Or use Colab** | Open any notebook in the [course map](#course-map) and click the **Open in Colab** badge. In Colab the first cells install `faiss-cpu`, `rank-bm25`, `pypdf` and `openai` at the course's pins on the days that use them. The `t4-only` cells on Week 1, Day 5, on Week 3, Days 2 and 4, and in the capstone need the T4 GPU runtime (Runtime, Change runtime type, T4 GPU); the course never requires it. |
 
 ```powershell
 Set-Location "$HOME\projects\python-fixed-income"
@@ -129,7 +129,7 @@ Every teaching day has a widget to move, with a still picture under it for where
 
 ## The capstone
 
-Day 5 of week 3 is yours.
+Week 3, Day 5 is yours.
 A colleague on the desk has a folder of five public documents: Boyd Gaming's fiscal 2025 10-K, its 10-Q for the quarter ended June 30, 2026, and three indentures (Boyd Gaming's of 2021, Levi Strauss's of 2006 and Lamar Media's of 2007).
 They want to ask questions of the folder and get answers they can check: every sentence naming the document it came from, `NOT IN CORPUS` when the folder does not say, no view on anything, and then how good the tool is, with numbers they can trust, and what it costs.
 
@@ -170,21 +170,21 @@ The file pins only what this course's notebooks import; the series' `requirement
 | Model | Repository and pinned revision | Licence | Used for |
 |:---|:---|:---|:---|
 | MiniLM | `sentence-transformers/all-MiniLM-L6-v2` at `1110a243` | Apache-2.0 | The running embedding model (384 numbers a chunk), from Course 7 |
-| bge-small | `BAAI/bge-small-en-v1.5` at `5c38ec7c` | MIT | Compared on Days 3 and 4 |
-| gte-small | `thenlper/gte-small` at `17e1f347` | MIT | Compared on Days 3 and 4 |
-| Cross-encoder | `cross-encoder/ms-marco-MiniLM-L6-v2` at `233902d2` | Apache-2.0, trained on MS MARCO, whose own terms Day 7 points you to | The reranker, from Day 7 on |
+| bge-small | `BAAI/bge-small-en-v1.5` at `5c38ec7c` | MIT | Compared on Week 1, Days 3 and 4 |
+| gte-small | `thenlper/gte-small` at `17e1f347` | MIT | Compared on Week 1, Days 3 and 4 |
+| Cross-encoder | `cross-encoder/ms-marco-MiniLM-L6-v2` at `233902d2` | Apache-2.0, trained on MS MARCO, whose own terms Week 2, Day 2 points you to | The reranker, from Week 2, Day 2 on |
 | Local generator | `bartowski/Mistral-7B-Instruct-v0.3-GGUF`, `Mistral-7B-Instruct-v0.3-Q4_K_M.gguf`, at `61fd4167` | Apache-2.0 | The `t4-only` cells, in Colab on a T4 (4.37 GB); never downloaded on Windows or by the course's build |
 
 | Data | Kind | Used in |
 |:---|:---|:---|
-| `course10_boyd_10k_2025.pdf`: Boyd Gaming Corporation's Form 10-K for fiscal 2025, printed to PDF by the course from the SEC copy, 113 pages | **Real** text, the SEC copy's, quoted for descriptive extraction only; the page layout is the course's print | Days 1 to 3 |
-| `course7_boyd_10k_2025.htm`: the same 10-K as filed (Course 7's file) | **Real**, a public record on sec.gov | Day 2 |
-| `course10_chunks_*.csv`: the course's four chunk tables, the 10-K at 512 characters with 64 of overlap (1,158 chunks) and at 1,024 with 128 (520), Boyd Gaming's 10-Q for the quarter ended June 30, 2026 (486), and the 10-K with three public indentures (3,851), each chunk with its document, item, page and citation label | Derived by the course from the public filings, which are quoted for descriptive extraction only | Days 2 to 15 |
-| `course10_embeddings/`: 8 sets of vectors of the chunk tables by the three embedding models, each with a sidecar holding a fingerprint of the chunk texts | The course's own derived data, computed once on one thread at the pinned revisions; a live sample is checked against them | Days 3 to 11, 13, and 15 |
+| `course10_boyd_10k_2025.pdf`: Boyd Gaming Corporation's Form 10-K for fiscal 2025, printed to PDF by the course from the SEC copy, 113 pages | **Real** text, the SEC copy's, quoted for descriptive extraction only; the page layout is the course's print | Week 1, Days 1 to 3 |
+| `course7_boyd_10k_2025.htm`: the same 10-K as filed (Course 7's file) | **Real**, a public record on sec.gov | Week 1, Day 2 |
+| `course10_chunks_*.csv`: the course's four chunk tables, the 10-K at 512 characters with 64 of overlap (1,158 chunks) and at 1,024 with 128 (520), Boyd Gaming's 10-Q for the quarter ended June 30, 2026 (486), and the 10-K with three public indentures (3,851), each chunk with its document, item, page and citation label | Derived by the course from the public filings, which are quoted for descriptive extraction only | Week 1, Days 2 to 5; Week 2; and Week 3 |
+| `course10_embeddings/`: 8 sets of vectors of the chunk tables by the three embedding models, each with a sidecar holding a fingerprint of the chunk texts | The course's own derived data, computed once on one thread at the pinned revisions; a live sample is checked against them | Week 1, Days 3 to 5; Week 2; and Week 3, Days 1, 3, and 5 |
 | `course10_questions.csv`: 75 questions with answer keys, each key a quote with its page, item or section; splits `arc`, `dev`, `test` and `capstone` | The course's own, written by hand from the documents' pages before any request; MIT with the code | Every day |
-| `course10_prompts.json`: the seven fixed instructions the saved requests sent | The course's own, MIT with the code | Days 1, 5, 8 to 10, and 12 to 15 |
-| `course10_rag_runs/`: 352 saved requests and replies in 9 day folders, recorded on `gpt-4.1-mini` on 2026-10-12 and 2026-10-13 | The course's own, MIT with the code; no key, no header, and no account identifier is stored | Days 1, 5, 8, 9, 10, 12, 13, 14, and 15 |
-| `course10_human_labels.csv`: a reviewer of the course's groundedness and relevance labels on Day 12's 45 answers, made before any judge's verdict was shown | The course's own, MIT with the code | Days 12 and 14 |
+| `course10_prompts.json`: the seven fixed instructions the saved requests sent | The course's own, MIT with the code | Week 1, Days 1 and 5; Week 2, Days 3 to 5; and Week 3, Days 2 to 5 |
+| `course10_rag_runs/`: 352 saved requests and replies in 9 folders that count days through the course (`day08/` is Week 2, Day 3), recorded on `gpt-4.1-mini` on 2026-10-12 and 2026-10-13 | The course's own, MIT with the code; no key, no header, and no account identifier is stored | Week 1, Days 1 and 5; Week 2, Days 3 to 5; and Week 3, Days 2 to 5 |
+| `course10_human_labels.csv`: a reviewer of the course's groundedness and relevance labels on Week 3, Day 2's 45 answers, made before any judge's verdict was shown | The course's own, MIT with the code | Week 3, Days 2 and 4 |
 
 The indentures (Course 7's files) and the 10-Q as filed are in the repo too; the notebooks read them through the committed chunk tables.
 No model file, FAISS index, or student's live run is in the repo: each notebook builds its index from the committed vectors.
