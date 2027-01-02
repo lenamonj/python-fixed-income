@@ -212,7 +212,7 @@ No other framework, no web search, and no vector database.
 | `course7_8k_items.csv`: 5,126 item sections of Form 8-K current reports filed 2019 to 2025 | Real, public records on sec.gov; a sample drawn by Course 7 | Week 2, Day 2 and the capstone (one item) |
 | `course8_eval_set.csv`: 30 desk questions with answer keys decided before any request | The course's own, MIT with the code; the keys computed from the committed files | Week 3, Day 3 (the first 20) and the capstone (the last 10) |
 | `course8_synthetic_desk_memo.txt`: a 13-line desk memo about the synthetic book | **Synthetic**: written for the course, with one planted instruction for the lesson on prompt injection | Week 3, Days 3 and 4 and the capstone |
-| `course8_agent_runs/`: 350 saved exchanges, one file per request, in folders that count days through the course (`day06/` is Week 2, Day 1), recorded 2026-10-08 to 2026-11-29 | The course's own, MIT with the code; no key, no request header, and no account identifier is stored | Every day |
+| `course8_agent_runs/`: 473 saved exchanges, one file per request, in folders that count days through the course (`day06/` is Week 2, Day 1), recorded 2026-10-08 to 2026-12-26 | The course's own, MIT with the code; no key, no request header, and no account identifier is stored | Every day |
 
 Week 1, Days 1 and 2 read no data file: their bonds are typed into the notebook.
 Every recorded run reads committed files only: no tool reads the clock, every question states its as-of date, and a date a file lacks is an error result, never the nearest row.

@@ -195,7 +195,7 @@ No framework and no vector database: retrieval over one indenture's 454 chunks i
 | 8-K item sections: 5,126 sections of current reports filed 2019 to 2025, each labelled by the item its filer chose | Real, public records on sec.gov; a sample drawn by the course, the bodies cut at 300 words | Week 1, Days 3 and 4, and Week 2, Days 2, 4, and 5 |
 | Boyd Gaming Corporation's Form 10-K for fiscal 2025, as filed, and 99 Item 1A risk factors from the fiscal 2025 10-Ks of Boyd Gaming Corporation, Levi Strauss & Co., and Lamar Media Corp. | Real, public records on sec.gov | Week 2, Days 3 and 4 |
 | GloVe 6B word vectors, a subset of 44,558 words at 100 numbers each | Real, public domain: Pennington, Socher, and Manning (2014), https://nlp.stanford.edu/projects/glove/, Public Domain Dedication and License v1.0 | Week 1, Day 4 |
-| The two models' outputs on the 8-K sections, and the course's saved LLM responses (66 files) | The course's own, computed once by the course and committed under its MIT license | Week 2, Days 2 and 5, and Week 3 |
+| The two models' outputs on the 8-K sections, and the course's saved LLM responses (87 files) | The course's own, computed once by the course and committed under its MIT license | Week 2, Days 2 and 5, and Week 3 |
 
 The rare 8-K items are rare in the file by the course's sampling design, and the notebooks say so.
 Item 5.02 sections name officers and directors; they are counted by item only and no name is printed.
